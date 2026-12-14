@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PonyCard" format=3]
+
+[ext_resource type="Script" path="res://core/pony_card.gd" id="1"]
+[ext_resource type="Texture2D" path="res://MLPGAMEPictures/MayorMareBox.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"mayor_mare"
+display_name = "Мэр Мэйр"
+portrait = ExtResource("2")
+portrait_region = Rect2i(226, 26, 1187, 959)
+green_screen = false
+place = "Ратуша"
+character = "Организованная и дипломатичная. Любит городские церемонии и хорошие новости."
+memories = PackedStringArray("В ратуше она завела календарь городских праздников.", "Первую речь к ярмарке она репетировала у пустой сцены.", "После внезапного дождя горожане сообща перенесли столы под крышу.", "С тех пор она начинает приготовления с разговора с соседями.", "В городской летописи появилась страница, написанная всеми жителями.")
+partners = Array[StringName]([&"applejack", &"daisy", &"petunia_petals"])
+starting_stars = 1
+starts_favorite = false

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PonyCard" format=3]
+
+[ext_resource type="Script" path="res://core/pony_card.gd" id="1"]
+[ext_resource type="Texture2D" path="res://MLPGAMEPictures/DiamondTiaraBox.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"diamond_tiara"
+display_name = "Даймонд Тиара"
+portrait = ExtResource("2")
+portrait_region = Rect2i(422, 17, 546, 715)
+green_screen = true
+place = "Школьный двор"
+character = "Убедительная и деятельная. Постепенно находит доброе применение своему влиянию."
+memories = PackedStringArray("В детстве она привыкла ждать одобрения за каждый успех.", "Школьные выборы заставили её прислушаться к одноклассникам.", "Беседа с искательницами талантов помогла сделать собственный выбор.", "Своё умение убеждать она направила на помощь школе.", "На обновлённой площадке нашлось место для всех.")
+partners = Array[StringName]([&"apple_bloom", &"sweetie_belle"])
+starting_stars = -1
+starts_favorite = false

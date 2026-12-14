@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PonyCard" format=3]
+
+[ext_resource type="Script" path="res://core/pony_card.gd" id="1"]
+[ext_resource type="Texture2D" path="res://MLPGAMEPictures/FleetfootBox.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"fleetfoot"
+display_name = "Флитфут"
+portrait = ExtResource("2")
+portrait_region = Rect2i(241, 3, 1056, 982)
+green_screen = false
+place = "Облачная трасса"
+character = "Быстрая и уверенная спортсменка. Замечает ошибки в построении с одного взгляда."
+memories = PackedStringArray("Свои первые гонки она устраивала между облаками.", "Точные повороты помогли ей пройти отбор в команду.", "На сложной тренировке она доверилась подсказке ведомого.", "Теперь она показывает новичкам, как находить место в строю.", "После показательного полёта она подарила ученице свои первые очки.")
+partners = Array[StringName]([&"spitfire", &"soarin"])
+starting_stars = -1
+starts_favorite = false

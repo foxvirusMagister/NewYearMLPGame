@@ -1,0 +1,60 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://modules/collection/detail.gd" id="1"]
+
+[node name="Detail" type="ScrollContainer"]
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 3
+follow_focus = true
+script = ExtResource("1")
+
+[node name="Margins" type="MarginContainer" parent="."]
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_bottom = 18
+
+[node name="Page" type="VBoxContainer" parent="Margins"]
+theme_override_constants/separation = 14
+
+[node name="Preview" type="CenterContainer" parent="Margins/Page"]
+unique_name_in_owner = true
+
+[node name="Sheet" type="PanelContainer" parent="Margins/Page"]
+theme_type_variation = &"Paper"
+
+[node name="Inset" type="MarginContainer" parent="Margins/Page/Sheet"]
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_bottom = 18
+
+[node name="Notes" type="VBoxContainer" parent="Margins/Page/Sheet/Inset"]
+theme_override_constants/separation = 11
+
+[node name="FavoriteButton" type="Button" parent="Margins/Page/Sheet/Inset/Notes"]
+unique_name_in_owner = true
+theme_type_variation = &"Selected"
+custom_minimum_size = Vector2(0,42)
+
+[node name="Personality" type="Label" parent="Margins/Page/Sheet/Inset/Notes"]
+unique_name_in_owner = true
+autowrap_mode = 3
+
+[node name="HistoryTitle" type="Label" parent="Margins/Page/Sheet/Inset/Notes"]
+theme_override_font_sizes/font_size = 22
+text = "История"
+
+[node name="History" type="Label" parent="Margins/Page/Sheet/Inset/Notes"]
+unique_name_in_owner = true
+autowrap_mode = 3
+
+[node name="PairTitle" type="Label" parent="Margins/Page/Sheet/Inset/Notes"]
+theme_override_font_sizes/font_size = 22
+text = "Совместные сценки"
+
+[node name="Partners" type="HFlowContainer" parent="Margins/Page/Sheet/Inset/Notes"]
+unique_name_in_owner = true
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8

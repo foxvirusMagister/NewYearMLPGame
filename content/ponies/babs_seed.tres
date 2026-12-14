@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PonyCard" format=3]
+
+[ext_resource type="Script" path="res://core/pony_card.gd" id="1"]
+[ext_resource type="Texture2D" path="res://MLPGAMEPictures/BabsSeedBox.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"babs_seed"
+display_name = "Бэбс Сид"
+portrait = ExtResource("2")
+portrait_region = Rect2i(464, 7, 486, 739)
+green_screen = true
+place = "Сад Эпплов"
+character = "Жительница большого города с добрым сердцем и смелыми идеями."
+memories = PackedStringArray("На каникулы Бэбс приехала из Мэйнхэттена.", "На ферме кузины она сперва чувствовала себя чужой.", "Честный разговор оказался важнее желания казаться сильной.", "Домой она увезла идею собственного клуба.", "Первое письмо новому отделению друзья подписали все вместе.")
+partners = Array[StringName]([&"apple_bloom", &"sweetie_belle"])
+starting_stars = 1
+starts_favorite = false

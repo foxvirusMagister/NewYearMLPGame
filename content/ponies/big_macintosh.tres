@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PonyCard" format=3]
+
+[ext_resource type="Script" path="res://core/pony_card.gd" id="1"]
+[ext_resource type="Texture2D" path="res://MLPGAMEPictures/BigMcIntoshBox.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"big_macintosh"
+display_name = "Биг Макинтош"
+portrait = ExtResource("2")
+portrait_region = Rect2i(188, 15, 1278, 982)
+green_screen = false
+place = "Яблочная ферма"
+character = "Немногословный и надёжный. Самые тёплые слова иногда оставляет для песни."
+memories = PackedStringArray("С детства он помогал семье носить полные корзины.", "Со временем ему доверили самые тяжёлые работы в саду.", "На репетиции квартета друзья впервые услышали его бас.", "В праздник он оставил телегу у ворот и вышел на сцену.", "После последней песни сёстры встретили его громче всего зала.")
+partners = Array[StringName]([&"applejack", &"granny_smith"])
+starting_stars = 1
+starts_favorite = false

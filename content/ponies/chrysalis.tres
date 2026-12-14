@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PonyCard" format=3]
+
+[ext_resource type="Script" path="res://core/pony_card.gd" id="1"]
+[ext_resource type="Texture2D" path="res://MLPGAMEPictures/QueenChrisalisBox.jpg" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"chrysalis"
+display_name = "Королева Кризалис"
+portrait = ExtResource("2")
+portrait_region = Rect2i(653, 48, 1245, 1474)
+green_screen = true
+place = "Зал отражений"
+character = "Расчётливая королева, способная примерить почти любой облик."
+memories = PackedStringArray("В глубинах улья она привыкла отдавать приказы.", "Однажды её замысел привёл её на свадьбу в Кантерлот.", "Чужая внешность помогла скрыть замысел лишь на время.", "Любовь и доверие оказались сильнее обмана.", "В альбоме сохранился рисунок разбитых чар и вновь зажжённых огней.")
+partners = Array[StringName]([&"discord", &"starlight_glimmer"])
+starting_stars = -1
+starts_favorite = false

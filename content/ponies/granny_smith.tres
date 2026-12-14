@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PonyCard" format=3]
+
+[ext_resource type="Script" path="res://core/pony_card.gd" id="1"]
+[ext_resource type="Texture2D" path="res://MLPGAMEPictures/GrannySmithBox.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"granny_smith"
+display_name = "Бабуля Смит"
+portrait = ExtResource("2")
+portrait_region = Rect2i(318, 38, 872, 920)
+green_screen = false
+place = "Семейный сад"
+character = "Находчивая хранительница семейных преданий и секретов яблочного варенья."
+memories = PackedStringArray("Когда-то её семья поставила палатку у самого леса.", "Волшебные яблоки подсказали ей необычный рецепт.", "Рядом с семейной лавкой постепенно вырос Понивилль.", "На встрече родных она снова рассказала историю первого урожая.", "Рецепт переписали в альбом, сохранив и её смешные пометки на полях.")
+partners = Array[StringName]([&"applejack", &"big_macintosh"])
+starting_stars = 2
+starts_favorite = false

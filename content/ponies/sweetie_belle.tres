@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PonyCard" format=3]
+
+[ext_resource type="Script" path="res://core/pony_card.gd" id="1"]
+[ext_resource type="Texture2D" path="res://MLPGAMEPictures/SweetieBelleBox.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"sweetie_belle"
+display_name = "Свити Белль"
+portrait = ExtResource("2")
+portrait_region = Rect2i(362, 21, 683, 722)
+green_screen = true
+place = "Клубный домик"
+character = "Искренняя и музыкальная. Порой смелее всего звучит, когда поёт для подруг."
+memories = PackedStringArray("В мастерской старшей сестры всегда находились красивые обрезки лент.", "Первые репетиции проходили за закрытой дверью.", "В домике на дереве подруги придумали свою песню.", "Её голос помог робкой пони выйти на сцену.", "Запись выступления хранится в коробке, перевязанной лентой Рарити.")
+partners = Array[StringName]([&"rarity", &"apple_bloom", &"babs_seed", &"diamond_tiara"])
+starting_stars = 0
+starts_favorite = false

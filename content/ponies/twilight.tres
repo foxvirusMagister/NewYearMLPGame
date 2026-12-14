@@ -6,7 +6,13 @@
 [resource]
 script = ExtResource("1")
 id = &"twilight_sparkle"
-display_name = "Twilight Sparkle"
+display_name = "Сумеречная Искорка"
 portrait = ExtResource("2")
-place = "Golden Oak Library"
-memories = PackedStringArray("Twilight leaves a bookmark at her favourite chapter.", "Between the pages is a list of books she picked out just for you.")
+portrait_region = Rect2i(337, 24, 743, 733)
+green_screen = true
+place = "Библиотека"
+character = "Любознательная и внимательная. Даже для прогулки она порой составляет список дел."
+memories = PackedStringArray("В Кантерлоте её лучшими друзьями долго были книги.", "Селестия поручила ей проверить подготовку к празднику в Понивилле.", "За одним столом с новыми знакомыми нашлось место и для неё.", "В письмах учительнице появились истории о дружбе.", "Теперь на первой полке библиотеки лежит альбом с именами друзей.")
+partners = Array[StringName]([&"spike", &"starlight_glimmer", &"pinkie_pie", &"sunset_shimmer", &"daring_do", &"sombra", &"petunia_petals", &"nightmare_moon", &"flash_sentry", &"discord"])
+starting_stars = 4
+starts_favorite = true

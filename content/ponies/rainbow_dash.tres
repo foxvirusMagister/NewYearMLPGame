@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PonyCard" format=3]
+
+[ext_resource type="Script" path="res://core/pony_card.gd" id="1"]
+[ext_resource type="Texture2D" path="res://MLPGAMEPictures/RainbowDashBox.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"rainbow_dash"
+display_name = "Радуга Дэш"
+portrait = ExtResource("2")
+portrait_region = Rect2i(352, 24, 732, 722)
+green_screen = true
+place = "Облачная трасса"
+character = "Смелая и азартная лётчица. Ради друзей она готова свернуть с победного круга."
+memories = PackedStringArray("В лётном лагере она мечтала обогнать даже собственную тень.", "Во время гонки за ней впервые вспыхнула звуковая радуга.", "Над Понивиллем она научилась управляться с упрямыми облаками.", "В команде оказалось важно замечать каждый взмах крыла соседа.", "Лучший круг она пролетела рядом с другом, которому прежде не хватало смелости.")
+partners = Array[StringName]([&"fluttershy", &"spitfire", &"soarin", &"daring_do", &"snails", &"derpy"])
+starting_stars = 3
+starts_favorite = true

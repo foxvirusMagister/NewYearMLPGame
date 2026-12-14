@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PonyCard" format=3]
+
+[ext_resource type="Script" path="res://core/pony_card.gd" id="1"]
+[ext_resource type="Texture2D" path="res://MLPGAMEPictures/FlutterShyBox.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"fluttershy"
+display_name = "Флаттершай"
+portrait = ExtResource("2")
+portrait_region = Rect2i(327, 17, 704, 729)
+green_screen = true
+place = "Сад животных"
+character = "Тихая и терпеливая. В беде умеет говорить твёрже самых громких пони."
+memories = PackedStringArray("Когда-то облака казались ей слишком высокими.", "Рой бабочек мягко опустил её на землю.", "В лесу она научилась различать испуг и любопытство по шелесту крыльев.", "Двери её домика открылись и для самых необычных гостей.", "В саду у пруда появилось тихое место, где любой друг может отдохнуть.")
+partners = Array[StringName]([&"rainbow_dash", &"discord", &"applejack", &"daisy", &"zecora"])
+starting_stars = -1
+starts_favorite = false

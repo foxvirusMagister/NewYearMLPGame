@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PonyCard" format=3]
+
+[ext_resource type="Script" path="res://core/pony_card.gd" id="1"]
+[ext_resource type="Texture2D" path="res://MLPGAMEPictures/KingSombraBox.jpg" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"sombra"
+display_name = "Король Сомбра"
+portrait = ExtResource("2")
+portrait_region = Rect2i(915, 51, 1120, 1326)
+green_screen = true
+place = "Кристальный архив"
+character = "Мрачный и властный чародей, чья история сохранилась в кристаллах."
+memories = PackedStringArray("В хронике империи его имя записано тёмными чернилами.", "Страх лёг тенью на кристальные улицы.", "На долгие годы сама империя исчезла из виду.", "Возвращение Кристального сердца изменило судьбу жителей.", "В архиве друзья оставили рассказ о тех, кто вернул городу свет.")
+partners = Array[StringName]([&"nightmare_moon", &"twilight_sparkle"])
+starting_stars = -1
+starts_favorite = false

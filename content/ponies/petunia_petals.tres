@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PonyCard" format=3]
+
+[ext_resource type="Script" path="res://core/pony_card.gd" id="1"]
+[ext_resource type="Texture2D" path="res://MLPGAMEPictures/PetuniaPetalsBox.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"petunia_petals"
+display_name = "Петуния Петалс"
+portrait = ExtResource("2")
+portrait_region = Rect2i(138, 3, 1252, 1005)
+green_screen = false
+place = "Городская библиотека"
+character = "Предприимчивая и гостеприимная хранительница городских историй."
+memories = PackedStringArray("Первых гостей она встречала рассказом о родных местах.", "Для каждой истории со временем нашлась своя полка.", "В маленьком городе ей довелось освоить сразу несколько профессий.", "На празднике она попросила соседей рассказать собственные истории.", "Из их воспоминаний получилась книга, которую всё ещё дописывают.")
+partners = Array[StringName]([&"twilight_sparkle", &"mayor_mare"])
+starting_stars = -1
+starts_favorite = false

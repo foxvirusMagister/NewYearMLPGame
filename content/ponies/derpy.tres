@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PonyCard" format=3]
+
+[ext_resource type="Script" path="res://core/pony_card.gd" id="1"]
+[ext_resource type="Texture2D" path="res://MLPGAMEPictures/DerpyHoovesBox.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"derpy"
+display_name = "Дерпи"
+portrait = ExtResource("2")
+portrait_region = Rect2i(322, 7, 876, 982)
+green_screen = false
+place = "Почтовая станция"
+character = "Доброжелательная и настойчивая. Бережно носит письма даже в ветреный день."
+memories = PackedStringArray("В Понивилле она выучила улицы по запаху выпечки.", "С первым почтовым мешком пришлось привыкать к поворотам.", "Во время ливня она спрятала письма под крылом.", "В письме без адреса друзья узнали знакомый почерк.", "Обратная почта принесла ей тёплое спасибо и рецепт маффинов.")
+partners = Array[StringName]([&"rainbow_dash", &"daisy"])
+starting_stars = 0
+starts_favorite = false

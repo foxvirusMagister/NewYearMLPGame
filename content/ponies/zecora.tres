@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PonyCard" format=3]
+
+[ext_resource type="Script" path="res://core/pony_card.gd" id="1"]
+[ext_resource type="Texture2D" path="res://MLPGAMEPictures/ZeroraBox.jpg" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"zecora"
+display_name = "Зекора"
+portrait = ExtResource("2")
+portrait_region = Rect2i(385, 41, 609, 685)
+green_screen = true
+place = "Хижина в лесу"
+character = "Мудрая травница. В её рифмах часто скрыт самый простой совет."
+memories = PackedStringArray("В Вечнодиком лесу она нашла место для маленького дома.", "На полках постепенно собрались редкие коренья.", "Сперва соседи принимали её привычки за колдовство.", "Общее приключение помогло им познакомиться по-настоящему.", "У входа в хижину теперь сохнет чай для частых гостей.")
+partners = Array[StringName]([&"apple_bloom", &"fluttershy"])
+starting_stars = -1
+starts_favorite = false

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PonyCard" format=3]
+
+[ext_resource type="Script" path="res://core/pony_card.gd" id="1"]
+[ext_resource type="Texture2D" path="res://MLPGAMEPictures/SoarinBox.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"soarin"
+display_name = "Соарин"
+portrait = ExtResource("2")
+portrait_region = Rect2i(119, 23, 1367, 989)
+green_screen = false
+place = "Облачная трасса"
+character = "Дружелюбный лётчик с любовью к яблочным пирогам и точным виражам."
+memories = PackedStringArray("Первые тренировки начинались задолго до завтрака.", "В составе команды он научился держать общий ритм.", "Однажды на празднике Радуга спасла его драгоценный пирог.", "Теперь он всегда берёт угощение и для партнёров.", "На коробке от праздничного пирога остались автографы всей команды.")
+partners = Array[StringName]([&"spitfire", &"fleetfoot", &"rainbow_dash"])
+starting_stars = 0
+starts_favorite = false

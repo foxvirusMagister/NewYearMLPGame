@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PonyCard" format=3]
+
+[ext_resource type="Script" path="res://core/pony_card.gd" id="1"]
+[ext_resource type="Texture2D" path="res://MLPGAMEPictures/PinkyPieBox.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"pinkie_pie"
+display_name = "Пинки Пай"
+portrait = ExtResource("2")
+portrait_region = Rect2i(373, 28, 651, 694)
+green_screen = true
+place = "Сахарный уголок"
+character = "Весёлая и чуткая. Помнит, какое угощение способно поднять настроение каждому."
+memories = PackedStringArray("Детство Пинки прошло на каменной ферме.", "Яркая радуга подсказала ей идею первого семейного праздника.", "В Понивилле она завела записную книжку дней рождения.", "Однажды для тихого гостя она устроила праздник с шёпотом вместо фанфар.", "В альбоме осталась крошка от кекса, который друзья разделили поровну.")
+partners = Array[StringName]([&"rarity", &"maud_pie", &"twilight_sparkle"])
+starting_stars = 1
+starts_favorite = false

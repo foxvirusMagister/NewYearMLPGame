@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PonyCard" format=3]
+
+[ext_resource type="Script" path="res://core/pony_card.gd" id="1"]
+[ext_resource type="Texture2D" path="res://MLPGAMEPictures/SnailsBox.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"snails"
+display_name = "Снейлс"
+portrait = ExtResource("2")
+portrait_region = Rect2i(75, 15, 830, 1459)
+green_screen = false
+place = "Спортивное поле"
+character = "Спокойный и добродушный. Иногда лучшие решения приходят к нему в полной тишине."
+memories = PackedStringArray("На школьном дворе он часто наблюдал за игрой со стороны.", "Однажды ему доверили удерживать корзину.", "Выяснилось, что сосредоточенность важнее суеты.", "Вместе с командой он вышел на настоящее поле.", "После матча он ещё долго показывал друзьям свой любимый приём.")
+partners = Array[StringName]([&"rainbow_dash", &"apple_bloom"])
+starting_stars = -1
+starts_favorite = false

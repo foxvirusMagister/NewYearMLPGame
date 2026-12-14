@@ -1,6 +1,6 @@
 # Magical Memories
 
-A Godot 4.7 foundation for a cozy, single-player My Little Pony collection game. Invite Twilight Sparkle or Applejack from **Collection**, then open **Ponyville** to see who lives there and which place they bring to town. Back in the collection, unlock a second memory on the same portrait. The [game concept](My_Little_Pony_ideya_igry.md) describes the larger game in Russian.
+A cozy, single-player My Little Pony collection game in Godot 4.7. The Russian-language album contains 31 ponies from the project's portrait library. Open a card to read about its character, uncover memories and see its partners for future scenes. The [game concept](My_Little_Pony_ideya_igry.md) describes the larger game.
 
 ## Run the project
 
@@ -11,21 +11,29 @@ godot --headless --path . --import
 godot --path .
 ```
 
-Each launch gives you two friendship shards and two memory shards. An invitation costs one friendship shard, and an upgrade costs one memory shard. Invitations are player-selected for this prototype. Progress lasts for the current session.
+The album opens in the 440 × 956 portrait layout. Select **Любимые** or **Закрытые** to filter the collection. The sliders beside the filters sort by album order, name or stars. The back arrow opens Ponyville, where the normal module tabs let you return.
+
+Each session starts with 18 owned cards, 240 friendship shards and 86 memory shards. **Открыть конверт** spends 50 friendship shards on the first undiscovered pony in album order. Open a locked card first to choose that pony instead. A newly acquired card starts at zero stars. Each of four upgrades costs four memory shards, adds one star, changes the card body and reveals another chapter. Favorites and progress last for the current session.
+
+## Card artwork and stories
+
+The grid and the enlarged detail view use the same [card scene](modules/collection/card_row.tscn). Both render the original portrait over a generated frame. The portrait shader keys out green backdrops and retains existing transparency. The detail page shows a black silhouette for each undiscovered partner. Those portraits gain color as the corresponding cards join the collection.
+
+The [five-frame texture](modules/collection/art/royal_frames.webp) was created with built-in ImageGen. The art direction was a horizontal strip of five matching vertical card bodies with pastel skies, crescent moons, fine constellations, blank ivory captions and progressively richer princess, gold, king and queen ornament. Godot draws the character, name, stars and stage over each frame.
 
 ## Architecture
 
 | Location | Responsibility |
 | --- | --- |
 | [app/main.tscn](app/main.tscn) | The project entry point. Its root, **Album**, holds the ordered lists of enabled module scenes and pony cards. |
-| [app/main.gd](app/main.gd) | Creates one game session, injects it into each enabled module, and makes a tab for each screen. An empty module list displays an empty state. |
+| [app/main.gd](app/main.gd) | Creates one game session, injects it into each enabled module, and registers each screen. Full-screen modules use their own back control and emit `leave_requested` to navigate out. An empty module list displays an empty state. |
 | [core/game_module.gd](core/game_module.gd) | The feature-screen contract. Each screen supplies a stable ID and a tab title, and receives its session before its nodes enter the scene tree. |
 | [core/game_session.gd](core/game_session.gd) | Owns card levels and shard balances. Validates invitations and upgrades, applies the cost and level together, then emits `card_changed(card_id)`. Level zero means the pony has yet to join. |
-| [content/ponies](content/ponies) | Inspector-editable [PonyCard resources](core/pony_card.gd). Each defines a stable ID, display name, portrait, place, and one memory per level. |
-| [modules/collection](modules/collection) | Builds a card row per catalog entry, displays balances, and submits actions to the session. |
+| [content/ponies](content/ponies) | Inspector-editable [PonyCard resources](core/pony_card.gd). Each defines a stable ID, display name, portrait framing, place, character, five story entries, starting stars and partner IDs. |
+| [modules/collection](modules/collection) | Owns the scrollable card grid, filters, sorting, envelope and detail page. |
 | [modules/ponyville](modules/ponyville) | Builds a resident list from the same catalog and reveals a pony's place when its card is owned. |
 
-For example, pressing **Invite** calls `session.invite(card.id)`. When that succeeds, Collection refreshes its balance and buttons, and Ponyville reveals the resident, even if its tab is hidden. Each module reads the current state when it starts and subscribes to later changes. Neither screen needs a reference to the other.
+For example, pressing **Открыть конверт** calls `session.invite(card.id)`. When that succeeds, Collection refreshes its balance and buttons, and Ponyville reveals the resident, even if its tab is hidden. Each module reads the current state when it starts and subscribes to later changes. Neither screen needs a reference to the other.
 
 ## Add, edit, or remove a module
 
@@ -51,7 +59,7 @@ func _refresh(_id: StringName = &"") -> void:
 	%Count.text = "Residents in Ponyville  %d" % residents
 ```
 
-To add a pony, duplicate a resource in `content/ponies/`, assign a new ID, edit its portrait, place, and memories, then add it to **Album → Cards**. Both screens use the new entry automatically. Keep at least one memory per card.
+To add a pony, duplicate a resource in `content/ponies/` and assign a unique ID. Choose the portrait, set **Portrait Region** to the character bounds in source pixels and enable **Green Screen** for chroma-key art. Write the personality, first meeting and four upgrade chapters. Enter the partner IDs on both cards so the combination appears from either side. **Starting Stars** ranges from −1 (undiscovered) to 4 (fully upgraded). Add the resource to **Album → Cards** to register it with both screens.
 
 ## Growing toward the first prototype
 
@@ -73,4 +81,4 @@ After the first import, run the integration checks from the repository root.
 godot --headless --path . --script tests/foundation.gd
 ```
 
-The check drives the sample card button, verifies costs and town updates, rejects repeat invitations and excess upgrades, and boots the shell with each module individually and with both disabled. It uses the two supplied modules and sample cards as its fixture. A successful run prints `Foundation checks passed.`
+The check exercises collection filters, sorting, favorites, envelopes, all four upgrades, history visibility, partner silhouettes, currency costs, and town navigation. It also boots the shell with either module removed and with both disabled. A successful run prints `Foundation checks passed.`

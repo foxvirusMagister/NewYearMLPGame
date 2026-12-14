@@ -1,34 +1,80 @@
-extends PanelContainer
+class_name AlbumCard
+extends Button
+## The grid and detail page use the same artwork at different display sizes.
+
+const FRAME_SHEET := preload("res://modules/collection/art/royal_frames.webp")
+const FRAME_SHADER := preload("res://modules/collection/art/frame.gdshader")
+const KEY := preload("res://modules/collection/art/portrait.gdshader")
+const STAR := preload("res://modules/collection/art/star.svg")
+const EMPTY_STAR := preload("res://modules/collection/art/star_empty.svg")
+const STAGES := ["Первая встреча", "Знакомство", "Дружба", "Воспоминание", "Особая связь"]
 
 var card: PonyCard
 var session: GameSession
 
 
+static func set_portrait(view: TextureRect, pony: PonyCard, hidden_pony: bool, bust: bool = false) -> void:
+	var cropped := AtlasTexture.new()
+	cropped.atlas = pony.portrait
+	var region := pony.portrait_region
+	if bust:
+		region.size.y = roundi(region.size.y * 0.72)
+	cropped.region = region
+	view.texture = cropped if pony.portrait_region.has_area() else pony.portrait
+	var key := ShaderMaterial.new()
+	key.shader = KEY
+	key.set_shader_parameter("green_screen", pony.green_screen)
+	key.set_shader_parameter("silhouette", hidden_pony)
+	view.material = key
+
+
 func _ready() -> void:
-	%Portrait.texture = card.portrait
-	%Name.text = card.display_name
-	%Action.pressed.connect(_on_action)
-	# Spending the last shard can affect buttons on the other cards as well.
-	session.card_changed.connect(_refresh)
+	var frame_material := ShaderMaterial.new()
+	frame_material.shader = FRAME_SHADER
+	%Frame.material = frame_material
+	%Frame.texture = FRAME_SHEET
+	for i in GameSession.MAX_STARS:
+		var star := TextureRect.new()
+		star.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		star.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		star.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		%Stars.add_child(star)
+	resized.connect(_size_caption)
+	session.card_changed.connect(_on_change)
 	_refresh()
 
 
-func _refresh(_id: StringName = &"") -> void:
+func _on_change(id: StringName) -> void:
+	if id == card.id:
+		_refresh()
+
+
+func _refresh() -> void:
 	var level := session.level_of(card.id)
+	var stars := maxi(0, level - 1)
+	%Frame.material.set_shader_parameter("stars", stars)
+	set_portrait(%Portrait, card, level == 0, true)
+	%Lock.visible = level == 0
+	%Number.visible = level == 0
+	%Stars.visible = level > 0
 	if level == 0:
-		%Memory.text = "Home in Ponyville  ·  %s" % card.place
-		%Action.text = "Invite for %d friendship shard" % GameSession.INVITE_COST
-		%Action.disabled = not session.can_invite(card.id)
-	else:
-		%Memory.text = "Memory %d of %d\n%s" % [level, card.memories.size(), card.memories[level - 1]]
-		%Action.text = "Unlock memory for %d memory shard" % GameSession.UPGRADE_COST
-		if level == card.memories.size():
-			%Action.text = "All memories unlocked"
-		%Action.disabled = not session.can_upgrade(card.id)
+		%Number.text = "№ %02d" % (session.cards().find(card) + 1)
+	%Favorite.visible = session.is_favorite(card.id)
+	%Name.text = card.display_name if level else "Не открыта"
+	%Stage.text = STAGES[stars] if level else "Скрытая пони"
+	for i in GameSession.MAX_STARS:
+		%Stars.get_child(i).texture = STAR if i < stars else EMPTY_STAR
+	tooltip_text = "%s · %s" % [%Name.text, %Stage.text]
+	_size_caption()
 
 
-func _on_action() -> void:
-	if session.level_of(card.id) == 0:
-		session.invite(card.id)
-	else:
-		session.upgrade(card.id)
+func _size_caption() -> void:
+	var ratio := size.x / 195.0
+	var font: Font = %Name.get_theme_font("font")
+	var font_size := roundi(19 * ratio)
+	while font_size > roundi(12 * ratio) and font.get_string_size(%Name.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > size.x * 0.89:
+		font_size -= 1
+	%Name.add_theme_font_size_override("font_size", font_size)
+	%Stage.add_theme_font_size_override("font_size", roundi(13 * ratio))
+	for star in %Stars.get_children():
+		star.custom_minimum_size = Vector2(19, 19) * ratio

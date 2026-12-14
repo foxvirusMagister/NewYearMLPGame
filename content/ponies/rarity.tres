@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PonyCard" format=3]
+
+[ext_resource type="Script" path="res://core/pony_card.gd" id="1"]
+[ext_resource type="Texture2D" path="res://MLPGAMEPictures/RarityBox.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"rarity"
+display_name = "Рарити"
+portrait = ExtResource("2")
+portrait_region = Rect2i(383, 28, 644, 704)
+green_screen = true
+place = "Бутик «Карусель»"
+character = "Щедрая и изобретательная модельерка. Красоту она замечает даже в простой ленте."
+memories = PackedStringArray("Первые костюмы Рарити сшила для школьного спектакля.", "Неожиданная находка самоцветов придала тканям блеск.", "В собственном ателье она научилась слушать пожелания заказчиков.", "Перед балом её мастерская стала общей примерочной для подруг.", "На изнанке самого дорогого наряда вышиты инициалы тех, кто ей помог.")
+partners = Array[StringName]([&"sweetie_belle", &"applejack", &"pinkie_pie", &"spike"])
+starting_stars = 0
+starts_favorite = false

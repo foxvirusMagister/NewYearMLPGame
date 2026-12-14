@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PonyCard" format=3]
+
+[ext_resource type="Script" path="res://core/pony_card.gd" id="1"]
+[ext_resource type="Texture2D" path="res://MLPGAMEPictures/StarlightGlimmerBox.jpg" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"starlight_glimmer"
+display_name = "Старлайт Глиммер"
+portrait = ExtResource("2")
+portrait_region = Rect2i(729, 12, 1114, 1391)
+green_screen = true
+place = "Школа дружбы"
+character = "Одарённая волшебница. Учится оставлять друзьям право выбирать собственный путь."
+memories = PackedStringArray("Расставание с другом детства надолго осталось в её памяти.", "Далёкая деревня стала местом её большого заблуждения.", "Встреча с Искоркой дала ей шанс начать снова.", "Первый урок дружбы оказался сложнее любого заклинания.", "Теперь она сама оставляет дверь кабинета открытой для тех, кому нужен второй шанс.")
+partners = Array[StringName]([&"twilight_sparkle", &"sunset_shimmer", &"chrysalis", &"maud_pie"])
+starting_stars = 1
+starts_favorite = false

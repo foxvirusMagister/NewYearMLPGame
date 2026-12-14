@@ -5,28 +5,52 @@
 [ext_resource type="PackedScene" path="res://modules/collection/collection.tscn" id="collection"]
 [ext_resource type="PackedScene" path="res://modules/ponyville/ponyville.tscn" id="town"]
 [ext_resource type="Script" path="res://core/pony_card.gd" id="card"]
-[ext_resource type="Resource" path="res://content/ponies/twilight.tres" id="twilight"]
+[ext_resource type="Resource" path="res://content/ponies/twilight.tres" id="twilight_sparkle"]
 [ext_resource type="Resource" path="res://content/ponies/applejack.tres" id="applejack"]
+[ext_resource type="Resource" path="res://content/ponies/rainbow_dash.tres" id="rainbow_dash"]
+[ext_resource type="Resource" path="res://content/ponies/pinkie_pie.tres" id="pinkie_pie"]
+[ext_resource type="Resource" path="res://content/ponies/rarity.tres" id="rarity"]
+[ext_resource type="Resource" path="res://content/ponies/fluttershy.tres" id="fluttershy"]
+[ext_resource type="Resource" path="res://content/ponies/spike.tres" id="spike"]
+[ext_resource type="Resource" path="res://content/ponies/apple_bloom.tres" id="apple_bloom"]
+[ext_resource type="Resource" path="res://content/ponies/sweetie_belle.tres" id="sweetie_belle"]
+[ext_resource type="Resource" path="res://content/ponies/starlight_glimmer.tres" id="starlight_glimmer"]
+[ext_resource type="Resource" path="res://content/ponies/sunset_shimmer.tres" id="sunset_shimmer"]
+[ext_resource type="Resource" path="res://content/ponies/babs_seed.tres" id="babs_seed"]
+[ext_resource type="Resource" path="res://content/ponies/big_macintosh.tres" id="big_macintosh"]
+[ext_resource type="Resource" path="res://content/ponies/granny_smith.tres" id="granny_smith"]
+[ext_resource type="Resource" path="res://content/ponies/maud_pie.tres" id="maud_pie"]
+[ext_resource type="Resource" path="res://content/ponies/derpy.tres" id="derpy"]
+[ext_resource type="Resource" path="res://content/ponies/daisy.tres" id="daisy"]
+[ext_resource type="Resource" path="res://content/ponies/mayor_mare.tres" id="mayor_mare"]
+[ext_resource type="Resource" path="res://content/ponies/spitfire.tres" id="spitfire"]
+[ext_resource type="Resource" path="res://content/ponies/soarin.tres" id="soarin"]
+[ext_resource type="Resource" path="res://content/ponies/fleetfoot.tres" id="fleetfoot"]
+[ext_resource type="Resource" path="res://content/ponies/diamond_tiara.tres" id="diamond_tiara"]
+[ext_resource type="Resource" path="res://content/ponies/daring_do.tres" id="daring_do"]
+[ext_resource type="Resource" path="res://content/ponies/flash_sentry.tres" id="flash_sentry"]
+[ext_resource type="Resource" path="res://content/ponies/discord.tres" id="discord"]
+[ext_resource type="Resource" path="res://content/ponies/sombra.tres" id="sombra"]
+[ext_resource type="Resource" path="res://content/ponies/nightmare_moon.tres" id="nightmare_moon"]
+[ext_resource type="Resource" path="res://content/ponies/chrysalis.tres" id="chrysalis"]
+[ext_resource type="Resource" path="res://content/ponies/zecora.tres" id="zecora"]
+[ext_resource type="Resource" path="res://content/ponies/petunia_petals.tres" id="petunia_petals"]
+[ext_resource type="Resource" path="res://content/ponies/snails.tres" id="snails"]
+
+[sub_resource type="StyleBoxEmpty" id="flush"]
 
 [node name="Album" type="VBoxContainer"]
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 24.0
-offset_top = 20.0
-offset_right = -24.0
-offset_bottom = -20.0
 theme = ExtResource("theme")
 script = ExtResource("main")
 modules = Array[PackedScene]([ExtResource("collection"), ExtResource("town")])
-cards = Array[ExtResource("card")]([ExtResource("twilight"), ExtResource("applejack")])
-
-[node name="Title" type="Label" parent="."]
-theme_override_font_sizes/font_size = 34
-text = "Magical Memories"
+cards = Array[ExtResource("card")]([ExtResource("twilight_sparkle"), ExtResource("applejack"), ExtResource("rainbow_dash"), ExtResource("pinkie_pie"), ExtResource("rarity"), ExtResource("fluttershy"), ExtResource("spike"), ExtResource("apple_bloom"), ExtResource("sweetie_belle"), ExtResource("starlight_glimmer"), ExtResource("sunset_shimmer"), ExtResource("babs_seed"), ExtResource("big_macintosh"), ExtResource("granny_smith"), ExtResource("maud_pie"), ExtResource("derpy"), ExtResource("daisy"), ExtResource("mayor_mare"), ExtResource("spitfire"), ExtResource("soarin"), ExtResource("fleetfoot"), ExtResource("diamond_tiara"), ExtResource("daring_do"), ExtResource("flash_sentry"), ExtResource("discord"), ExtResource("sombra"), ExtResource("nightmare_moon"), ExtResource("chrysalis"), ExtResource("zecora"), ExtResource("petunia_petals"), ExtResource("snails")])
 
 [node name="Modules" type="TabContainer" parent="."]
 unique_name_in_owner = true
 size_flags_vertical = 3
+theme_override_styles/panel = SubResource("flush")
 
 [node name="Empty" type="Label" parent="."]
 unique_name_in_owner = true

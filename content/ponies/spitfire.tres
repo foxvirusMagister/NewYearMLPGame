@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PonyCard" format=3]
+
+[ext_resource type="Script" path="res://core/pony_card.gd" id="1"]
+[ext_resource type="Texture2D" path="res://MLPGAMEPictures/SpitfireBox.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"spitfire"
+display_name = "Спитфайр"
+portrait = ExtResource("2")
+portrait_region = Rect2i(257, 38, 1106, 959)
+green_screen = false
+place = "Академия полётов"
+character = "Требовательная капитан команды. Больше скорости ценит надёжность напарника."
+memories = PackedStringArray("Когда-то она была одной из многих учениц на трассе.", "Сложные построения научили её доверять соседнему крылу.", "Капитанский свисток принёс ответственность за новичков.", "Один тренировочный день она посвятила только спасательным манёврам.", "Свой любимый снимок команда сделала после благополучной посадки.")
+partners = Array[StringName]([&"soarin", &"fleetfoot", &"rainbow_dash"])
+starting_stars = 1
+starts_favorite = false

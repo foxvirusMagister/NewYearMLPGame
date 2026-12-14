@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PonyCard" format=3]
+
+[ext_resource type="Script" path="res://core/pony_card.gd" id="1"]
+[ext_resource type="Texture2D" path="res://MLPGAMEPictures/DaisyBox.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"daisy"
+display_name = "Дейзи"
+portrait = ExtResource("2")
+portrait_region = Rect2i(157, 23, 1194, 970)
+green_screen = false
+place = "Цветочная лавка"
+character = "Эмоциональная цветочница, которая знает сезон каждого полевого цветка."
+memories = PackedStringArray("На прилавке её семьи всегда стояли свежие ромашки.", "Первый букет она собрала для соседского праздника.", "Флаттершай показала ей поляну, полную опылителей.", "Вместе они оставили часть клумбы дикой для бабочек.", "Весной друзья насчитали на ней больше красок, чем в витрине.")
+partners = Array[StringName]([&"fluttershy", &"derpy", &"mayor_mare"])
+starting_stars = 0
+starts_favorite = false

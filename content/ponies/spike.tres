@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PonyCard" format=3]
+
+[ext_resource type="Script" path="res://core/pony_card.gd" id="1"]
+[ext_resource type="Texture2D" path="res://MLPGAMEPictures/SpikeBox.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"spike"
+display_name = "Спайк"
+portrait = ExtResource("2")
+portrait_region = Rect2i(499, 88, 447, 616)
+green_screen = true
+place = "Библиотека"
+character = "Верный маленький дракон, остроумный помощник и страстный любитель самоцветов."
+memories = PackedStringArray("Из яйца он вылупился на необычном экзамене по магии.", "В библиотеке ему досталась важная работа с письмами.", "В Понивилле он открыл для себя вкус драгоценных камней.", "Поездка в Кристальную империю потребовала настоящей храбрости.", "Среди сувениров он особенно бережёт первое письмо, адресованное ему самому.")
+partners = Array[StringName]([&"twilight_sparkle", &"rarity"])
+starting_stars = 1
+starts_favorite = false

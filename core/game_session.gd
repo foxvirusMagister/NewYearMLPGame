@@ -4,14 +4,16 @@ extends RefCounted
 
 signal card_changed(card_id: StringName)
 
-const INVITE_COST := 1
-const UPGRADE_COST := 1
+const MAX_STARS := 4
+const INVITE_COST := 50
+const UPGRADE_COST := 4
 
-var friendship_shards := 2
-var memory_shards := 2
+var friendship_shards := 240
+var memory_shards := 86
 
 var _catalog: Dictionary[StringName, PonyCard] = {}
 var _levels: Dictionary[StringName, int] = {}
+var _favorites: Dictionary[StringName, bool] = {}
 
 
 func _init(cards: Array[PonyCard]) -> void:
@@ -23,10 +25,36 @@ func _init(cards: Array[PonyCard]) -> void:
 			push_warning("Skipped duplicate pony ID '%s'." % card.id)
 			continue
 		_catalog[card.id] = card
+		if card.starting_stars >= 0:
+			_levels[card.id] = mini(card.starting_stars + 1, card.memories.size())
+			if card.starts_favorite:
+				_favorites[card.id] = true
 
 
 func cards() -> Array[PonyCard]:
 	return _catalog.values()
+
+
+func card_by_id(id: StringName) -> PonyCard:
+	return _catalog.get(id)
+
+
+func is_favorite(id: StringName) -> bool:
+	return _favorites.has(id)
+
+
+func toggle_favorite(id: StringName) -> void:
+	if level_of(id) == 0:
+		return
+	if is_favorite(id):
+		_favorites.erase(id)
+	else:
+		_favorites[id] = true
+	card_changed.emit(id)
+
+
+func owned_count() -> int:
+	return _levels.size()
 
 
 func level_of(id: StringName) -> int:
@@ -48,7 +76,7 @@ func invite(id: StringName) -> bool:
 
 func can_upgrade(id: StringName) -> bool:
 	var level := level_of(id)
-	return level > 0 and level < _catalog[id].memories.size() and memory_shards >= UPGRADE_COST
+	return level > 0 and level < mini(MAX_STARS + 1, _catalog[id].memories.size()) and memory_shards >= UPGRADE_COST
 
 
 func upgrade(id: StringName) -> bool:

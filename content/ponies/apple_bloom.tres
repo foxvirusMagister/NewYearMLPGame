@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PonyCard" format=3]
+
+[ext_resource type="Script" path="res://core/pony_card.gd" id="1"]
+[ext_resource type="Texture2D" path="res://MLPGAMEPictures/AppleBloomBox.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"apple_bloom"
+display_name = "Эппл Блум"
+portrait = ExtResource("2")
+portrait_region = Rect2i(457, 84, 609, 585)
+green_screen = true
+place = "Клубный домик"
+character = "Упрямая выдумщица с золотыми копытцами. Любит мастерить в компании."
+memories = PackedStringArray("Свой первый ящик для инструментов она собрала на ферме.", "Знакомство со Свити Белль положило начало новым затеям.", "Старый домик на дереве превратился в штаб друзей.", "В поисках своего призвания она начала замечать таланты других.", "На двери штаба висит табличка, которую друзья раскрасили вместе.")
+partners = Array[StringName]([&"sweetie_belle", &"applejack", &"babs_seed", &"snails", &"zecora", &"diamond_tiara"])
+starting_stars = 0
+starts_favorite = false
