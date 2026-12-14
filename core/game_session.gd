@@ -25,10 +25,6 @@ func _init(cards: Array[PonyCard]) -> void:
 			push_warning("Skipped duplicate pony ID '%s'." % card.id)
 			continue
 		_catalog[card.id] = card
-		if card.starting_stars >= 0:
-			_levels[card.id] = mini(card.starting_stars + 1, card.memories.size())
-			if card.starts_favorite:
-				_favorites[card.id] = true
 
 
 func cards() -> Array[PonyCard]:
@@ -61,17 +57,23 @@ func level_of(id: StringName) -> int:
 	return _levels.get(id, 0)
 
 
-func can_invite(id: StringName) -> bool:
-	return _catalog.has(id) and level_of(id) == 0 and friendship_shards >= INVITE_COST
+func can_open_envelope() -> bool:
+	return friendship_shards >= INVITE_COST and owned_count() < _catalog.size()
 
 
-func invite(id: StringName) -> bool:
-	if not can_invite(id):
-		return false
+func open_envelope() -> PonyCard:
+	if not can_open_envelope():
+		return null
+	# Draw from the full undiscovered roster, independently of the visible filter or sort.
+	var pool: Array[PonyCard] = []
+	for card: PonyCard in _catalog.values():
+		if level_of(card.id) == 0:
+			pool.append(card)
+	var drawn: PonyCard = pool.pick_random()
 	friendship_shards -= INVITE_COST
-	_levels[id] = 1
-	card_changed.emit(id)
-	return true
+	_levels[drawn.id] = 1
+	card_changed.emit(drawn.id)
+	return drawn
 
 
 func can_upgrade(id: StringName) -> bool:

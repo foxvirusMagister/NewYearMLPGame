@@ -11,6 +11,3 @@ extends Resource
 @export_multiline var character: String
 @export var memories: PackedStringArray
 @export var partners: Array[StringName]
-## -1 is undiscovered. An owned card can earn four stars after its first meeting.
-@export_range(-1, 4) var starting_stars := -1
-@export var starts_favorite := false

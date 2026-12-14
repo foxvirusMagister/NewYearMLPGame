@@ -21,40 +21,71 @@ theme_override_constants/separation = 14
 [node name="Preview" type="CenterContainer" parent="Margins/Page"]
 unique_name_in_owner = true
 
-[node name="Sheet" type="PanelContainer" parent="Margins/Page"]
-theme_type_variation = &"Paper"
-
-[node name="Inset" type="MarginContainer" parent="Margins/Page/Sheet"]
-theme_override_constants/margin_left = 18
-theme_override_constants/margin_right = 18
-theme_override_constants/margin_top = 14
-theme_override_constants/margin_bottom = 18
-
-[node name="Notes" type="VBoxContainer" parent="Margins/Page/Sheet/Inset"]
-theme_override_constants/separation = 11
-
-[node name="FavoriteButton" type="Button" parent="Margins/Page/Sheet/Inset/Notes"]
+[node name="FavoriteButton" type="Button" parent="Margins/Page"]
 unique_name_in_owner = true
 theme_type_variation = &"Selected"
 custom_minimum_size = Vector2(0,42)
 
-[node name="Personality" type="Label" parent="Margins/Page/Sheet/Inset/Notes"]
+[node name="Character" type="PanelContainer" parent="Margins/Page"]
+theme_type_variation = &"Paper"
+
+[node name="Inset" type="MarginContainer" parent="Margins/Page/Character"]
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_top = 15
+theme_override_constants/margin_bottom = 17
+
+[node name="Content" type="VBoxContainer" parent="Margins/Page/Character/Inset"]
+theme_override_constants/separation = 6
+
+[node name="Title" type="Label" parent="Margins/Page/Character/Inset/Content"]
+theme_type_variation = &"Heading"
+theme_override_font_sizes/font_size = 21
+text = "Характер"
+
+[node name="Personality" type="Label" parent="Margins/Page/Character/Inset/Content"]
 unique_name_in_owner = true
 autowrap_mode = 3
 
-[node name="HistoryTitle" type="Label" parent="Margins/Page/Sheet/Inset/Notes"]
-theme_override_font_sizes/font_size = 22
+[node name="Memories" type="PanelContainer" parent="Margins/Page"]
+theme_type_variation = &"Paper"
+
+[node name="Inset" type="MarginContainer" parent="Margins/Page/Memories"]
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_top = 15
+theme_override_constants/margin_bottom = 17
+
+[node name="Content" type="VBoxContainer" parent="Margins/Page/Memories/Inset"]
+theme_override_constants/separation = 6
+
+[node name="Title" type="Label" parent="Margins/Page/Memories/Inset/Content"]
+theme_type_variation = &"Heading"
+theme_override_font_sizes/font_size = 21
 text = "История"
 
-[node name="History" type="Label" parent="Margins/Page/Sheet/Inset/Notes"]
+[node name="History" type="Label" parent="Margins/Page/Memories/Inset/Content"]
 unique_name_in_owner = true
 autowrap_mode = 3
 
-[node name="PairTitle" type="Label" parent="Margins/Page/Sheet/Inset/Notes"]
-theme_override_font_sizes/font_size = 22
+[node name="Scenes" type="PanelContainer" parent="Margins/Page"]
+theme_type_variation = &"Paper"
+
+[node name="Inset" type="MarginContainer" parent="Margins/Page/Scenes"]
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_top = 15
+theme_override_constants/margin_bottom = 17
+
+[node name="Content" type="VBoxContainer" parent="Margins/Page/Scenes/Inset"]
+theme_override_constants/separation = 6
+
+[node name="Title" type="Label" parent="Margins/Page/Scenes/Inset/Content"]
+theme_type_variation = &"Heading"
+theme_override_font_sizes/font_size = 21
 text = "Совместные сценки"
 
-[node name="Partners" type="HFlowContainer" parent="Margins/Page/Sheet/Inset/Notes"]
+[node name="Partners" type="HFlowContainer" parent="Margins/Page/Scenes/Inset/Content"]
 unique_name_in_owner = true
 theme_override_constants/h_separation = 8
-theme_override_constants/v_separation = 8
+theme_override_constants/v_separation = 12

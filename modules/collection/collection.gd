@@ -107,13 +107,6 @@ func _refresh(_changed: StringName = &"") -> void:
 	_update_action()
 
 
-func _first_locked() -> PonyCard:
-	for tile in _tiles:
-		if session.level_of(tile.card.id) == 0:
-			return tile.card
-	return null
-
-
 func _open(card: PonyCard) -> void:
 	%Detail.show_card(card, session)
 	%Detail.show()
@@ -151,34 +144,41 @@ func _back() -> void:
 
 func _update_action() -> void:
 	var detail: bool = %Detail.visible
-	var card: PonyCard = %Detail.selected if detail else _first_locked()
-	var upgrading := detail and session.level_of(card.id) > 0
-	%CostIcon.texture = MEMORY if upgrading else FRIENDSHIP
-	%Cost.text = str(GameSession.UPGRADE_COST if upgrading else GameSession.INVITE_COST)
-	%Caption.text = "Улучшить карточку" if upgrading else "Открыть конверт"
-	%ActionIcon.visible = not upgrading
-	var complete := card == null or (upgrading and session.level_of(card.id) >= mini(card.memories.size(), GameSession.MAX_STARS + 1))
-	%Space.visible = not complete
-	%CostIcon.visible = not complete
-	%Cost.visible = not complete
-	if complete:
-		%Caption.text = "Все звёзды открыты" if detail else "Коллекция собрана"
-		%ActionIcon.hide()
-	if complete:
-		%Action.disabled = true
-	elif upgrading:
-		%Action.disabled = not session.can_upgrade(card.id)
+	var show_cost := true
+	%Action.disabled = false
+	if detail:
+		var card: PonyCard = %Detail.selected
+		var level := session.level_of(card.id)
+		if level == 0:
+			%Caption.text = "К коллекции"
+			show_cost = false
+		elif level >= mini(card.memories.size(), GameSession.MAX_STARS + 1):
+			%Caption.text = "Все звёзды открыты"
+			%Action.disabled = true
+			show_cost = false
+		else:
+			%Caption.text = "Улучшить карточку"
+			%Action.disabled = not session.can_upgrade(card.id)
 	else:
-		%Action.disabled = not session.can_invite(card.id)
-	%Action.tooltip_text = %Caption.text
-	if %Action.disabled and not complete:
-		%Action.tooltip_text = "Недостаточно осколков"
+		show_cost = session.owned_count() < _tiles.size()
+		%Caption.text = "Открыть конверт" if show_cost else "Коллекция собрана"
+		%Action.disabled = not session.can_open_envelope()
+	%Space.visible = show_cost
+	%CostIcon.visible = show_cost
+	%Cost.visible = show_cost
+	%ActionIcon.visible = not detail and show_cost
+	%CostIcon.texture = MEMORY if detail else FRIENDSHIP
+	%Cost.text = str(GameSession.UPGRADE_COST if detail else GameSession.INVITE_COST)
+	%Action.tooltip_text = "Недостаточно осколков" if show_cost and %Action.disabled else %Caption.text
 
 
 func _act() -> void:
-	if %Detail.visible and session.level_of(%Detail.selected.id) > 0:
-		session.upgrade(%Detail.selected.id)
+	if %Detail.visible:
+		if session.level_of(%Detail.selected.id) == 0:
+			_back()
+		else:
+			session.upgrade(%Detail.selected.id)
 		return
-	var card: PonyCard = %Detail.selected if %Detail.visible else _first_locked()
-	if card and session.invite(card.id):
-		_open(card)
+	var drawn := session.open_envelope()
+	if drawn:
+		_open(drawn)

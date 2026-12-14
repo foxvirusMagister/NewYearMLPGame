@@ -31,7 +31,7 @@ func refresh() -> void:
 	var level := session.level_of(selected.id)
 	%FavoriteButton.visible = level > 0
 	%FavoriteButton.text = "♥  В любимых" if session.is_favorite(selected.id) else "♡  В любимые"
-	%Personality.text = "Характер\n" + selected.character if level else "Откройте карточку, чтобы познакомиться с пони."
+	%Personality.text = selected.character if level else "Эта пони может встретиться в случайном конверте."
 	# Only copy revealed chapters into the UI, including on the enlarged card.
 	var chapters := PackedStringArray()
 	for i in mini(level, selected.memories.size()):

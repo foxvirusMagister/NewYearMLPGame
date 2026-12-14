@@ -13,13 +13,11 @@ var card: PonyCard
 var session: GameSession
 
 
-static func set_portrait(view: TextureRect, pony: PonyCard, hidden_pony: bool, bust: bool = false) -> void:
+static func set_portrait(view: TextureRect, pony: PonyCard, hidden_pony: bool) -> void:
 	var cropped := AtlasTexture.new()
 	cropped.atlas = pony.portrait
-	var region := pony.portrait_region
-	if bust:
-		region.size.y = roundi(region.size.y * 0.72)
-	cropped.region = region
+	cropped.region = pony.portrait_region
+	cropped.filter_clip = true
 	view.texture = cropped if pony.portrait_region.has_area() else pony.portrait
 	var key := ShaderMaterial.new()
 	key.shader = KEY
@@ -53,7 +51,8 @@ func _refresh() -> void:
 	var level := session.level_of(card.id)
 	var stars := maxi(0, level - 1)
 	%Frame.material.set_shader_parameter("stars", stars)
-	set_portrait(%Portrait, card, level == 0, true)
+	set_portrait(%Portrait, card, level == 0)
+	%Window.ratio = %Portrait.texture.get_width() / float(%Portrait.texture.get_height())
 	%Lock.visible = level == 0
 	%Number.visible = level == 0
 	%Stars.visible = level > 0

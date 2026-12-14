@@ -13,11 +13,11 @@ godot --path .
 
 The album opens in the 440 × 956 portrait layout. Select **Любимые** or **Закрытые** to filter the collection. The sliders beside the filters sort by album order, name or stars. The back arrow opens Ponyville, where the normal module tabs let you return.
 
-Each session starts with 18 owned cards, 240 friendship shards and 86 memory shards. **Открыть конверт** spends 50 friendship shards on the first undiscovered pony in album order. Open a locked card first to choose that pony instead. A newly acquired card starts at zero stars. Each of four upgrades costs four memory shards, adds one star, changes the card body and reveals another chapter. Favorites and progress last for the current session.
+Each session starts with zero owned cards, 240 friendship shards and 86 memory shards. **Открыть конверт** spends 50 friendship shards on one pony drawn uniformly from all undiscovered cards. Filtering, sorting, and viewing a locked card have no influence on the draw. Locked detail pages return to the album. A newly acquired card starts at zero stars. Each of four upgrades costs four memory shards, adds one star, changes the card body and reveals another chapter. Favorites and progress last for the current session.
 
 ## Card artwork and stories
 
-The grid and the enlarged detail view use the same [card scene](modules/collection/card_row.tscn). Both render the original portrait over a generated frame. The portrait shader keys out green backdrops and retains existing transparency. The detail page shows a black silhouette for each undiscovered partner. Those portraits gain color as the corresponding cards join the collection.
+The grid and the enlarged detail view use the same [card scene](modules/collection/card_row.tscn). Both fit the entire character inside the illustration, centered horizontally with its feet at the lower edge. The album uses bundled Nunito from [Google Fonts](https://github.com/google/fonts/tree/main/ofl/nunito), distributed under the [SIL Open Font License](assets/fonts/OFL.txt). The portrait shader keys out green backdrops and retains existing transparency. The detail page shows a black silhouette for each undiscovered partner. Those portraits gain color as the corresponding cards join the collection.
 
 The [five-frame texture](modules/collection/art/royal_frames.webp) was created with built-in ImageGen. The art direction was a horizontal strip of five matching vertical card bodies with pastel skies, crescent moons, fine constellations, blank ivory captions and progressively richer princess, gold, king and queen ornament. Godot draws the character, name, stars and stage over each frame.
 
@@ -28,12 +28,12 @@ The [five-frame texture](modules/collection/art/royal_frames.webp) was created w
 | [app/main.tscn](app/main.tscn) | The project entry point. Its root, **Album**, holds the ordered lists of enabled module scenes and pony cards. |
 | [app/main.gd](app/main.gd) | Creates one game session, injects it into each enabled module, and registers each screen. Full-screen modules use their own back control and emit `leave_requested` to navigate out. An empty module list displays an empty state. |
 | [core/game_module.gd](core/game_module.gd) | The feature-screen contract. Each screen supplies a stable ID and a tab title, and receives its session before its nodes enter the scene tree. |
-| [core/game_session.gd](core/game_session.gd) | Owns card levels and shard balances. Validates invitations and upgrades, applies the cost and level together, then emits `card_changed(card_id)`. Level zero means the pony has yet to join. |
-| [content/ponies](content/ponies) | Inspector-editable [PonyCard resources](core/pony_card.gd). Each defines a stable ID, display name, portrait framing, place, character, five story entries, starting stars and partner IDs. |
+| [core/game_session.gd](core/game_session.gd) | Owns card levels and shard balances. Draws envelopes and validates upgrades, applies the cost and level together, then emits `card_changed(card_id)`. Level zero means the pony has yet to join. |
+| [content/ponies](content/ponies) | Inspector-editable [PonyCard resources](core/pony_card.gd). Each defines a stable ID, display name, portrait framing, place, character, five story entries, and partner IDs. |
 | [modules/collection](modules/collection) | Owns the scrollable card grid, filters, sorting, envelope and detail page. |
 | [modules/ponyville](modules/ponyville) | Builds a resident list from the same catalog and reveals a pony's place when its card is owned. |
 
-For example, pressing **Открыть конверт** calls `session.invite(card.id)`. When that succeeds, Collection refreshes its balance and buttons, and Ponyville reveals the resident, even if its tab is hidden. Each module reads the current state when it starts and subscribes to later changes. Neither screen needs a reference to the other.
+For example, pressing **Открыть конверт** calls `session.open_envelope()`. When that succeeds, Collection refreshes its balance and buttons, and Ponyville reveals the resident, even if its tab is hidden. Each module reads the current state when it starts and subscribes to later changes. Neither screen needs a reference to the other.
 
 ## Add, edit, or remove a module
 
@@ -59,7 +59,7 @@ func _refresh(_id: StringName = &"") -> void:
 	%Count.text = "Residents in Ponyville  %d" % residents
 ```
 
-To add a pony, duplicate a resource in `content/ponies/` and assign a unique ID. Choose the portrait, set **Portrait Region** to the character bounds in source pixels and enable **Green Screen** for chroma-key art. Write the personality, first meeting and four upgrade chapters. Enter the partner IDs on both cards so the combination appears from either side. **Starting Stars** ranges from −1 (undiscovered) to 4 (fully upgraded). Add the resource to **Album → Cards** to register it with both screens.
+To add a pony, duplicate a resource in `content/ponies/` and assign a unique ID. Choose the portrait, set **Portrait Region** to the character bounds in source pixels and enable **Green Screen** for chroma-key art. Write the personality, first meeting and four upgrade chapters. Enter the partner IDs on both cards so the combination appears from either side. Add the resource to **Album → Cards** to register it with both screens.
 
 ## Growing toward the first prototype
 
