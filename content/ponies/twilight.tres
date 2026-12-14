@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="PonyCard" format=3]
+
+[ext_resource type="Script" path="res://core/pony_card.gd" id="1"]
+[ext_resource type="Texture2D" path="res://MLPGAMEPictures/TwilightSparkleBox.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"twilight_sparkle"
+display_name = "Twilight Sparkle"
+portrait = ExtResource("2")
+place = "Golden Oak Library"
+memories = PackedStringArray("Twilight leaves a bookmark at her favourite chapter.", "Between the pages is a list of books she picked out just for you.")

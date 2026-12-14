@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="PonyCard" format=3]
+
+[ext_resource type="Script" path="res://core/pony_card.gd" id="1"]
+[ext_resource type="Texture2D" path="res://MLPGAMEPictures/AppleJackBox.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"applejack"
+display_name = "Applejack"
+portrait = ExtResource("2")
+place = "Sweet Apple Acres"
+memories = PackedStringArray("Applejack sets aside the first apple of the harvest.", "At dusk she shows you the tree where Granny Smith carved her initials.")

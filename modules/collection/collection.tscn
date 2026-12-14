@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://modules/collection/collection.gd" id="1"]
+
+[node name="Collection" type="ScrollContainer"]
+horizontal_scroll_mode = 0
+script = ExtResource("1")
+module_id = &"collection"
+tab_title = "Collection"
+
+[node name="Cards" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+
+[node name="Balance" type="Label" parent="Cards"]
+unique_name_in_owner = true
+autowrap_mode = 3

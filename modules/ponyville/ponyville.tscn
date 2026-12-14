@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://modules/ponyville/ponyville.gd" id="1"]
+
+[node name="Ponyville" type="ScrollContainer"]
+horizontal_scroll_mode = 0
+script = ExtResource("1")
+module_id = &"ponyville"
+tab_title = "Ponyville"
+
+[node name="Residents" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+
+[node name="Title" type="Label" parent="Residents"]
+theme_override_font_sizes/font_size = 24
+text = "Around town"
+
+[node name="Welcome" type="Label" parent="Residents"]
+unique_name_in_owner = true
+text = "The streets are quiet. Each new friend's card opens a place in Ponyville."
+autowrap_mode = 3

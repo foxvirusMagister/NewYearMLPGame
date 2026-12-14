@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://app/main.gd" id="main"]
+[ext_resource type="Theme" path="res://app/album_theme.tres" id="theme"]
+[ext_resource type="PackedScene" path="res://modules/collection/collection.tscn" id="collection"]
+[ext_resource type="PackedScene" path="res://modules/ponyville/ponyville.tscn" id="town"]
+[ext_resource type="Script" path="res://core/pony_card.gd" id="card"]
+[ext_resource type="Resource" path="res://content/ponies/twilight.tres" id="twilight"]
+[ext_resource type="Resource" path="res://content/ponies/applejack.tres" id="applejack"]
+
+[node name="Album" type="VBoxContainer"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = 20.0
+offset_right = -24.0
+offset_bottom = -20.0
+theme = ExtResource("theme")
+script = ExtResource("main")
+modules = Array[PackedScene]([ExtResource("collection"), ExtResource("town")])
+cards = Array[ExtResource("card")]([ExtResource("twilight"), ExtResource("applejack")])
+
+[node name="Title" type="Label" parent="."]
+theme_override_font_sizes/font_size = 34
+text = "Magical Memories"
+
+[node name="Modules" type="TabContainer" parent="."]
+unique_name_in_owner = true
+size_flags_vertical = 3
+
+[node name="Empty" type="Label" parent="."]
+unique_name_in_owner = true
+text = "No modules are enabled."

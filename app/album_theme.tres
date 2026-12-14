@@ -1,0 +1,41 @@
+[gd_resource type="Theme" format=3]
+
+[sub_resource type="StyleBoxFlat" id="Paper"]
+content_margin_left = 18.0
+content_margin_top = 14.0
+content_margin_right = 18.0
+content_margin_bottom = 14.0
+bg_color = Color(0.99, 0.96, 0.93, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_left = 10
+corner_radius_bottom_right = 10
+
+[sub_resource type="StyleBoxFlat" id="Backing"]
+content_margin_left = 16.0
+content_margin_top = 16.0
+content_margin_right = 16.0
+content_margin_bottom = 16.0
+bg_color = Color(0.91, 0.86, 0.91, 1)
+
+[sub_resource type="StyleBoxFlat" id="Plum"]
+content_margin_left = 16.0
+content_margin_top = 8.0
+content_margin_right = 16.0
+content_margin_bottom = 8.0
+bg_color = Color(0.34, 0.19, 0.34, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_left = 6
+corner_radius_bottom_right = 6
+
+[resource]
+default_font_size = 18
+Label/colors/font_color = Color(0.21, 0.15, 0.24, 1)
+PanelContainer/styles/panel = SubResource("Paper")
+Button/styles/normal = SubResource("Plum")
+TabContainer/styles/panel = SubResource("Backing")
+TabContainer/styles/tab_selected = SubResource("Plum")
+TabContainer/styles/tab_unselected = SubResource("Paper")
+TabContainer/colors/font_unselected_color = Color(0.29, 0.19, 0.3, 1)
+VBoxContainer/constants/separation = 12
