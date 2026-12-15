@@ -7,7 +7,7 @@ extends Resource
 @export var portrait: Texture2D
 @export var portrait_region: Rect2i
 @export var green_screen := false
+@export var moonlit := false
 @export var place: String
-@export_multiline var character: String
+@export var character: PackedStringArray
 @export var memories: PackedStringArray
-@export var partners: Array[StringName]

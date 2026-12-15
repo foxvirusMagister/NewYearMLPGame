@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1480" height="156" viewBox="0 0 740 78">
+  <defs>
+    <linearGradient id="pink" x2="0" y2="1">
+      <stop stop-color="#fff2f5"/><stop offset=".5" stop-color="#ffdae8"/><stop offset="1" stop-color="#ffb5d5"/>
+    </linearGradient>
+    <path id="puff" d="M48 65C5 73 4 25 40 29C44 11 67 5 84 15Q98 2 126 10Q147 2 173 9Q193 3 220 9Q246 3 279 9Q304 4 338 8Q370 2 402 8Q439 4 463 9Q494 4 523 9Q554 4 574 9Q606 3 626 10Q661 1 674 17C701 7 714 25 711 34C738 35 735 70 697 64Q679 77 655 66Q637 74 615 67Q590 75 564 67Q541 73 513 67Q482 73 447 68Q416 74 387 68Q358 74 325 68Q291 74 264 68Q230 74 204 67Q172 74 151 67Q121 74 95 66Q69 77 48 65Z"/>
+  </defs>
+  <use xlink:href="#puff" y="3" fill="#b13d77" stroke="#ad3e79" stroke-width="5" opacity=".35"/>
+  <use xlink:href="#puff" fill="url(#pink)" stroke="#fffcf5" stroke-width="5"/>
+  <use xlink:href="#puff" fill="none" stroke="#e379a4" stroke-width="1.5"/>
+  <path d="M29 40Q36 33 46 35Q50 17 70 19M661 23Q677 16 690 25" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+  <path d="M64 27Q65 39 75 40Q65 41 64 53Q63 41 53 40Q63 39 64 27M676 28Q677 39 685 40Q677 41 676 52Q675 41 667 40Q675 39 676 28" fill="#fffdf2"/>
+</svg>

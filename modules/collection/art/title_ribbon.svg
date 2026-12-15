@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="280" height="72" viewBox="0 0 280 72">
+  <defs>
+    <linearGradient id="gold" x2="0" y2="1">
+      <stop stop-color="#ffdf94"/>
+      <stop offset=".48" stop-color="#fff5cb"/>
+      <stop offset="1" stop-color="#ffc16d"/>
+    </linearGradient>
+    <path id="rim" d="M130 9 C107 14 69 9 42 10 Q24 10 22 23 Q20 32 10 36 Q20 40 22 49 Q24 62 42 62 C69 63 107 58 130 63
+      M150 9 C173 14 211 9 238 10 Q256 10 258 23 Q260 32 270 36 Q260 40 258 49 Q256 62 238 62 C211 63 173 58 150 63"/>
+    <g id="spark">
+      <path d="M0 -8 Q1 -1 8 0 Q1 1 0 8 Q-1 1 -8 0 Q-1 -1 0 -8Z" fill="#ffdf92" stroke="#882445" stroke-width="1"/>
+      <path d="M0 -4 1.7 0 0 4 -1.7 0Z" fill="#fff9de"/>
+    </g>
+    <g id="side">
+      <path d="M42 15 Q29 14 27 25 Q26 32 19 36 Q26 40 27 47 Q29 58 42 57" fill="none" stroke="#ffdc96" stroke-width="1.4" stroke-linecap="round"/>
+      <use xlink:href="#spark" x="34" y="36"/>
+      <circle cx="5" cy="36" r="2.2" fill="#ffdf92"/>
+    </g>
+  </defs>
+  <path fill="#650e46" fill-opacity=".58" d="M130 9 C107 14 69 9 42 10 Q24 10 22 23 Q20 32 10 36 Q20 40 22 49 Q24 62 42 62 C69 63 107 58 130 63
+    Q140 66 150 63 C173 58 211 63 238 62 Q256 62 258 49 Q260 40 270 36 Q260 32 258 23 Q256 10 238 10 C211 9 173 14 150 9 Q140 6 130 9Z"/>
+  <g fill="none" stroke-linejoin="round" stroke-linecap="round">
+    <use xlink:href="#rim" stroke="#761848" stroke-width="4.5"/>
+    <use xlink:href="#rim" stroke="url(#gold)" stroke-width="2.5"/>
+  </g>
+  <use xlink:href="#spark" x="140" y="9"/>
+  <use xlink:href="#spark" x="140" y="63"/>
+  <use xlink:href="#side"/>
+  <use xlink:href="#side" transform="translate(280 0) scale(-1 1)"/>
+</svg>

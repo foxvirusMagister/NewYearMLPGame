@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="660" height="298" viewBox="0 0 330 149">
+  <defs>
+    <linearGradient id="paper" x2=".16" y2="1">
+      <stop stop-color="#ffe0eb"/><stop offset=".25" stop-color="#ffc5dc"/><stop offset=".72" stop-color="#ff9cc6"/><stop offset="1" stop-color="#ff7ca6"/>
+    </linearGradient>
+    <path id="fold" d="M8 20Q8 3 26 3H304Q322 3 322 20L181 133Q165 146 149 133Z"/>
+    <path id="sparkle" d="M0 -9Q1 -1 7 0Q1 1 0 9Q-1 1 -7 0Q-1 -1 0 -9" fill="#fffcee"/>
+  </defs>
+  <use xlink:href="#fold" y="6" fill="#a42d60" opacity=".25" stroke="#a42d60" stroke-width="4"/>
+  <use xlink:href="#fold" fill="url(#paper)" stroke="#d64c81" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M11 20Q11 6 26 6H304Q319 6 319 20" stroke="#fff2f5" stroke-width="4" fill="none"/>
+  <path d="M13 20L151 130Q165 142 179 130L317 20" stroke="#ffeded" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+  <path d="M23 17L152 120Q165 130 178 120L307 17" stroke="#f26e9a" stroke-width="2" stroke-dasharray="5 6" fill="none" stroke-linecap="round"/>
+  <path d="M26 11H87M96 11H105M272 11H304" stroke="#fff5f5" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <use xlink:href="#sparkle" x="79" y="35"/><use xlink:href="#sparkle" x="244" y="43"/>
+  <use xlink:href="#sparkle" x="113" y="59"/><use xlink:href="#sparkle" x="193" y="23"/>
+  <g fill="#fff3f3">
+    <circle cx="110" cy="30" r="2.2"/><circle cx="91" cy="49" r="1.9"/><circle cx="228" cy="52" r="2.2"/>
+    <circle cx="223" cy="27" r="2.8"/><circle cx="258" cy="27" r="1.8"/><circle cx="49" cy="23" r="2"/>
+  </g>
+</svg>

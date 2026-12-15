@@ -1,5 +1,14 @@
-.work
-PROMPTS.md
+# Local artwork drafts and generation notes
+/.work/
+/PROMPTS.md
+
 # Godot 4+ specific ignores
 .godot/
 /android/
+
+# Android builds and signing credentials
+*.apk
+*.aab
+*.keystore
+*.jks
+export_credentials.cfg

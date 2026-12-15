@@ -1,0 +1,344 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://core/joint_scene.gd" id="scene"]
+[ext_resource type="Script" path="res://core/scene_catalog.gd" id="catalog"]
+
+[sub_resource type="Resource" id="twilight_sparkle_pinkie_pie_1"]
+script = ExtResource("scene")
+title = "Гостья без приглашения"
+participants = Array[StringName]([&"twilight_sparkle", &"pinkie_pie"])
+stars = 1
+
+[sub_resource type="Resource" id="applejack_rarity_1"]
+script = ExtResource("scene")
+title = "Бантик для соломенной шляпы"
+participants = Array[StringName]([&"applejack", &"rarity"])
+stars = 1
+
+[sub_resource type="Resource" id="rainbow_dash_fluttershy_1"]
+script = ExtResource("scene")
+title = "На высоте одуванчиков"
+participants = Array[StringName]([&"rainbow_dash", &"fluttershy"])
+stars = 1
+
+[sub_resource type="Resource" id="apple_bloom_sweetie_belle_2"]
+script = ExtResource("scene")
+title = "Пароль для домика"
+participants = Array[StringName]([&"apple_bloom", &"sweetie_belle"])
+stars = 2
+
+[sub_resource type="Resource" id="babs_seed_apple_bloom_2"]
+script = ExtResource("scene")
+title = "Письмо с яблочной печатью"
+participants = Array[StringName]([&"babs_seed", &"apple_bloom"])
+stars = 2
+
+[sub_resource type="Resource" id="diamond_tiara_sweetie_belle_2"]
+script = ExtResource("scene")
+title = "Спор за первую строчку"
+participants = Array[StringName]([&"diamond_tiara", &"sweetie_belle"])
+stars = 2
+
+[sub_resource type="Resource" id="apple_bloom_snails_2"]
+script = ExtResource("scene")
+title = "Поймай, если сможешь"
+participants = Array[StringName]([&"apple_bloom", &"snails"])
+stars = 2
+
+[sub_resource type="Resource" id="apple_bloom_zecora_2"]
+script = ExtResource("scene")
+title = "Чей след у порога?"
+participants = Array[StringName]([&"apple_bloom", &"zecora"])
+stars = 2
+
+[sub_resource type="Resource" id="big_macintosh_granny_smith_2"]
+script = ExtResource("scene")
+title = "Самое верхнее яблоко"
+participants = Array[StringName]([&"big_macintosh", &"granny_smith"])
+stars = 2
+
+[sub_resource type="Resource" id="big_macintosh_spike_2"]
+script = ExtResource("scene")
+title = "Ход маленького дракона"
+participants = Array[StringName]([&"big_macintosh", &"spike"])
+stars = 2
+
+[sub_resource type="Resource" id="starlight_glimmer_sunset_shimmer_2"]
+script = ExtResource("scene")
+title = "Две ученицы у зеркала"
+participants = Array[StringName]([&"starlight_glimmer", &"sunset_shimmer"])
+stars = 2
+
+[sub_resource type="Resource" id="starlight_glimmer_maud_pie_2"]
+script = ExtResource("scene")
+title = "Ветер над каменоломней"
+participants = Array[StringName]([&"starlight_glimmer", &"maud_pie"])
+stars = 2
+
+[sub_resource type="Resource" id="flash_sentry_sunset_shimmer_2"]
+script = ExtResource("scene")
+title = "Знакомый незнакомец"
+participants = Array[StringName]([&"flash_sentry", &"sunset_shimmer"])
+stars = 2
+
+[sub_resource type="Resource" id="daisy_derpy_2"]
+script = ExtResource("scene")
+title = "Ромашки до востребования"
+participants = Array[StringName]([&"daisy", &"derpy"])
+stars = 2
+
+[sub_resource type="Resource" id="mayor_mare_petunia_petals_2"]
+script = ExtResource("scene")
+title = "Два города в одной афише"
+participants = Array[StringName]([&"mayor_mare", &"petunia_petals"])
+stars = 2
+
+[sub_resource type="Resource" id="petunia_petals_daring_do_2"]
+script = ExtResource("scene")
+title = "Автограф на полях"
+participants = Array[StringName]([&"petunia_petals", &"daring_do"])
+stars = 2
+
+[sub_resource type="Resource" id="spitfire_soarin_2"]
+script = ExtResource("scene")
+title = "Пирог после отбоя"
+participants = Array[StringName]([&"spitfire", &"soarin"])
+stars = 2
+
+[sub_resource type="Resource" id="fleetfoot_spitfire_2"]
+script = ExtResource("scene")
+title = "Полоса для двоих"
+participants = Array[StringName]([&"fleetfoot", &"spitfire"])
+stars = 2
+
+[sub_resource type="Resource" id="soarin_fleetfoot_2"]
+script = ExtResource("scene")
+title = "За долю секунды"
+participants = Array[StringName]([&"soarin", &"fleetfoot"])
+stars = 2
+
+[sub_resource type="Resource" id="discord_chrysalis_2"]
+script = ExtResource("scene")
+title = "Королева без отражения"
+participants = Array[StringName]([&"discord", &"chrysalis"])
+stars = 2
+
+[sub_resource type="Resource" id="sombra_nightmare_moon_2"]
+script = ExtResource("scene")
+title = "Чья тень длиннее?"
+participants = Array[StringName]([&"sombra", &"nightmare_moon"])
+stars = 2
+
+[sub_resource type="Resource" id="twilight_sparkle_pinkie_pie_3"]
+script = ExtResource("scene")
+title = "План непредвиденных сюрпризов"
+participants = Array[StringName]([&"twilight_sparkle", &"pinkie_pie"])
+stars = 3
+
+[sub_resource type="Resource" id="applejack_rarity_3"]
+script = ExtResource("scene")
+title = "Шёлк и яблочный сок"
+participants = Array[StringName]([&"applejack", &"rarity"])
+stars = 3
+
+[sub_resource type="Resource" id="rainbow_dash_fluttershy_3"]
+script = ExtResource("scene")
+title = "Тихая гонка"
+participants = Array[StringName]([&"rainbow_dash", &"fluttershy"])
+stars = 3
+
+[sub_resource type="Resource" id="applejack_fluttershy_3"]
+script = ExtResource("scene")
+title = "Считаем крольчат"
+participants = Array[StringName]([&"applejack", &"fluttershy"])
+stars = 3
+
+[sub_resource type="Resource" id="pinkie_pie_rarity_3"]
+script = ExtResource("scene")
+title = "Платье с секретным карманом"
+participants = Array[StringName]([&"pinkie_pie", &"rarity"])
+stars = 3
+
+[sub_resource type="Resource" id="twilight_sparkle_rainbow_dash_3"]
+script = ExtResource("scene")
+title = "Ещё одну главу"
+participants = Array[StringName]([&"twilight_sparkle", &"rainbow_dash"])
+stars = 3
+
+[sub_resource type="Resource" id="twilight_sparkle_pinkie_pie_4"]
+script = ExtResource("scene")
+title = "День, которого нет в календаре"
+participants = Array[StringName]([&"twilight_sparkle", &"pinkie_pie"])
+stars = 4
+
+[sub_resource type="Resource" id="applejack_rarity_4"]
+script = ExtResource("scene")
+title = "Стежок на счастье"
+participants = Array[StringName]([&"applejack", &"rarity"])
+stars = 4
+
+[sub_resource type="Resource" id="rainbow_dash_fluttershy_4"]
+script = ExtResource("scene")
+title = "Крылом к крылу"
+participants = Array[StringName]([&"rainbow_dash", &"fluttershy"])
+stars = 4
+
+[sub_resource type="Resource" id="twilight_sparkle_spike_4"]
+script = ExtResource("scene")
+title = "Письмо, оставшееся дома"
+participants = Array[StringName]([&"twilight_sparkle", &"spike"])
+stars = 4
+
+[sub_resource type="Resource" id="twilight_sparkle_starlight_glimmer_sunset_shimmer_4"]
+script = ExtResource("scene")
+title = "Три почерка в одном дневнике"
+participants = Array[StringName]([&"twilight_sparkle", &"starlight_glimmer", &"sunset_shimmer"])
+stars = 4
+
+[sub_resource type="Resource" id="twilight_sparkle_daring_do_4"]
+script = ExtResource("scene")
+title = "Приключение на последней странице"
+participants = Array[StringName]([&"twilight_sparkle", &"daring_do"])
+stars = 4
+
+[sub_resource type="Resource" id="twilight_sparkle_sombra_nightmare_moon_4"]
+script = ExtResource("scene")
+title = "Рассвет в чёрном кристалле"
+participants = Array[StringName]([&"twilight_sparkle", &"sombra", &"nightmare_moon"])
+stars = 4
+
+[sub_resource type="Resource" id="twilight_sparkle_petunia_petals_4"]
+script = ExtResource("scene")
+title = "Потерянный цвет Хоуп Холлоу"
+participants = Array[StringName]([&"twilight_sparkle", &"petunia_petals"])
+stars = 4
+
+[sub_resource type="Resource" id="twilight_sparkle_flash_sentry_4"]
+script = ExtResource("scene")
+title = "На этот раз без столкновений"
+participants = Array[StringName]([&"twilight_sparkle", &"flash_sentry"])
+stars = 4
+
+[sub_resource type="Resource" id="twilight_sparkle_discord_4"]
+script = ExtResource("scene")
+title = "Выходной для законов природы"
+participants = Array[StringName]([&"twilight_sparkle", &"discord"])
+stars = 4
+
+[sub_resource type="Resource" id="applejack_apple_bloom_4"]
+script = ExtResource("scene")
+title = "Первая корзина для мамы"
+participants = Array[StringName]([&"applejack", &"apple_bloom"])
+stars = 4
+
+[sub_resource type="Resource" id="applejack_big_macintosh_granny_smith_4"]
+script = ExtResource("scene")
+title = "Снимок под старой яблоней"
+participants = Array[StringName]([&"applejack", &"big_macintosh", &"granny_smith"])
+stars = 4
+
+[sub_resource type="Resource" id="applejack_mayor_mare_daisy_4"]
+script = ExtResource("scene")
+title = "Яблони на городской площади"
+participants = Array[StringName]([&"applejack", &"mayor_mare", &"daisy"])
+stars = 4
+
+[sub_resource type="Resource" id="rarity_spike_4"]
+script = ExtResource("scene")
+title = "Огненное сердце"
+participants = Array[StringName]([&"rarity", &"spike"])
+stars = 4
+
+[sub_resource type="Resource" id="rarity_sweetie_belle_4"]
+script = ExtResource("scene")
+title = "Выкройка для дуэта"
+participants = Array[StringName]([&"rarity", &"sweetie_belle"])
+stars = 4
+
+[sub_resource type="Resource" id="pinkie_pie_maud_pie_4"]
+script = ExtResource("scene")
+title = "Ожерелье длиною в год"
+participants = Array[StringName]([&"pinkie_pie", &"maud_pie"])
+stars = 4
+
+[sub_resource type="Resource" id="fluttershy_discord_4"]
+script = ExtResource("scene")
+title = "Чай по обе стороны двери"
+participants = Array[StringName]([&"fluttershy", &"discord"])
+stars = 4
+
+[sub_resource type="Resource" id="fluttershy_daisy_zecora_4"]
+script = ExtResource("scene")
+title = "Сад для ночных бабочек"
+participants = Array[StringName]([&"fluttershy", &"daisy", &"zecora"])
+stars = 4
+
+[sub_resource type="Resource" id="rainbow_dash_spitfire_soarin_4"]
+script = ExtResource("scene")
+title = "Запасное крыло"
+participants = Array[StringName]([&"rainbow_dash", &"spitfire", &"soarin"])
+stars = 4
+
+[sub_resource type="Resource" id="rainbow_dash_daring_do_4"]
+script = ExtResource("scene")
+title = "Две тени на стене храма"
+participants = Array[StringName]([&"rainbow_dash", &"daring_do"])
+stars = 4
+
+[sub_resource type="Resource" id="rainbow_dash_snails_4"]
+script = ExtResource("scene")
+title = "Решающий бросок"
+participants = Array[StringName]([&"rainbow_dash", &"snails"])
+stars = 4
+
+[sub_resource type="Resource" id="rainbow_dash_derpy_4"]
+script = ExtResource("scene")
+title = "Почта над грозой"
+participants = Array[StringName]([&"rainbow_dash", &"derpy"])
+stars = 4
+
+[sub_resource type="Resource" id="apple_bloom_sweetie_belle_babs_seed_4"]
+script = ExtResource("scene")
+title = "Между двумя домиками"
+participants = Array[StringName]([&"apple_bloom", &"sweetie_belle", &"babs_seed"])
+stars = 4
+
+[sub_resource type="Resource" id="apple_bloom_sweetie_belle_diamond_tiara_4"]
+script = ExtResource("scene")
+title = "Качели для всех"
+participants = Array[StringName]([&"apple_bloom", &"sweetie_belle", &"diamond_tiara"])
+stars = 4
+
+[sub_resource type="Resource" id="spitfire_soarin_fleetfoot_4"]
+script = ExtResource("scene")
+title = "Три следа в закатном небе"
+participants = Array[StringName]([&"spitfire", &"soarin", &"fleetfoot"])
+stars = 4
+
+[sub_resource type="Resource" id="starlight_glimmer_chrysalis_4"]
+script = ExtResource("scene")
+title = "Протянутое копыто"
+participants = Array[StringName]([&"starlight_glimmer", &"chrysalis"])
+stars = 4
+
+[sub_resource type="Resource" id="discord_big_macintosh_spike_4"]
+script = ExtResource("scene")
+title = "Последний ход за драконом"
+participants = Array[StringName]([&"discord", &"big_macintosh", &"spike"])
+stars = 4
+
+[sub_resource type="Resource" id="starlight_glimmer_maud_pie_4"]
+script = ExtResource("scene")
+title = "Змей над подземным озером"
+participants = Array[StringName]([&"starlight_glimmer", &"maud_pie"])
+stars = 4
+
+[sub_resource type="Resource" id="petunia_petals_mayor_mare_4"]
+script = ExtResource("scene")
+title = "Когда погаснут фонарики"
+participants = Array[StringName]([&"petunia_petals", &"mayor_mare"])
+stars = 4
+
+[resource]
+script = ExtResource("catalog")
+entries = Array[ExtResource("scene")]([SubResource("twilight_sparkle_pinkie_pie_1"), SubResource("applejack_rarity_1"), SubResource("rainbow_dash_fluttershy_1"), SubResource("apple_bloom_sweetie_belle_2"), SubResource("babs_seed_apple_bloom_2"), SubResource("diamond_tiara_sweetie_belle_2"), SubResource("apple_bloom_snails_2"), SubResource("apple_bloom_zecora_2"), SubResource("big_macintosh_granny_smith_2"), SubResource("big_macintosh_spike_2"), SubResource("starlight_glimmer_sunset_shimmer_2"), SubResource("starlight_glimmer_maud_pie_2"), SubResource("flash_sentry_sunset_shimmer_2"), SubResource("daisy_derpy_2"), SubResource("mayor_mare_petunia_petals_2"), SubResource("petunia_petals_daring_do_2"), SubResource("spitfire_soarin_2"), SubResource("fleetfoot_spitfire_2"), SubResource("soarin_fleetfoot_2"), SubResource("discord_chrysalis_2"), SubResource("sombra_nightmare_moon_2"), SubResource("twilight_sparkle_pinkie_pie_3"), SubResource("applejack_rarity_3"), SubResource("rainbow_dash_fluttershy_3"), SubResource("applejack_fluttershy_3"), SubResource("pinkie_pie_rarity_3"), SubResource("twilight_sparkle_rainbow_dash_3"), SubResource("twilight_sparkle_pinkie_pie_4"), SubResource("applejack_rarity_4"), SubResource("rainbow_dash_fluttershy_4"), SubResource("twilight_sparkle_spike_4"), SubResource("twilight_sparkle_starlight_glimmer_sunset_shimmer_4"), SubResource("twilight_sparkle_daring_do_4"), SubResource("twilight_sparkle_sombra_nightmare_moon_4"), SubResource("twilight_sparkle_petunia_petals_4"), SubResource("twilight_sparkle_flash_sentry_4"), SubResource("twilight_sparkle_discord_4"), SubResource("applejack_apple_bloom_4"), SubResource("applejack_big_macintosh_granny_smith_4"), SubResource("applejack_mayor_mare_daisy_4"), SubResource("rarity_spike_4"), SubResource("rarity_sweetie_belle_4"), SubResource("pinkie_pie_maud_pie_4"), SubResource("fluttershy_discord_4"), SubResource("fluttershy_daisy_zecora_4"), SubResource("rainbow_dash_spitfire_soarin_4"), SubResource("rainbow_dash_daring_do_4"), SubResource("rainbow_dash_snails_4"), SubResource("rainbow_dash_derpy_4"), SubResource("apple_bloom_sweetie_belle_babs_seed_4"), SubResource("apple_bloom_sweetie_belle_diamond_tiara_4"), SubResource("spitfire_soarin_fleetfoot_4"), SubResource("starlight_glimmer_chrysalis_4"), SubResource("discord_big_macintosh_spike_4"), SubResource("starlight_glimmer_maud_pie_4"), SubResource("petunia_petals_mayor_mare_4")])

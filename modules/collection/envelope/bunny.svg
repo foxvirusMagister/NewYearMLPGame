@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="360" height="390" viewBox="0 0 120 130">
+  <defs>
+    <radialGradient id="fur" cx=".44" cy=".38" r=".62">
+      <stop stop-color="#fffcd4"/><stop offset=".69" stop-color="#ffec95"/><stop offset=".91" stop-color="#ffdb71"/><stop offset="1" stop-color="#ffbc59"/>
+    </radialGradient>
+    <linearGradient id="ear" x2="0" y2="1">
+      <stop stop-color="#ff93a0"/><stop offset="1" stop-color="#ffcda6"/>
+    </linearGradient>
+    <radialGradient id="blush">
+      <stop stop-color="#ff7989"/><stop offset=".72" stop-color="#ff9993"/><stop offset="1" stop-color="#ffa581" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="bow" x2="0" y2="1">
+      <stop stop-color="#fff0ef"/><stop offset=".36" stop-color="#ff9db9"/><stop offset=".77" stop-color="#ff6799"/><stop offset="1" stop-color="#e65788"/>
+    </linearGradient>
+    <path id="head" d="M33 55C26 42 17 12 32 9C47 5 53 34 54 49Q60 48 66 49C70 19 79 4 91 9C105 15 95 42 86 55C100 63 109 77 109 90C109 111 89 118 60 118S11 111 11 90C11 76 19 63 33 55Z"/>
+    <g id="eye">
+      <ellipse rx="5.4" ry="6.9" fill="#653641"/>
+      <ellipse cy="3" rx="3.6" ry="2.4" fill="#ac5c48"/>
+      <circle cx="-1.6" cy="-2.8" r="2.05" fill="white"/>
+      <circle cx="2.2" cy="2.6" r="1.1" fill="#fff6d2"/>
+    </g>
+    <g id="cheek">
+      <ellipse rx="13" ry="8.4" fill="url(#blush)"/>
+      <path d="M-5 1l1.6 -3M0 1l1.6 -3M5 1l1.6 -3" stroke="#ffe5c0" stroke-width="1.7" stroke-linecap="round"/>
+    </g>
+    <path id="ribbon" d="M86 50C87 47 99 40 102 45C105 49 101 62 97 62Q92 62 85 56C81 58 69 62 68 56C67 50 71 40 75 41Q80 41 86 50Z"/>
+  </defs>
+  <g fill="none" stroke="#b1376c" stroke-width="11" opacity=".32" transform="translate(0 3)">
+    <use xlink:href="#head"/><use xlink:href="#ribbon"/>
+  </g>
+  <g fill="white" stroke="white" stroke-width="10">
+    <use xlink:href="#head"/><use xlink:href="#ribbon"/>
+  </g>
+  <use xlink:href="#head" fill="url(#fur)" stroke="#b16842" stroke-width="2.7"/>
+  <path d="M38 53C31 38 27 20 34 19C41 18 46 36 48 50ZM71 50C73 36 82 16 88 19C94 22 87 40 81 54Z" fill="url(#ear)"/>
+  <path d="M28 25Q27 14 34 13M75 29Q80 13 87 13M18 82Q20 69 34 61" fill="none" stroke="#fffde4" stroke-width="3.4" stroke-linecap="round"/>
+  <ellipse cx="43" cy="59" rx="4" ry="2.6" fill="#fffdeb" transform="rotate(-24 43 59)"/>
+  <ellipse cx="60" cy="98" rx="16" ry="11" fill="#fff9d8" opacity=".78"/>
+  <use xlink:href="#cheek" x="29" y="96"/><use xlink:href="#cheek" x="91" y="96"/>
+  <use xlink:href="#eye" x="39" y="85"/><use xlink:href="#eye" x="81" y="85"/>
+  <path d="M54 95C55 99 60 98 60 94C60 98 65 99 66 95" fill="none" stroke="#75433f" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M57 91Q60 89.5 63 91Q64 92.5 60 95Q56 92.5 57 91" fill="#ae594b"/>
+  <use xlink:href="#ribbon" fill="url(#bow)" stroke="#ae495e" stroke-width="2"/>
+  <path d="M78 50l5 2-6 1M93 52l-5 1 5 3" fill="none" stroke="#cc4276" stroke-width="1.7" stroke-linecap="round"/>
+  <circle cx="85" cy="53" r="5.1" fill="url(#bow)" stroke="#ae495e" stroke-width="1.8"/>
+  <circle cx="84" cy="51" r="1.4" fill="white"/>
+  <path d="M72 49Q73 43 76 45M95 48Q100 45 100 49" fill="none" stroke="#fff3e8" stroke-width="2" stroke-linecap="round"/>
+</svg>

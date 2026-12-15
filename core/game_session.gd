@@ -7,8 +7,9 @@ signal card_changed(card_id: StringName)
 const MAX_STARS := 4
 const INVITE_COST := 50
 const UPGRADE_COST := 4
+const SCENES := preload("res://content/joint_scenes.tres")
 
-var friendship_shards := 240
+var friendship_shards := 780
 var memory_shards := 86
 
 var _catalog: Dictionary[StringName, PonyCard] = {}
@@ -55,6 +56,23 @@ func owned_count() -> int:
 
 func level_of(id: StringName) -> int:
 	return _levels.get(id, 0)
+
+
+func scenes_for(id: StringName) -> Array[JointScene]:
+	var result: Array[JointScene] = []
+	for entry: JointScene in SCENES.entries:
+		if id in entry.participants and _catalog.has_all(entry.participants):
+			result.append(entry)
+	return result
+
+
+func can_view_scene(entry: JointScene) -> bool:
+	if not entry or entry not in SCENES.entries or entry.stars < 1 or entry.stars > MAX_STARS:
+		return false
+	for id in entry.participants:
+		if level_of(id) < entry.stars + 1:
+			return false
+	return entry.participants.size() >= 2
 
 
 func can_open_envelope() -> bool:

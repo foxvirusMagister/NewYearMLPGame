@@ -1,0 +1,164 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://modules/collection/envelope/envelope.gd" id="animation"]
+[ext_resource type="Script" path="res://modules/collection/envelope/stars.gd" id="stars"]
+[ext_resource type="Shader" path="res://modules/collection/envelope/sky.gdshader" id="sky"]
+[ext_resource type="Shader" path="res://modules/collection/envelope/flap.gdshader" id="fold"]
+[ext_resource type="Shader" path="res://modules/collection/envelope/light.gdshader" id="rays"]
+[ext_resource type="Texture2D" path="res://modules/collection/envelope/pocket.svg" id="pocket"]
+[ext_resource type="Texture2D" path="res://modules/collection/envelope/flap.svg" id="flap"]
+[ext_resource type="Texture2D" path="res://modules/collection/envelope/bunny.svg" id="bunny"]
+[ext_resource type="Texture2D" path="res://modules/collection/envelope/spark.svg" id="spark"]
+[ext_resource type="Texture2D" path="res://modules/collection/art/back.svg" id="back"]
+
+[sub_resource type="FastNoiseLite" id="noise"]
+frequency = 0.024
+fractal_octaves = 5
+
+[sub_resource type="NoiseTexture2D" id="clouds"]
+width = 256
+height = 256
+seamless = true
+noise = SubResource("noise")
+
+[sub_resource type="ShaderMaterial" id="sky"]
+resource_local_to_scene = true
+shader = ExtResource("sky")
+shader_parameter/clouds = SubResource("clouds")
+
+[sub_resource type="ShaderMaterial" id="fold"]
+resource_local_to_scene = true
+shader = ExtResource("fold")
+
+[sub_resource type="ShaderMaterial" id="light"]
+resource_local_to_scene = true
+shader = ExtResource("rays")
+
+[sub_resource type="Gradient" id="spark_life"]
+offsets = PackedFloat32Array(0, 0.12, 0.55, 1)
+colors = PackedColorArray(1, 0.8, 0.48, 0, 1, 0.95, 0.7, 1, 1, 1, 0.9, 1, 1, 0.85, 0.9, 0)
+
+[node name="Envelope" type="Control"]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+clip_contents = true
+script = ExtResource("animation")
+
+[node name="Flight" type="Control" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Sky" type="ColorRect" parent="Flight"]
+unique_name_in_owner = true
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+material = SubResource("sky")
+
+[node name="Stars" type="Control" parent="Flight"]
+unique_name_in_owner = true
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("stars")
+
+[node name="Letter" type="TextureButton" parent="Flight"]
+unique_name_in_owner = true
+texture_filter = 4
+offset_left = 55.0
+offset_top = 337.0
+offset_right = 385.0
+offset_bottom = 561.0
+pivot_offset = Vector2(165, 112)
+mouse_default_cursor_shape = 2
+accessibility_name = "Открыть письмо"
+ignore_texture_size = true
+stretch_mode = 0
+texture_normal = ExtResource("pocket")
+
+[node name="Flap" type="TextureRect" parent="Flight/Letter"]
+unique_name_in_owner = true
+offset_top = 4.0
+offset_right = 330.0
+offset_bottom = 153.0
+mouse_filter = 2
+expand_mode = 1
+texture = ExtResource("flap")
+material = SubResource("fold")
+
+[node name="Bunny" type="TextureRect" parent="Flight/Letter"]
+unique_name_in_owner = true
+offset_left = 105.0
+offset_top = 47.0
+offset_right = 225.0
+offset_bottom = 177.0
+pivot_offset = Vector2(60, 65)
+mouse_filter = 2
+expand_mode = 1
+texture = ExtResource("bunny")
+
+[node name="Hint" type="Label" parent="Flight"]
+unique_name_in_owner = true
+anchor_right = 1.0
+anchor_top = 0.685
+anchor_bottom = 0.685
+offset_top = -20.0
+offset_bottom = 20.0
+mouse_filter = 2
+theme_type_variation = &"Heading"
+theme_override_colors/font_color = Color(1, 1, 0.98, 1)
+theme_override_colors/font_outline_color = Color(0.5, 0.09, 0.35, 0.85)
+theme_override_colors/font_shadow_color = Color(0.53, 0.08, 0.36, 0.45)
+theme_override_constants/outline_size = 5
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 2
+theme_override_font_sizes/font_size = 21
+text = "Коснись конверта"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Return" type="Button" parent="Flight"]
+unique_name_in_owner = true
+offset_left = 18.0
+offset_top = 10.0
+offset_right = 62.0
+offset_bottom = 54.0
+theme_type_variation = &"Pill"
+icon = ExtResource("back")
+icon_alignment = 1
+mouse_default_cursor_shape = 2
+tooltip_text = "К коллекции"
+
+[node name="Sparks" type="CPUParticles2D" parent="Flight"]
+unique_name_in_owner = true
+emitting = false
+amount = 62
+lifetime = 1.55
+one_shot = true
+explosiveness = 0.48
+texture = ExtResource("spark")
+spread = 180.0
+gravity = Vector2(0, 32)
+initial_velocity_min = 124.0
+initial_velocity_max = 440.0
+damping_min = 26.0
+damping_max = 55.0
+angular_velocity_min = -55.0
+angular_velocity_max = 55.0
+scale_amount_min = 0.09
+scale_amount_max = 0.50
+color_ramp = SubResource("spark_life")
+
+[node name="Light" type="ColorRect" parent="Flight"]
+unique_name_in_owner = true
+visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+material = SubResource("light")
+
+[node name="Whiteout" type="ColorRect" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(1, 1, 1, 0)

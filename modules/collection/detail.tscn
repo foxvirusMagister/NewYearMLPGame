@@ -69,6 +69,7 @@ unique_name_in_owner = true
 autowrap_mode = 3
 
 [node name="Scenes" type="PanelContainer" parent="Margins/Page"]
+unique_name_in_owner = true
 theme_type_variation = &"Paper"
 
 [node name="Inset" type="MarginContainer" parent="Margins/Page/Scenes"]
@@ -85,7 +86,12 @@ theme_type_variation = &"Heading"
 theme_override_font_sizes/font_size = 21
 text = "Совместные сценки"
 
+[node name="Hint" type="Label" parent="Margins/Page/Scenes/Inset/Content"]
+theme_override_font_sizes/font_size = 15
+text = "Звёзды нужны всем участникам, включая героя этой карточки."
+autowrap_mode = 3
+
 [node name="Partners" type="HFlowContainer" parent="Margins/Page/Scenes/Inset/Content"]
 unique_name_in_owner = true
-theme_override_constants/h_separation = 8
+theme_override_constants/h_separation = 12
 theme_override_constants/v_separation = 12

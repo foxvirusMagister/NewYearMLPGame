@@ -154,6 +154,68 @@ border_color = Color(1,1,1,1)
 content_margin_top = 0.0
 content_margin_bottom = 0.0
 
+[sub_resource type="StyleBoxFlat" id="tab"]
+content_margin_left = 11.0
+content_margin_right = 11.0
+bg_color = Color(1, 0.9686, 0.9137, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.98, 0.78, 0.51, 1)
+corner_radius_top_left = 19
+corner_radius_top_right = 19
+corner_radius_bottom_left = 19
+corner_radius_bottom_right = 19
+shadow_color = Color(0.29, 0.035, 0.2, 0.55)
+shadow_size = 1
+shadow_offset = Vector2(0, 3)
+
+[sub_resource type="StyleBoxFlat" id="tab_hover"]
+content_margin_left = 11.0
+content_margin_right = 11.0
+bg_color = Color(1, 0.89, 0.86, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.87, 0.6, 1)
+corner_radius_top_left = 19
+corner_radius_top_right = 19
+corner_radius_bottom_left = 19
+corner_radius_bottom_right = 19
+shadow_color = Color(0.29, 0.035, 0.2, 0.55)
+shadow_size = 1
+shadow_offset = Vector2(0, 3)
+
+[sub_resource type="StyleBoxFlat" id="tab_active"]
+content_margin_left = 11.0
+content_margin_right = 11.0
+bg_color = Color(0.74, 0.15, 0.39, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.86, 0.55, 1)
+corner_radius_top_left = 19
+corner_radius_top_right = 19
+corner_radius_bottom_left = 19
+corner_radius_bottom_right = 19
+shadow_color = Color(0.29, 0.035, 0.2, 0.55)
+shadow_size = 1
+shadow_offset = Vector2(0, 3)
+
+[sub_resource type="StyleBoxFlat" id="scene_button"]
+bg_color = Color(0.7412, 0.1961, 0.4196, 1)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_left = 18
+corner_radius_bottom_right = 18
+content_margin_left = 10.0
+content_margin_right = 10.0
+content_margin_top = 5.0
+content_margin_bottom = 5.0
+
 [resource]
 default_font_size = 17
 default_font = SubResource("body_font")
@@ -173,6 +235,20 @@ Button/colors/font_pressed_color = Color(0.282,0.2,0.373,1)
 Button/colors/font_focus_color = Color(0.282,0.2,0.373,1)
 Button/colors/font_hover_pressed_color = Color(0.282,0.2,0.373,1)
 Label/colors/font_color = Color(0.282,0.2,0.373,1)
+AlbumTab/base_type = &"Button"
+AlbumTab/font_sizes/font_size = 16
+AlbumTab/constants/h_separation = 6
+AlbumTab/styles/normal = SubResource("tab")
+AlbumTab/styles/hover = SubResource("tab_hover")
+AlbumTab/styles/pressed = SubResource("tab_active")
+AlbumTab/styles/hover_pressed = SubResource("tab_active")
+AlbumTab/colors/font_pressed_color = Color(1, 1, 1, 1)
+AlbumTab/colors/font_hover_pressed_color = Color(1, 1, 1, 1)
+AlbumTab/colors/icon_normal_color = Color(0.78, 0.19, 0.42, 1)
+AlbumTab/colors/icon_hover_color = Color(0.78, 0.19, 0.42, 1)
+AlbumTab/colors/icon_focus_color = Color(0.78, 0.19, 0.42, 1)
+AlbumTab/colors/icon_pressed_color = Color(1, 0.9, 0.66, 1)
+AlbumTab/colors/icon_hover_pressed_color = Color(1, 0.9, 0.66, 1)
 Pill/base_type = &"Button"
 Pill/styles/normal = SubResource("white")
 Pill/styles/hover = SubResource("white")
@@ -208,3 +284,13 @@ PopupMenu/colors/font_color = Color(0.282,0.2,0.373,1)
 PopupMenu/constants/v_separation = 10
 ProgressBar/styles/background = SubResource("bar")
 ProgressBar/styles/fill = SubResource("bar_fill")
+SceneButton/base_type = &"Button"
+SceneButton/fonts/font = SubResource("bold")
+SceneButton/font_sizes/font_size = 15
+SceneButton/styles/normal = SubResource("scene_button")
+SceneButton/styles/hover = SubResource("scene_button")
+SceneButton/styles/pressed = SubResource("scene_button")
+SceneButton/colors/font_color = Color(1, 1, 1, 1)
+SceneButton/colors/font_hover_color = Color(1, 1, 1, 1)
+SceneButton/colors/font_pressed_color = Color(1, 0.87, 0.57, 1)
+SceneButton/colors/font_focus_color = Color(1, 1, 1, 1)

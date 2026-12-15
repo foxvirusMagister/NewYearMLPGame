@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96">
+  <defs>
+    <radialGradient id="blur">
+      <stop stop-color="white"/><stop offset=".17" stop-color="white" stop-opacity=".84"/>
+      <stop offset=".44" stop-color="white" stop-opacity=".38"/><stop offset=".68" stop-color="white" stop-opacity=".12"/>
+      <stop offset="1" stop-color="white" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="96" height="96" fill="url(#blur)"/>
+</svg>

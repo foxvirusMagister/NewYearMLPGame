@@ -3,17 +3,10 @@ render_mode unshaded;
 
 uniform int stars : hint_range(0, 4) = 0;
 
+// Equal 411 × 749 crops preserve the artwork's aspect ratio despite uneven gutters.
+const float CENTERS[5] = {227.0, 640.5, 1050.0, 1463.0, 1876.5};
+
 void fragment() {
-	// All tiers share the same portrait window and printed caption baseline.
-	vec2 uv = UV;
-	uv.y = uv.y < 0.712 ? uv.y * (0.768 / 0.712) : 0.768 + (uv.y - 0.712) * (0.232 / 0.288);
-	uv.x = (float(stars) + clamp(uv.x, 0.0015, 0.9985)) / 5.0;
-	vec4 body = texture(TEXTURE, uv);
-	vec2 card_size = vec2(195.0, 355.0);
-	vec2 edge = abs((UV - 0.5) * card_size) - card_size * 0.5 + 21.0;
-	float distance_to_edge = length(max(edge, 0.0)) + min(max(edge.x, edge.y), 0.0) - 21.0;
-	vec3 rim = stars == 4 ? vec3(1.0, 0.79, 0.39) : vec3(1.0, 0.98, 0.97);
-	body.rgb = mix(body.rgb, rim, smoothstep(-5.0, -4.0, distance_to_edge));
-	body.a *= 1.0 - smoothstep(-0.7, 0.4, distance_to_edge);
-	COLOR = body;
+	float x = CENTERS[stars] + (UV.x - 0.5) * 411.0;
+	COLOR = texture(TEXTURE, vec2(x * TEXTURE_PIXEL_SIZE.x, UV.y), -0.6);
 }

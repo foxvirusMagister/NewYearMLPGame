@@ -9,6 +9,9 @@ extends VBoxContainer
 
 
 func _ready() -> void:
+	# iOS requires the sensor project setting to allow runtime orientation changes.
+	if OS.has_feature("mobile"):
+		DisplayServer.screen_set_orientation(DisplayServer.SCREEN_PORTRAIT)
 	var session := GameSession.new(cards)
 	var ids := {}
 	tabs.tab_changed.connect(_on_tab_changed)

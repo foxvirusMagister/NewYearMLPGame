@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="660" height="448" viewBox="0 0 330 224">
+  <defs>
+    <linearGradient id="inside" x2="0" y2="1">
+      <stop stop-color="#ce477f"/><stop offset=".19" stop-color="#ff8e9e"/><stop offset=".48" stop-color="#ffdeb2"/><stop offset="1" stop-color="#ffacbc"/>
+    </linearGradient>
+    <linearGradient id="sides" x1=".5" y1=".1" x2=".5" y2=".86">
+      <stop stop-color="#e04e87"/><stop offset=".56" stop-color="#ff9fc2"/><stop offset=".94" stop-color="#ffbad2"/><stop offset="1" stop-color="#ff88b2"/>
+    </linearGradient>
+    <linearGradient id="rose" x2="0" y2="1">
+      <stop stop-color="#ff7faa"/><stop offset=".64" stop-color="#ffb5ce"/><stop offset=".95" stop-color="#ff9cbd"/><stop offset="1" stop-color="#ff77a7"/>
+    </linearGradient>
+    <linearGradient id="honey" x2=".2" y2="1">
+      <stop stop-color="#fffecc"/><stop offset=".55" stop-color="#ffde68"/><stop offset="1" stop-color="#ffac32"/>
+    </linearGradient>
+    <linearGradient id="lilac" x2="0" y2="1">
+      <stop stop-color="#fff1ff"/><stop offset=".48" stop-color="#ddadff"/><stop offset="1" stop-color="#aa78ef"/>
+    </linearGradient>
+    <path id="star" d="M-4 -14Q0 -24 5 -14L8 -8 16 -7Q25 -6 18 2L12 7 13 15Q14 24 5 19L0 16 -7 19Q-16 23 -14 13L-13 7 -19 1Q-25 -6 -15 -8L-8 -9Z"/>
+    <g id="rim">
+      <use xlink:href="#star" stroke-width="9" stroke="#b02e69" opacity=".34" y="2.5"/>
+      <use xlink:href="#star" stroke-width="8" stroke="#fffdfb" fill="#fffdfb"/>
+    </g>
+    <g id="shine">
+      <path d="M-4 -9Q-1 -17 1 -15M-15 -3L-10 -4" stroke="white" stroke-width="3.1" fill="none" stroke-linecap="round"/>
+      <circle cx="6" cy="12" r="1.6" fill="#fffad3"/>
+    </g>
+    <path id="glint" d="M0 -10Q1 -1 7 0Q1 1 0 10Q-1 1 -7 0Q-1 -1 0 -10" fill="#fffbde"/>
+  </defs>
+  <!-- The illuminated lining is only visible when the flap rises. -->
+  <rect x="7" y="10" width="316" height="207" rx="17" fill="#c24380" stroke="#ffe0ed" stroke-width="4"/>
+  <rect x="7" y="7" width="316" height="206" rx="16" fill="url(#inside)" stroke="#d64580" stroke-width="3"/>
+  <path d="M18 21H312L165 187Z" fill="#ffb29c"/>
+  <rect x="32" y="27" width="266" height="150" rx="11" fill="#fff6cb" stroke="#fffdeb" stroke-width="4"/>
+  <rect x="38" y="33" width="254" height="136" rx="8" fill="none" stroke="#ffd795" stroke-width="2"/>
+  <!-- Side folds and lower pocket. -->
+  <path d="M8 20L165 139 322 20V196Q322 212 306 212H24Q8 212 8 196Z" fill="url(#sides)" stroke="#d8467f" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M12 26V193Q12 208 25 208H305Q318 208 318 193V26" fill="none" stroke="#ffd5e2" stroke-width="3"/>
+  <path d="M12 203L143 100Q165 85 187 100L318 203Q316 213 303 213H27Q14 213 12 203Z" fill="url(#rose)" stroke="#df558b" stroke-width="2.5"/>
+  <path d="M15 204L144 103Q165 88 186 103L315 204" fill="none" stroke="#ffdaeb" stroke-width="3"/>
+  <path d="M22 198Q22 203 29 203H301Q308 203 308 198" fill="none" stroke="#fff0e9" stroke-width="2" stroke-dasharray="5 6" stroke-linecap="round"/>
+  <path d="M17 44V179M313 44V179" stroke="#ffe7eb" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="4 6"/>
+  <g transform="translate(53 121) rotate(-15) scale(.84)">
+    <use xlink:href="#rim"/><use xlink:href="#star" fill="url(#honey)" stroke="#dc8254" stroke-width="2.4"/><use xlink:href="#shine"/>
+  </g>
+  <g transform="translate(83 164) rotate(13) scale(.48)">
+    <use xlink:href="#rim"/><use xlink:href="#star" fill="url(#lilac)" stroke="#9964cb" stroke-width="2.5"/><use xlink:href="#shine"/>
+  </g>
+  <g transform="translate(271 139) rotate(15) scale(.93)">
+    <use xlink:href="#rim"/><use xlink:href="#star" fill="url(#honey)" stroke="#dc8254" stroke-width="2.3"/><use xlink:href="#shine"/>
+  </g>
+  <g transform="translate(291 95) rotate(-5) scale(.50)">
+    <use xlink:href="#rim"/><use xlink:href="#star" fill="url(#lilac)" stroke="#9964cb" stroke-width="2.5"/><use xlink:href="#shine"/>
+  </g>
+  <use xlink:href="#glint" x="38" y="156"/><use xlink:href="#glint" x="232" y="155"/>
+  <use xlink:href="#glint" x="117" y="181"/><use xlink:href="#glint" x="258" y="90"/>
+  <g fill="#fff5ec">
+    <circle cx="66" cy="147" r="2.2"/><circle cx="97" cy="131" r="2.5"/><circle cx="220" cy="177" r="2.2"/>
+    <circle cx="278" cy="178" r="2.4"/><circle cx="293" cy="169" r="1.8"/><circle cx="46" cy="88" r="2"/>
+  </g>
+</svg>

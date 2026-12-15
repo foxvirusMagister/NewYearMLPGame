@@ -1,0 +1,64 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://modules/collection/scenes/scene_group.gd" id="script"]
+[ext_resource type="Texture2D" path="res://modules/collection/art/lock.svg" id="lock"]
+
+[sub_resource type="StyleBoxFlat" id="tint"]
+content_margin_left = 8.0
+content_margin_top = 10.0
+content_margin_right = 8.0
+content_margin_bottom = 10.0
+bg_color = Color(1, 0.928, 0.951, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.963, 0.793, 0.852, 1)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_left = 18
+corner_radius_bottom_right = 18
+
+[node name="SceneGroup" type="PanelContainer"]
+custom_minimum_size = Vector2(176, 0)
+theme_override_styles/panel = SubResource("tint")
+script = ExtResource("script")
+
+[node name="Content" type="BoxContainer" parent="."]
+vertical = true
+theme_override_constants/separation = 7
+alignment = 1
+
+[node name="Cast" type="HBoxContainer" parent="Content"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 6
+
+[node name="Options" type="VBoxContainer" parent="Content"]
+unique_name_in_owner = true
+size_flags_vertical = 4
+theme_override_constants/separation = 7
+
+[node name="Available" type="VBoxContainer" parent="Content/Options"]
+unique_name_in_owner = true
+theme_override_constants/separation = 6
+
+[node name="Requirement" type="HBoxContainer" parent="Content/Options"]
+unique_name_in_owner = true
+alignment = 1
+theme_override_constants/separation = 4
+
+[node name="Lock" type="TextureRect" parent="Content/Options/Requirement"]
+custom_minimum_size = Vector2(17, 17)
+size_flags_vertical = 4
+texture = ExtResource("lock")
+self_modulate = Color(0.55, 0.29, 0.48, 1)
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+
+[node name="Needed" type="Label" parent="Content/Options/Requirement"]
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1

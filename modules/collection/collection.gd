@@ -10,9 +10,15 @@ enum Order { ALBUM, NAME, STARS }
 var _filter := Filter.ALL
 var _order := Order.ALBUM
 var _tiles: Array[AlbumCard] = []
+var _scene_source: Button
+var _detail_scroll := 0
+var _library_scroll_tween: Tween
+
+@onready var _collection_title_x: float = %TitleFrame.position.x
 
 
 func _ready() -> void:
+	%Library.gui_input.connect(_on_library_gui_input)
 	for card in session.cards():
 		var tile: AlbumCard = CARD.instantiate()
 		tile.card = card
@@ -30,15 +36,41 @@ func _ready() -> void:
 	%Sort.pressed.connect(_show_order)
 	%Back.pressed.connect(_back)
 	%Action.pressed.connect(_act)
+	%Envelope.reveal.connect(_reveal_card)
+	%Envelope.closed.connect(_finish_envelope)
+	%Detail.scene_requested.connect(_view_scene)
+	%Viewer.covered.connect(_swap_scene)
+	%Viewer.closed.connect(_finish_scene)
 	session.card_changed.connect(_refresh)
 	_refresh()
 	# The host knows which other screens survived registration after tree entry.
 	_update_back.call_deferred()
 
 
+func _on_library_gui_input(event: InputEvent) -> void:
+	var mouse_event := event as InputEventMouseButton
+	if mouse_event == null or not mouse_event.pressed:
+		return
+	var wheel := 0.0
+	if mouse_event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+		wheel = 1.0
+	elif mouse_event.button_index == MOUSE_BUTTON_WHEEL_UP:
+		wheel = -1.0
+	if is_zero_approx(wheel):
+		return
+	var library: ScrollContainer = %Library
+	var bar := library.get_v_scroll_bar()
+	var target := clampf(library.scroll_vertical + wheel * 96.0, 0.0, bar.max_value - bar.page)
+	if _library_scroll_tween and _library_scroll_tween.is_running():
+		_library_scroll_tween.kill()
+	_library_scroll_tween = create_tween()
+	_library_scroll_tween.tween_property(library, "scroll_vertical", int(target), 0.24).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	library.accept_event()
+
+
 func _unhandled_key_input(event: InputEvent) -> void:
 	if is_visible_in_tree() and event.is_action_pressed("ui_cancel"):
-		if %Detail.visible or has_other_modules:
+		if %Envelope.visible or %Detail.visible or has_other_modules:
 			_back()
 			get_viewport().set_input_as_handled()
 
@@ -99,7 +131,7 @@ func _refresh(_changed: StringName = &"") -> void:
 			shown += 1
 	var filters := [%All, %Favorites, %Locked]
 	for i in filters.size():
-		filters[i].theme_type_variation = &"Selected" if i == _filter else &"Button"
+		filters[i].set_pressed_no_signal(i == _filter)
 	%Empty.visible = shown == 0 and not %Detail.visible
 	%Empty.text = "Любимых карточек пока нет" if _filter == Filter.FAVORITES else "Карточек пока нет"
 	if %Detail.visible:
@@ -116,13 +148,21 @@ func _open(card: PonyCard) -> void:
 	%Counter.hide()
 	%Progress.hide()
 	%Header.custom_minimum_size.y = 137
+	%TitleFrame.position.x = (%Header.size.x - %TitleFrame.size.x) / 2.0
 	%Title.text = "Карточка"
 	_update_back()
 	_update_action()
-	%Back.grab_focus()
+	if not %Envelope.visible:
+		%Back.grab_focus()
 
 
 func _back() -> void:
+	if %Viewer.visible:
+		%Viewer.cancel()
+		return
+	if %Envelope.visible:
+		%Envelope.cancel()
+		return
 	if not %Detail.visible:
 		leave_requested.emit()
 		return
@@ -133,6 +173,7 @@ func _back() -> void:
 	%Counter.show()
 	%Progress.show()
 	%Header.custom_minimum_size.y = 206
+	%TitleFrame.position.x = _collection_title_x
 	%Title.text = "Коллекция"
 	_update_back()
 	_refresh()
@@ -173,12 +214,56 @@ func _update_action() -> void:
 
 
 func _act() -> void:
+	if %Envelope.visible or %Viewer.visible:
+		return
 	if %Detail.visible:
 		if session.level_of(%Detail.selected.id) == 0:
 			_back()
 		else:
 			session.upgrade(%Detail.selected.id)
 		return
+	if session.can_open_envelope():
+		$Page.hide()
+		%Envelope.present()
+
+
+func _reveal_card() -> void:
+	# Keep keyboard input off the detail page until the white overlay has faded.
+	$Page.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
+	$Page.show()
 	var drawn := session.open_envelope()
 	if drawn:
 		_open(drawn)
+	else:
+		_refresh()
+
+
+func _finish_envelope() -> void:
+	$Page.show()
+	$Page.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_INHERITED
+	if %Detail.visible:
+		%Back.grab_focus()
+	elif not %Action.disabled:
+		%Action.grab_focus()
+
+
+func _view_scene(entry: JointScene, source: Button) -> void:
+	if %Envelope.visible or not %Detail.visible:
+		return
+	if %Viewer.present(session, %Detail.selected.id, entry):
+		_scene_source = source
+		_detail_scroll = %Detail.scroll_vertical
+		$Page.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
+
+
+func _swap_scene(opening: bool) -> void:
+	$Page.visible = not opening
+	if not opening:
+		%Detail.set_deferred("scroll_vertical", _detail_scroll)
+
+
+func _finish_scene() -> void:
+	$Page.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_INHERITED
+	if is_instance_valid(_scene_source):
+		_scene_source.grab_focus()
+	%Detail.scroll_vertical = _detail_scroll
