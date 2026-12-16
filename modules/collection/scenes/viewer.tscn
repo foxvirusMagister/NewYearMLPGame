@@ -9,6 +9,8 @@
 [ext_resource type="Texture2D" path="res://modules/collection/art/back.svg" id="back"]
 [ext_resource type="Texture2D" path="res://modules/collection/scenes/next.svg" id="next"]
 
+[ext_resource type="Texture2D" path="res://modules/collection/scenes/story_cloud.svg" id="story"]
+
 [sub_resource type="StyleBoxFlat" id="frame"]
 bg_color = Color(1, 0.991, 0.964, 1)
 border_width_left = 2
@@ -23,6 +25,15 @@ corner_radius_bottom_right = 9
 shadow_size = 7
 shadow_offset = Vector2(0, 4)
 shadow_color = Color(0.45, 0.12, 0.37, 0.28)
+
+[sub_resource type="StyleBoxEmpty" id="transparent"]
+
+[sub_resource type="StyleBoxFlat" id="hint"]
+bg_color = Color(1, 0.965, 0.98, 0.94)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_left = 14
+corner_radius_bottom_right = 14
 
 [node name="Viewer" type="Control"]
 size_flags_horizontal = 3
@@ -81,6 +92,31 @@ texture_filter = 4
 expand_mode = 1
 stretch_mode = 5
 mouse_filter = 2
+
+[node name="ReadStory" type="Button" parent="Landscape/Frame"]
+unique_name_in_owner = true
+anchor_right = 1.0
+anchor_bottom = 1.0
+flat = true
+mouse_default_cursor_shape = 2
+theme_override_styles/hover = SubResource("transparent")
+theme_override_styles/pressed = SubResource("transparent")
+
+[node name="Hint" type="Label" parent="Landscape/Frame/ReadStory"]
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -106.0
+offset_top = -44.0
+offset_right = 106.0
+offset_bottom = -16.0
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_type_variation = &"Heading"
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("hint")
+text = "✦  Прочитать историю  ✦"
 
 [node name="CaptionCloud" type="TextureRect" parent="Landscape"]
 anchor_left = 0.5
@@ -186,6 +222,64 @@ icon = ExtResource("next")
 icon_alignment = 1
 mouse_default_cursor_shape = 2
 accessibility_name = "Следующая сценка"
+
+[node name="Story" type="ColorRect" parent="."]
+visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.19, 0.06, 0.28, 0.56)
+mouse_force_pass_scroll_events = false
+
+[node name="Cloud" type="TextureRect" parent="Story"]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -400.0
+offset_top = -190.0
+offset_right = 400.0
+offset_bottom = 190.0
+texture = ExtResource("story")
+expand_mode = 1
+mouse_filter = 2
+
+[node name="StoryTitle" type="Label" parent="Story/Cloud"]
+unique_name_in_owner = true
+offset_left = 114.0
+offset_top = 40.0
+offset_right = 686.0
+offset_bottom = 84.0
+theme_type_variation = &"Heading"
+theme_override_font_sizes/font_size = 23
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Reading" type="ScrollContainer" parent="Story/Cloud"]
+unique_name_in_owner = true
+offset_left = 106.0
+offset_top = 99.0
+offset_right = 694.0
+offset_bottom = 277.0
+horizontal_scroll_mode = 0
+
+[node name="FullStory" type="Label" parent="Story/Cloud/Reading"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+size_flags_vertical = 3
+autowrap_mode = 3
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 19
+theme_override_constants/line_spacing = 4
+
+[node name="Dismiss" type="Button" parent="Story/Cloud"]
+unique_name_in_owner = true
+offset_left = 302.0
+offset_top = 288.0
+offset_right = 498.0
+offset_bottom = 334.0
+text = "К снимку"
+theme_type_variation = &"Selected"
+mouse_default_cursor_shape = 2
 
 [node name="Clouds" type="Control" parent="."]
 mouse_filter = 0

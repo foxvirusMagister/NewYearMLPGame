@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1600" height="760" viewBox="0 0 800 380">
+  <defs>
+    <linearGradient id="paper" x2="0" y2="1">
+      <stop stop-color="#ffe2f2"/><stop offset=".32" stop-color="#fffaf4"/><stop offset=".68" stop-color="#fffaf4"/><stop offset="1" stop-color="#ffcde5"/>
+    </linearGradient>
+    <path id="puff" d="M66 119 Q48 57 133 65 Q157 13 228 40 Q277 5 329 31 Q396 -6 467 30 Q524 5 578 40 Q645 15 671 65 Q750 50 736 119 C799 116 806 209 761 227 Q785 296 708 299 Q696 362 620 333 Q578 377 504 347 Q458 374 400 354 Q331 379 285 345 Q213 377 178 336 Q100 363 89 300 Q10 297 39 227 C-7 196 6 120 66 119Z"/>
+    <path id="star" d="M0 -21 Q4 -22 8 -8 L21 -5 Q24 -3 13 7 L14 20 Q12 23 0 15 Q-12 23 -14 20 L-13 7 Q-24 -3 -21 -5 L-8 -8 Q-4 -22 0 -21Z" fill="#ffca60" stroke="white" stroke-width="4" stroke-linejoin="round"/>
+    <path id="glint" d="M0 -12 Q1 0 10 0 Q1 1 0 12 Q-1 1 -10 0 Q-1 0 0 -12" fill="#fffdf3"/>
+  </defs>
+  <use xlink:href="#puff" y="6" fill="#823561" opacity=".34" stroke="#823561" stroke-width="10"/>
+  <use xlink:href="#puff" fill="url(#paper)" stroke="#fff" stroke-width="11"/>
+  <use xlink:href="#puff" fill="none" stroke="#e891b6" stroke-width="2"/>
+  <use xlink:href="#star" transform="translate(78 110) rotate(-17) scale(1.2)"/>
+  <use xlink:href="#star" transform="translate(44 145) rotate(12) scale(.58)"/>
+  <use xlink:href="#star" transform="translate(719 270) rotate(14)"/>
+  <use xlink:href="#star" transform="translate(751 238) rotate(-8) scale(.55)"/>
+  <use xlink:href="#glint" x="125" y="82"/><use xlink:href="#glint" x="685" y="297"/>
+  <path d="M178 86H622" stroke="#f1b5c9" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 7"/>
+</svg>

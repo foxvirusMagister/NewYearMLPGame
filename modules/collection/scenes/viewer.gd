@@ -5,6 +5,8 @@ signal covered(opening: bool)
 signal opened
 signal closed
 
+const STORIES := preload("res://content/scene_stories.json")
+
 var _entries: Array[JointScene] = []
 var _index := 0
 var _busy := false
@@ -18,6 +20,8 @@ var _resize_window: bool
 func _ready() -> void:
 	resized.connect(_fit_clouds)
 	%Close.pressed.connect(cancel)
+	%ReadStory.pressed.connect(_read_story)
+	%Dismiss.pressed.connect(cancel)
 	%Previous.pressed.connect(_step.bind(-1))
 	%Next.pressed.connect(_step.bind(1))
 	for i in GameSession.MAX_STARS:
@@ -48,8 +52,24 @@ func present(session: GameSession, card_id: StringName, entry: JointScene) -> bo
 
 
 func cancel() -> void:
-	if visible and not _busy:
+	if $Story.visible:
+		$Story.hide()
+		$Landscape.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_INHERITED
+		%ReadStory.grab_focus()
+	elif visible and not _busy:
 		_transition(false)
+
+
+func _read_story() -> void:
+	if _busy or not visible or $Story.visible or _entries.is_empty():
+		return
+	var title := _entries[_index].title
+	%StoryTitle.text = title
+	%FullStory.text = STORIES.data.get(title, _entries[_index].description)
+	%Reading.scroll_vertical = 0
+	$Landscape.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
+	$Story.show()
+	%Dismiss.grab_focus()
 
 
 func _notification(what: int) -> void:
@@ -64,7 +84,7 @@ func _exit_tree() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if not is_visible_in_tree() or _busy:
+	if not is_visible_in_tree() or _busy or $Story.visible:
 		return
 	if event.is_action_pressed("ui_left") or event.is_action_pressed("ui_right"):
 		_step(-1 if event.is_action_pressed("ui_left") else 1)
@@ -72,7 +92,7 @@ func _input(event: InputEvent) -> void:
 
 
 func _step(direction: int) -> void:
-	if not visible or _busy or _entries.size() < 2:
+	if not visible or _busy or $Story.visible or _entries.size() < 2:
 		return
 	_index = wrapi(_index + direction, 0, _entries.size())
 	_show_entry()
@@ -87,6 +107,8 @@ func _show_entry() -> void:
 	%StoryScroll.scroll_vertical = 0
 	%Photo.texture = entry.photo
 	%Photo.accessibility_name = entry.title
+	%ReadStory.visible = STORIES.data.has(entry.title) or not entry.description.is_empty()
+	%ReadStory.accessibility_name = "Прочитать историю «%s»" % entry.title
 	%EmptyPhoto.visible = entry.photo == null
 	%Index.text = "%d / %d" % [_index + 1, _entries.size()]
 	for i in GameSession.MAX_STARS:

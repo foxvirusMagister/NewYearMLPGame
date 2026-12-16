@@ -186,6 +186,8 @@ func _check_scene_catalog(session: GameSession) -> void:
 	for entry: JointScene in GameSession.SCENES.entries:
 		_check(not entry.title.is_empty() and not titles.has(entry.title), "Missing or duplicate scene title.")
 		titles[entry.title] = true
+		var stories: Dictionary = preload("res://content/scene_stories.json").data
+		_check(not stories.get(entry.title, "").strip_edges().is_empty(), "Missing story for " + entry.title)
 		_check(entry.stars >= last_stars and entry.stars in range(1, GameSession.MAX_STARS + 1), "Invalid scene order.")
 		last_stars = entry.stars
 		_check(entry.participants.size() >= 2, "A joint scene needs at least two cards.")
@@ -273,6 +275,13 @@ func _check_viewer() -> void:
 	var group_entry: JointScene = group._entries[0]
 	_check(viewer.get_node("%SceneTitle").text == group_button.text, "Wrong group scene.")
 	_check(viewer.get_node("%EmptyPhoto").visible == (group_entry.photo == null), "Wrong photo placeholder state.")
+	viewer.get_node("%ReadStory").pressed.emit()
+	_check(viewer.get_node("Story").is_visible_in_tree() and viewer.get_node("%Dismiss").has_focus(), "Story must take focus.")
+	_check(viewer.get_node("%FullStory").text == preload("res://content/scene_stories.json").data[group_entry.title], "Wrong scene story.")
+	viewer.get_node("%Next").pressed.emit()
+	_check(viewer.get_node("%SceneTitle").text == group_entry.title, "Paging behind story.")
+	viewer.cancel()
+	_check(not viewer.get_node("Story").visible and viewer.get_node("%ReadStory").has_focus(), "Back must return to the photo.")
 	var original_photo := entry.photo
 	var original_description := entry.description
 	entry.photo = GradientTexture2D.new()
@@ -280,6 +289,9 @@ func _check_viewer() -> void:
 	viewer.get_node("%Next").pressed.emit()
 	_check(viewer.get_node("%SceneTitle").text == entry.title, "Next did not wrap to the first unlocked scene.")
 	_check(viewer.get_node("%Photo").texture == entry.photo and not viewer.get_node("%EmptyPhoto").visible, "Photo did not replace the placeholder.")
+	viewer.get_node("%ReadStory").pressed.emit()
+	_check(viewer.get_node("%StoryTitle").text == entry.title, "Story did not follow photo.")
+	viewer.get_node("%Dismiss").pressed.emit()
 	_check(viewer.get_node("%Description").text == entry.description and viewer.get_node("%StoryScroll").visible, "Scene description did not appear.")
 	entry.photo = original_photo
 	entry.description = original_description
