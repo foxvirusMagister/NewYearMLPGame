@@ -25,6 +25,7 @@ func setup(partners: Array[StringName]) -> void:
 func add_scene(entry: JointScene) -> void:
 	_entries.append(entry)
 	var button := Button.new()
+	button.mouse_filter = Control.MOUSE_FILTER_PASS
 	button.custom_minimum_size.y = 44
 	button.theme_type_variation = &"SceneButton"
 	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

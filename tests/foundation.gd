@@ -15,6 +15,27 @@ func _check(condition: bool, message: String) -> void:
 		printerr(message)
 
 
+func _check_card_drag(album: GameModule, tile: AlbumCard) -> void:
+	var emulate := Input.emulate_touch_from_mouse
+	Input.emulate_touch_from_mouse = true
+	var touch := InputEventMouseButton.new()
+	touch.position = tile.get_global_rect().get_center()
+	touch.button_index = MOUSE_BUTTON_LEFT
+	touch.pressed = true
+	root.push_input(touch, true)
+	var drag := InputEventMouseMotion.new()
+	drag.relative = Vector2(0, -90)
+	drag.position = touch.position + drag.relative
+	drag.button_mask = MOUSE_BUTTON_MASK_LEFT
+	root.push_input(drag, true)
+	touch.position = drag.position
+	touch.pressed = false
+	root.push_input(touch, true)
+	Input.emulate_touch_from_mouse = emulate
+	_check(album.get_node("%Library").scroll_vertical > 0, "Swipe on a card must scroll the grid.")
+	_check(not album.get_node("%Detail").visible, "Swipe opened a card.")
+
+
 func _run() -> void:
 	var game := MAIN.instantiate()
 	root.add_child(game)
@@ -43,6 +64,7 @@ func _run() -> void:
 	await process_frame
 	_check(album.get_node("%Header").size.y == 206 and album.get_node("%Library").size.y == 640, "Album layout does not match the design frame.")
 	_check(grid.get_child(0).size == Vector2(195, 355), "Grid card size changed.")
+	_check_card_drag(album, grid.get_child(0))
 	album.get_node("%Locked").pressed.emit()
 	grid.get_child(0).pressed.emit()
 	_check(detail.visible and detail.get_node("%History").text == "История пока скрыта.", "Locked biography leaked.")

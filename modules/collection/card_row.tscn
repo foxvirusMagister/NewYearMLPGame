@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" path="res://modules/collection/art/lock.svg" id="lock"]
 
 [node name="Card" type="Button"]
+mouse_filter = 1
 custom_minimum_size = Vector2(195,355)
 mouse_default_cursor_shape = 2
 script = ExtResource("1")
