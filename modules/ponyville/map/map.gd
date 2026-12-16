@@ -1,0 +1,361 @@
+extends Control
+## One camera over the active district. Dragging and pinching never commit a tap.
+
+signal selected(host_id: StringName)
+signal resident_selected(id: StringName)
+
+const Landscape := preload("res://modules/ponyville/map/landscape.gd")
+const HOUSES := preload("res://modules/ponyville/map/houses.svg")
+const LOCK := preload("res://modules/collection/art/lock.svg")
+const HEART := preload("res://modules/collection/art/heart.svg")
+const FRAME := Vector2(420, 600)
+const DRAG_THRESHOLD := 8.0
+const MAX_ZOOM := 2.5
+# Clockwise door slot, façade tile and resident colour. Locked places never draw a portrait or dot.
+const HOMES := {
+	&"twilight_sparkle": [7, 0, "b183ed"], &"mayor_mare": [1, 1, "d99d68"],
+	&"spike": [6, 2, "75bc5a"], &"pinkie_pie": [5, 4, "fa67aa"],
+	&"rarity": [3, 3, "995bcd"], &"table": [4, 11, "ffde7f"],
+	&"applejack": [7, 2, "ed9952"], &"big_macintosh": [1, 6, "d34b54"],
+	&"granny_smith": [3, 5, "a5c453"], &"babs_seed": [5, 9, "c35863"],
+	&"starlight_glimmer": [0, 7, "a967b6"], &"apple_bloom": [6, 0, "ef5954"],
+	&"sweetie_belle": [5, 9, "e0b0ed"], &"diamond_tiara": [2, 3, "f899c0"],
+	&"snails": [3, 5, "e3a124"], &"fluttershy": [5, 2, "f5d652"],
+	&"zecora": [7, 0, "70607d"], &"maud_pie": [1, 8, "90849d"],
+	&"discord": [3, 9, "964b4d"], &"rainbow_dash": [5, 9, "54bce4"],
+	&"spitfire": [0, 10, "f89231"], &"soarin": [3, 3, "6893cf"],
+	&"fleetfoot": [2, 7, "4cc4b9"], &"petunia_petals": [0, 1, "ce7dd6"],
+	&"derpy": [5, 2, "b0b3ce"], &"daisy": [3, 5, "e57ca2"],
+	&"daring_do": [7, 10, "cc9738"], &"sunset_shimmer": [1, 9, "f57341"],
+	&"flash_sentry": [4, 7, "4c95ce"], &"sombra": [6, 8, "734667"],
+	&"nightmare_moon": [0, 3, "544387"], &"chrysalis": [2, 7, "329d92"],
+}
+
+var _session: GameSession
+var _region: StringName
+var _doors: Dictionary[StringName, Button] = {}
+var _portraits: Dictionary[StringName, TextureRect] = {}
+var _positions: Dictionary[StringName, Vector2] = {}
+var _trail: Array[Vector2] = []
+var _trail_color: Color
+var _trail_timer := 0.0
+var _zoom := 1.0
+var _close_up := false
+var _press := Vector2.ZERO
+var _fingers: Dictionary[int, Vector2] = {}
+var _dragged := false
+var _elapsed := 0.0
+var _visit: Dictionary = {}
+
+@onready var _land: Landscape = %Landscape
+@onready var _world: Node2D = $World
+
+
+func _ready() -> void:
+	%Visitors.draw.connect(_draw_visitors)
+	$Zoom/Plus.pressed.connect(func(): _zoom_at(_zoom + 0.5, size / 2))
+	$Zoom/Minus.pressed.connect(func(): _zoom_at(_zoom - 0.5, size / 2))
+	$Zoom/Reset.pressed.connect(func(): _zoom_at(1, size / 2))
+	resized.connect(_update_camera)
+	visibility_changed.connect(_clear_gesture)
+	_update_camera()
+
+
+func setup(session: GameSession) -> void:
+	_session = session
+	_session.world_changed.connect(_refresh)
+	show_region(&"ponyville")
+
+
+func show_region(region: StringName) -> void:
+	if not _session or not _session.is_unlocked(region) or region == _region:
+		return
+	_region = region
+	_clear_gesture()
+	_zoom_at(1, size / 2)
+	_positions.clear()
+	_trail.clear()
+	for node in _doors.values() + _portraits.values():
+		node.free()
+	_doors.clear()
+	_portraits.clear()
+	var hosts: Array = WorldCatalog.HOSTS[region].duplicate()
+	if region == &"ponyville":
+		hosts.append(&"table")
+	for id: StringName in hosts:
+		var button := Button.new()
+		button.flat = true
+		# Pointer gestures belong to the camera. Buttons retain keyboard and accessibility actions.
+		button.mouse_filter = MOUSE_FILTER_IGNORE
+		button.size = Vector2(112, 112)
+		button.pivot_offset = Vector2(56, 98)
+		button.position = Landscape.DOORS[HOMES[id][0]] - button.pivot_offset
+		button.focus_entered.connect(_reveal_focus.bind(button))
+		button.pressed.connect(_select_house.bind(id))
+		button.draw.connect(_draw_house.bind(id, button))
+		%Houses.add_child(button)
+		_doors[id] = button
+	_refresh()
+
+
+func _refresh() -> void:
+	_visit = _session.visit(_region)
+	var slots: Array = []
+	for id in _doors:
+		slots.append(HOMES[id][0])
+		var button := _doors[id]
+		button.accessibility_name = "Здесь ещё предстоит познакомиться"
+		if id == &"table":
+			button.accessibility_name = "Стол для пикника"
+		elif _session.level_of(id):
+			var card := _session.card_by_id(id)
+			button.accessibility_name = "%s · %s" % [card.place, card.display_name]
+			if not _portraits.has(id):
+				var art := TextureRect.new()
+				art.mouse_filter = MOUSE_FILTER_IGNORE
+				art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+				art.size = Vector2(45, 45)
+				art.pivot_offset = Vector2(22.5, 42)
+				AlbumCard.set_portrait(art, card, false)
+				art.material.set_shader_parameter("thumbnail", true)
+				%Visitors.add_child(art)
+				_portraits[id] = art
+		button.queue_redraw()
+	_land.paint(_region, slots, _session.placed_items(_region))
+	_update_residents(0.0)
+
+
+func _draw_house(id: StringName, button: Button) -> void:
+	var cell: int = HOMES[id][1]
+	var known := id == &"table" or _session.level_of(id) > 0
+	var tint := Color.WHITE if known else Color("ccc0de")
+	var source := Rect2((cell % 4) * 360, floori(cell / 4.0) * 360, 360, 360)
+	button.draw_set_transform(Vector2(56, 95), 0.0, Vector2(1.0, 0.28))
+	button.draw_circle(Vector2.ZERO, 51, Color("693d683b"), true, -1, true)
+	button.draw_set_transform(Vector2.ZERO)
+	button.draw_texture_rect_region(HOUSES, Rect2(0, 0, 112, 112), source, tint)
+	if not known:
+		button.draw_circle(Vector2(56, 85), 15, Color("734a7f"), true, -1, true)
+		button.draw_circle(Vector2(56, 85), 15, Color("fff7ec"), false, 2, true)
+		button.draw_texture_rect(LOCK, Rect2(45, 74, 22, 22), false)
+	elif id == &"table":
+		var font := get_theme_font("font", "Heading")
+		button.draw_string_outline(font, Vector2(1, 115), "Пикник", HORIZONTAL_ALIGNMENT_CENTER, 110, 17, 5, Color("804065"))
+		button.draw_string(font, Vector2(1, 115), "Пикник", HORIZONTAL_ALIGNMENT_CENTER, 110, 17, Color.WHITE)
+	elif _visit.get("guest") == id:
+		button.draw_rect(Rect2(44, 77, 24, 16), Color("fff0d3"))
+		button.draw_polyline([Vector2(45, 78), Vector2(56, 86), Vector2(67, 78)], Color("d36c83"), 2, true)
+	else:
+		var spot := Vector2(56, 83)
+		button.draw_circle(spot, 21, Color("fff5974a"), true, -1, true)
+		button.draw_circle(spot, 14, Color("fff2a1"), true, -1, true)
+		button.draw_circle(spot, 11, Color(HOMES[id][2]), true, -1, true)
+		button.draw_texture_rect(HEART, Rect2(49, 76, 14, 14), false)
+
+
+func _process(delta: float) -> void:
+	if not _session:
+		return
+	_session.tick_visits(delta)
+	if is_visible_in_tree():
+		_elapsed += delta
+		_visit = _session.visit(_region)
+		_update_residents(delta)
+
+
+func _walk(guest: StringName, host: StringName, progress: float) -> Vector2:
+	var start := _land.distances[HOMES[guest][0]]
+	var distance := _land.distances[HOMES[host][0]] - start
+	var length := _land.route.get_baked_length()
+	# The shortest arc ends beside the host, leaving room for both to be seen.
+	distance = wrapf(distance, -0.5 * length, 0.5 * length)
+	distance -= signf(distance) * 33.0
+	return _land.route.sample_baked(wrapf(start + distance * progress, 0.0, length), true)
+
+
+func _update_residents(delta: float) -> void:
+	_trail_timer += delta
+	var sample := _trail_timer >= 0.12
+	if sample:
+		_trail_timer = 0.0
+		if _trail.size() >= 9 or (not _trail.is_empty() and _visit.get("state") not in [&"going", &"returning"]):
+			_trail.pop_front()
+	for id in _portraits:
+		var p: Vector2 = Landscape.STOPS[HOMES[id][0]]
+		var walking := false
+		if _visit.get("guest") == id:
+			p = _walk(id, _visit.host, _visit.progress)
+			walking = _visit.state != &"visiting"
+			if walking and sample:
+				_trail_color = Color(HOMES[id][2])
+				# Samples fade in place on arrival, including after an early recall.
+				_trail.append(p)
+		_positions[id] = p
+		var art := _portraits[id]
+		art.visible = _close_up
+		if _close_up:
+			var phase: float = _elapsed * (12.0 if walking else 2.1) + HOMES[id][0]
+			art.position = p - art.pivot_offset - Vector2(0, absf(sin(phase)) * (3.0 if walking else 0.9))
+			art.rotation = cos(phase) * (0.055 if walking else 0.024)
+	%Visitors.queue_redraw()
+
+
+func _draw_visitors() -> void:
+	var layer: Node2D = %Visitors
+	if not _close_up:
+		for i in _trail.size():
+			layer.draw_circle(_trail[i], 2.3, _trail_color, true, -1, true)
+	for id in _positions:
+		var p := _positions[id]
+		var color := Color(HOMES[id][2])
+		layer.draw_circle(p + Vector2(0, 2), 11, Color("652f6c55"), true, -1, true)
+		if _close_up:
+			continue
+		layer.draw_circle(p, 11, Color.WHITE, true, -1, true)
+		layer.draw_circle(p, 8.4, color, true, -1, true)
+		layer.draw_circle(p - Vector2(2.4, 2.6), 2.6, Color("ffffffa6"), true, -1, true)
+	if _visit.get("state") == &"visiting" and _positions.has(_visit.guest):
+		var mid := _positions[_visit.guest].lerp(_positions[_visit.host], 0.5)
+		var y := (55.0 if _close_up else 23.0) + 2.0 * sin(_elapsed * 3)
+		layer.draw_texture_rect(HEART, Rect2(mid - Vector2(8, y + 8), Vector2(16, 16)), false)
+
+
+func _update_camera() -> void:
+	if not is_node_ready() or not size.x or not size.y:
+		return
+	_world.scale = size / FRAME * _zoom
+	_world.position = _world.position.clamp(size * (1.0 - _zoom), Vector2.ZERO)
+	$Zoom/Minus.disabled = _zoom <= 1.0
+	$Zoom/Plus.disabled = _zoom >= MAX_ZOOM
+
+
+func _zoom_at(value: float, point: Vector2) -> void:
+	var old := _zoom
+	_zoom = clampf(value, 1.0, MAX_ZOOM)
+	_close_up = _zoom >= (1.35 if _close_up else 1.5)
+	_world.position = point - (point - _world.position) * (_zoom / old)
+	_update_camera()
+
+
+func _reveal_focus(button: Button) -> void:
+	if not get_global_rect().encloses(button.get_global_rect()):
+		_center(button.position + button.size / 2)
+
+
+func _center(point: Vector2) -> void:
+	_zoom_at(maxf(_zoom, 1.7), size / 2)
+	_world.position = size / 2 - point * _world.scale
+	_update_camera()
+
+
+func focus_home(id: StringName) -> void:
+	if _doors.has(id):
+		var button := _doors[id]
+		_center(button.position + button.size / 2)
+		button.grab_focus()
+
+
+func focus_resident(id: StringName) -> void:
+	if _positions.has(id):
+		_center(_positions[id])
+
+
+func _select_house(id: StringName) -> void:
+	var button := _doors[id]
+	button.grab_focus()
+	var tween := create_tween().bind_node(button)
+	tween.tween_property(button, "scale", Vector2(1.04, 0.94), 0.09)
+	tween.tween_property(button, "scale", Vector2.ONE, 0.19).set_trans(Tween.TRANS_BACK)
+	selected.emit(id)
+
+
+func _tap(screen_point: Vector2) -> void:
+	var matches: Array[StringName] = []
+	for id in _positions:
+		var p := _positions[id] - Vector2(0, 20 if _close_up else 0)
+		if screen_point.distance_to(_world.transform * p) <= maxf(22, 21 * _zoom):
+			matches.append(id)
+	if matches.size() == 1:
+		resident_selected.emit(matches.front())
+	elif matches.size() > 1:
+		_show_group(matches, screen_point)
+	else:
+		for id in _doors:
+			var button := _doors[id]
+			if button.get_rect().has_point(_world.transform.affine_inverse() * screen_point):
+				_select_house(id)
+				return
+
+
+func _show_group(ids: Array[StringName], point: Vector2) -> void:
+	for node in $Group.get_children():
+		node.free()
+	for id in ids:
+		var button := Button.new()
+		button.text = _session.card_by_id(id).display_name
+		button.theme_type_variation = &"AlbumTab"
+		button.custom_minimum_size = Vector2(210, 46)
+		button.pressed.connect(func():
+			$Group.hide()
+			resident_selected.emit(id)
+		)
+		$Group.add_child(button)
+	$Group.show()
+	$Group.reset_size()
+	$Group.position = (point - $Group.size / 2).clamp(Vector2.ZERO, size - $Group.size)
+
+
+func _clear_gesture() -> void:
+	_fingers.clear()
+	$Group.hide()
+
+
+func _gui_input(event: InputEvent) -> void:
+	if event.device == InputEvent.DEVICE_ID_EMULATION:
+		return
+	if event is InputEventMouseButton:
+		if event.button_index == MOUSE_BUTTON_LEFT:
+			_contact(-1, event.position, event.pressed, event.canceled)
+		elif event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+			_zoom_at(_zoom + (0.25 if event.button_index == MOUSE_BUTTON_WHEEL_UP else -0.25), event.position)
+	elif event is InputEventMouseMotion:
+		_drag(-1, event.position)
+	elif event is InputEventScreenTouch:
+		_contact(event.index, event.position, event.pressed, event.canceled)
+	elif event is InputEventScreenDrag:
+		_drag(event.index, event.position)
+	elif event is InputEventMagnifyGesture:
+		_dragged = true
+		_zoom_at(_zoom * event.factor, event.position)
+	accept_event()
+
+
+func _contact(index: int, point: Vector2, down: bool, canceled: bool) -> void:
+	if down:
+		if _fingers.is_empty():
+			_press = point
+			_dragged = $Group.visible
+			$Group.hide()
+		else:
+			_dragged = true
+		_fingers[index] = point
+	elif _fingers.has(index):
+		_fingers.erase(index)
+		if not _dragged and not canceled and point.distance_to(_press) < DRAG_THRESHOLD:
+			_tap(point)
+
+
+func _drag(index: int, point: Vector2) -> void:
+	if not _fingers.has(index):
+		return
+	var before := _fingers[index]
+	_fingers[index] = point
+	if _fingers.size() == 2:
+		var other: Vector2 = _fingers.values()[1] if _fingers.keys()[0] == index else _fingers.values()[0]
+		var distance := maxf(1, before.distance_to(other))
+		_zoom_at(_zoom * point.distance_to(other) / distance, other)
+	elif _dragged or point.distance_to(_press) > DRAG_THRESHOLD:
+		_dragged = true
+		_world.position += point - before
+		_update_camera()

@@ -1,0 +1,178 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1440" height="1080" viewBox="0 0 480 360" stroke-linecap="round" stroke-linejoin="round">
+ <defs>
+  <linearGradient id="plaster" x2="0" y2="1">
+   <stop stop-color="#cea2a6"/><stop offset=".37" stop-color="#ffe2bc"/><stop offset=".75" stop-color="#fff5ce"/><stop offset="1" stop-color="#ebaeaa"/>
+  </linearGradient>
+  <linearGradient id="thatch" x2=".3" y2="1">
+   <stop stop-color="#fff1a8"/><stop offset=".38" stop-color="#ffce71"/><stop offset="1" stop-color="#e07f4f"/>
+  </linearGradient>
+  <linearGradient id="strawberry" x2=".3" y2="1">
+   <stop stop-color="#ffe2e8"/><stop offset=".47" stop-color="#ffa5c4"/><stop offset="1" stop-color="#e0578e"/>
+  </linearGradient>
+  <linearGradient id="night" x2=".3" y2="1">
+   <stop stop-color="#c5bafa"/><stop offset=".52" stop-color="#9571c7"/><stop offset="1" stop-color="#653986"/>
+  </linearGradient>
+  <linearGradient id="leaf" x2=".3" y2="1">
+   <stop stop-color="#fff89f"/><stop offset=".4" stop-color="#b6df77"/><stop offset="1" stop-color="#38937c"/>
+  </linearGradient>
+  <linearGradient id="teal" x2=".4" y2="1">
+   <stop stop-color="#cbfffc"/><stop offset=".46" stop-color="#6bd7cf"/><stop offset="1" stop-color="#387e9f"/>
+  </linearGradient>
+  <linearGradient id="wood" x2="1" y2=".3">
+   <stop stop-color="#995676"/><stop offset=".36" stop-color="#e09c70"/><stop offset="1" stop-color="#9f5768"/>
+  </linearGradient>
+  <g id="window">
+   <path d="M-9 13V-1a9 9 0 0 1 18 0v14Z" fill="#fff2c8" stroke="#984b71" stroke-width="2"/>
+   <path d="M-6 10V0a6 6 0 0 1 12 0v10Z" fill="#794a78"/>
+   <path d="M0-6V10M-6 2H6" fill="none" stroke="#fdd496" stroke-width="2"/>
+   <path d="M-11 13H11" stroke="#a96269" stroke-width="3"/>
+  </g>
+  <g id="door">
+   <path d="M43 105V86c0-25 34-25 34 0v19Z" fill="#ffdf94" stroke="#984d68" stroke-width="2.5"/>
+   <path d="M47 104V86c0-19 26-19 26 0v18Z" fill="url(#wood)" stroke="#914963" stroke-width="2"/>
+   <path d="M53 80v23m7-27v27m7-23v23" stroke="#a36062" stroke-width="1.3"/>
+   <path d="m60 78 5 6-5 5-5-5Z" fill="#ffefa6" stroke="#964260" stroke-width="1.5"/>
+   <circle cx="68" cy="94" r="2.2" fill="#ffeca1" stroke="#ad585d"/>
+   <path d="M44 105h32l5 5H39Z" fill="#ffdec0" stroke="#a9677a" stroke-width="2"/>
+  </g>
+  <g id="wall">
+   <path d="M18 53h84l-2 48q-40 9-80 0Z" fill="url(#plaster)" stroke="#a75569" stroke-width="3"/>
+   <path d="M21 57v43m78-43v43M20 92q40 7 80 0" fill="none" stroke="#c57c6b" stroke-width="3"/>
+   <use xlink:href="#window" x="33" y="77"/><use xlink:href="#window" x="87" y="77"/>
+   <use xlink:href="#door"/>
+  </g>
+  <g id="spire">
+   <path d="M59 18V3" stroke="#995278" stroke-width="2.8"/>
+   <path d="M60 4q12-4 18 4l-18 4Z" fill="#ffd974" stroke="#c17568" stroke-width="1.5"/>
+  </g>
+  <g id="canopy">
+   <path d="M7 56q11-6 22-25h62q11 19 22 25v6q-8 9-18 0-8 8-17 0-8 9-18 0-8 8-18 0-9 9-17 0-8 7-18 0Z" stroke="#904772" stroke-width="2.6" fill="url(#strawberry)"/>
+   <path d="M39 32 25 56v6q7 6 17 0v-6l7-24Zm22 0v30q7 8 17 0v-6l-7-24ZM82 32l13 24v6q9 7 17 0v-6Q99 47 91 32Z" fill="#fff4cc"/>
+   <path d="M10 56h100" stroke="#cf6984" stroke-width="1.8"/>
+  </g>
+  <g id="cone">
+   <path d="M59 13Q46 40 7 55v5q44 12 106 0v-5Q73 40 59 13Z" stroke="#743e72" stroke-width="3" fill="url(#night)"/>
+   <path d="M59 16Q51 38 25 55q36 8 68 0Q70 44 59 16Z" fill="#f3b2e2"/>
+   <path d="M60 20Q53 44 44 58q15 4 32 0Q63 43 60 20Z" fill="url(#night)"/>
+   <path d="M11 56q49 12 98 0" fill="none" stroke="#ffe997" stroke-width="3"/>
+  </g>
+  <g id="tower">
+   <path d="M39 59V35h42v24Z" fill="#fff4ce" stroke="#9e5479" stroke-width="2"/>
+   <path d="M29 36 58 10Q63 5 91 36q-31 6-62 0Z" fill="url(#teal)" stroke="#66416f" stroke-width="2.5"/>
+   <use xlink:href="#spire"/>
+  </g>
+  <g id="gem">
+   <path d="m60 10 16 28-16 32-16-32Z" fill="url(#teal)" stroke="#694771" stroke-width="2.6"/>
+   <path d="m60 13-7 26 7 26-13-27Z" fill="#fffcf0"/><path d="M61 15v49l12-26Z" fill="#c6a9ec" opacity=".8"/>
+  </g>
+ </defs>
+ <!-- Tree library -->
+ <g>
+  <path d="M36 29q3 52-20 72l24-2-9 8q28-6 45-1l-4-7 27 3Q82 87 85 43Z" fill="url(#wood)" stroke="#844766" stroke-width="3"/>
+  <path d="M27 96Q43 89 47 51M79 60q-6 25 8 34" stroke="#ffce83" stroke-width="3" fill="none"/>
+  <path d="M21 56Q-4 57 9 35q-2-19 19-16Q39-1 59 11 80-5 92 19q28 1 17 24 6 26-26 20-9 17-28 1-29 11-34-8Z" fill="url(#leaf)" stroke="#46756c" stroke-width="3"/>
+  <path d="M17 33q-1-12 15-10 10-17 23-8M71 13q10-2 17 9" stroke="#fcffb8" fill="none" stroke-width="4"/>
+  <path d="M14 48q13 8 21-4 7 10 20 7M94 41q5 8 14 2" stroke="#6fae70" stroke-width="3" fill="none"/>
+  <path d="M44 64V41l17-13 16 13v23Z" fill="#ffebbc" stroke="#93556b" stroke-width="2"/>
+  <path d="m37 43 23-19 23 19" fill="none" stroke="#984c69" stroke-width="8"/><path d="m37 42 23-19 23 19" fill="none" stroke="#ef7d7e" stroke-width="4"/>
+  <use xlink:href="#window" x="60" y="48"/><use xlink:href="#door"/>
+ </g>
+ <!-- Town hall -->
+ <g transform="translate(120)">
+  <use xlink:href="#tower"/>
+  <use xlink:href="#wall"/>
+  <path d="M7 61Q25 51 35 42h50q12 11 28 19l-5 5H12Z" fill="url(#teal)" stroke="#684976" stroke-width="2.5"/>
+  <path d="M42 67V46a18 18 0 1 1 36 0v21Z" fill="#ffe1a0" stroke="#a85d68" stroke-width="2.4"/>
+  <circle cx="60" cy="47" r="13" fill="#fffbe7" stroke="#a75672" stroke-width="2"/>
+  <path d="M60 38v9l6 3" fill="none" stroke="#94506f" stroke-width="2.5"/>
+  <path d="M40 65h40" stroke="#af625e" stroke-width="5"/><path d="M40 64h40" stroke="#ffcb78" stroke-width="2"/>
+ </g>
+ <!-- Thatch -->
+ <g transform="translate(240)">
+  <use xlink:href="#wall"/>
+  <path d="M25 42V16h17v24m-20-26h23v8H22Z" fill="#df8c7c" stroke="#a65c68" stroke-width="2.5"/>
+  <path d="M8 62Q19 27 40 24q23-7 47 2 15 6 25 36-22 8-36-3-15 10-32 0-17 11-36 3Z" fill="url(#thatch)" stroke="#a35260" stroke-width="3"/>
+  <path d="M15 55q9-22 20-24m42-4q12 1 18 13M21 59l7-12m68 1 6 11" fill="none" stroke="#ffeb99" stroke-width="3"/>
+  <path d="M46 57V38l14-10 14 10v19Z" fill="#fff2cc" stroke="#985567" stroke-width="2.5"/>
+  <use xlink:href="#window" x="60" y="44"/>
+  <path d="m40 40 20-16 20 16" stroke="#93506d" fill="none" stroke-width="7"/><path d="m40 39 20-16 20 16" stroke="#ef8f94" fill="none" stroke-width="3"/>
+ </g>
+ <!-- Boutique -->
+ <g transform="translate(360)">
+  <use xlink:href="#spire"/>
+  <path d="M23 51h74l4 45q-40 21-82 0Z" fill="url(#strawberry)" stroke="#964272" stroke-width="3"/>
+  <path d="M39 55Q17 98 44 101h31q28-7 6-46Z" fill="#ffedbc"/>
+  <use xlink:href="#window" x="33" y="77"/><use xlink:href="#window" x="87" y="77"/><use xlink:href="#door"/><use xlink:href="#cone"/>
+  <path d="m60 42 11 11-11 13-11-13Z" fill="#8feaf5" stroke="#fff1db" stroke-width="2"/>
+ </g>
+ <!-- Patisserie -->
+ <g transform="translate(0 120)">
+  <use xlink:href="#wall"/>
+  <path d="M9 61q8-30 27-35h47q18 5 27 35Z" fill="url(#strawberry)" stroke="#9f4576" stroke-width="3"/>
+  <path d="M7 57q1-12 14-13 1-13 19-14Q31 20 52 16q10 1 11-10 30 9 19 25 12 0 16 12 17 2 15 16-2 15-15 2-7-7-10 0-11 16-19 2-4-9-11-2-7 8-14 3-10-10-13 1-9 19-15-1-2-3-6 0Z" fill="#fff3db" stroke="#b65c7e" stroke-width="2.5"/>
+  <path d="M40 31q22 9 42 0M26 44q35 13 68 0" fill="none" stroke="#f0a8b4" stroke-width="3"/>
+  <circle cx="52" cy="26" r="5" fill="#fe6f94"/><circle cx="68" cy="41" r="3" fill="#996ace"/><circle cx="38" cy="53" r="3" fill="#6ec2ba"/><circle cx="93" cy="53" r="3" fill="#f79b54"/>
+ </g>
+ <!-- Fair tents -->
+ <g transform="translate(120 120)">
+  <use xlink:href="#wall"/><use xlink:href="#tower"/><use xlink:href="#canopy"/>
+ </g>
+ <!-- Barn -->
+ <g transform="translate(240 120)">
+  <path d="M16 52 28 30 60 16 92 30 104 52v50H16Z" fill="#d65d65" stroke="#8f4562" stroke-width="3"/>
+  <path d="M22 49v50m10-60v61m56-61v61m10-51v49" stroke="#f98777" stroke-width="3"/>
+  <path d="M13 57 27 28 60 12 93 28 107 57M18 62h84m-84 39h84" stroke="#884161" stroke-width="10" fill="none"/>
+  <path d="M13 56 27 27 60 11 93 27 107 56M18 62h84m-84 39h84" stroke="#ffedbb" stroke-width="5" fill="none"/>
+  <path d="M43 52V33h34v19Z" fill="#8a4562" stroke="#ffeac3" stroke-width="3"/>
+  <path d="m46 38 28 11M46 49l28-11" stroke="#ffde9e" stroke-width="3"/>
+  <use xlink:href="#door"/>
+ </g>
+ <!-- Castle -->
+ <g transform="translate(360 120)">
+  <use xlink:href="#wall"/>
+  <g transform="translate(-19 2) scale(.8)"><use xlink:href="#tower"/></g>
+  <g transform="translate(43 2) scale(.8)"><use xlink:href="#tower"/></g>
+  <path d="M13 62h94V43H95v8H82v-8H70v8H50v-8H38v8H25v-8H13Z" fill="#ffd3df" stroke="#984866" stroke-width="2.5"/>
+  <use xlink:href="#gem"/>
+ </g>
+ <!-- Crystal spires -->
+ <g transform="translate(0 240)">
+  <path d="M35 105 8 66 16 29 45 52 57 7 78 42 94 22 112 56 95 105Z" fill="url(#night)" stroke="#674478" stroke-width="3"/>
+  <path d="M16 32 35 95 11 65Zm41-22-7 45 17 15Zm38 17-6 65 21-35Z" fill="#b9e8ff"/>
+  <path d="M41 101 25 72 60 35 95 72 80 101Z" fill="url(#teal)" stroke="#6f5189" stroke-width="2.3"/>
+  <path d="m33 71 27-29 25 29" fill="none" stroke="#dcfbff" stroke-width="2.6"/>
+  <use xlink:href="#door"/>
+ </g>
+ <!-- Pavilion -->
+ <g transform="translate(120 240)">
+  <path d="M16 101h88M24 58v43m73-43v43" stroke="#92547a" stroke-width="10"/>
+  <path d="M16 100h88M24 58v43m73-43v43" stroke="#ffdb9a" stroke-width="5"/>
+  <path d="M24 58q24 15 18 43H24Zm72 0Q72 73 78 101h18Z" fill="url(#strawberry)" stroke="#a04376" stroke-width="2.5"/>
+  <use xlink:href="#cone"/><use xlink:href="#spire"/>
+  <path d="M23 85h16m42 0h16" stroke="#ffdf84" stroke-width="5"/>
+ </g>
+ <!-- Cloud tower -->
+ <g transform="translate(240 240)">
+  <path d="M30 90V41h60v49" fill="#fffce5" stroke="#76678f" stroke-width="2.5"/>
+  <use xlink:href="#spire"/>
+  <path d="M20 40 59 12 100 40Z" fill="url(#teal)" stroke="#656494" stroke-width="3"/>
+  <path d="M23 43h74M24 80h72" stroke="#b4877a" stroke-width="8"/><path d="M23 42h74M24 79h72" stroke="#ffe6a3" stroke-width="4"/>
+  <use xlink:href="#window" x="60" y="60"/>
+  <path d="M15 99Q-2 83 21 80q-1-13 14-11 12 0 10 15 15-2 18 5 6-8 16-5 0-16 15-13 14 3 10 13 15 0 8 14-9 8-26 5-25 14-50-1-14 4-21-3Z" fill="#fffbf6" stroke="#8b78af" stroke-width="2.5"/>
+  <path d="M17 92q9 6 18 2m25 7q13 4 21-4m11-15q9 4 2 9" stroke="#cfc8f5" stroke-width="3" fill="none"/>
+ </g>
+ <!-- Picnic table -->
+ <g transform="translate(360 240)">
+  <path d="M27 76 18 99m75-23 9 23M35 68l5 34m45-34-5 34" stroke="#8f4864" stroke-width="8"/>
+  <path d="M16 49h88l11 25q-51 9-110 0Z" fill="url(#wood)" stroke="#9b4e60" stroke-width="3"/>
+  <path d="M27 46h66l7 44q-37 5-80 0Z" fill="#fff6d7" stroke="#b15071" stroke-width="2.5"/>
+  <path d="m39 49-4 41m14-41-3 41m15-41v41m10-41 3 41m7-41 4 41M27 58h66M25 71h70M24 82h72" stroke="#fa8496" stroke-width="5" opacity=".7"/>
+  <path d="M39 48V33a20 20 0 0 1 40 0v15" stroke="#9b5465" stroke-width="7" fill="none"/>
+  <path d="M39 48V33a20 20 0 0 1 40 0v15" stroke="#ffd677" stroke-width="3" fill="none"/>
+  <path d="M36 46q-10-9 0-13 7-8 14 2-1-12 11-10 9-2 11 12 4-9 14-4 9 7 0 15Z" fill="url(#strawberry)" stroke="#a64d6c" stroke-width="2.3"/>
+  <path d="M52 34q-3-14-13-14 0 12 13 14Zm13 0q1-14 14-14-1 12-14 14Z" fill="#90db79" stroke="#54835d" stroke-width="2"/>
+  <path d="M30 43h60l-6 20q-21 8-48 0Z" fill="url(#thatch)" stroke="#ae5663" stroke-width="2.6"/>
+  <path d="M32 50h56m-51 8h46m-38-9 2 14m11-14v16m13-16-2 14" stroke="#c77c59" stroke-width="2"/>
+  <path d="M39 5 36 18m-9-7 5 10M91 13l-6 9" stroke="#ffd74a" stroke-width="4" fill="none"/>
+ </g>
+</svg>

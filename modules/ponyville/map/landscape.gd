@@ -1,0 +1,134 @@
+extends Node2D
+## Static paint layer. Roads and visitors share one closed path, sampled by distance.
+
+const LANDMARKS := preload("res://modules/ponyville/map/landmarks.svg")
+const DOORS := [
+	Vector2(210, 146), Vector2(347, 176), Vector2(350, 318), Vector2(345, 454),
+	Vector2(210, 503), Vector2(75, 454), Vector2(70, 318), Vector2(73, 176),
+]
+const STOPS := [
+	Vector2(210, 171), Vector2(279, 196), Vector2(301, 295), Vector2(282, 388),
+	Vector2(210, 409), Vector2(138, 388), Vector2(119, 295), Vector2(141, 196),
+]
+# Sky, grass, leaf shade, path and central illustration.
+const PALETTES := {
+	&"ponyville": ["b98cde", "c6e7a0", "66af8a", "ffdfa4", 0],
+	&"orchard": ["ffac8c", "ffdf95", "a7b863", "ffe5bb", 1],
+	&"school": ["78c3ed", "a9e3b1", "4db0a1", "fff0bc", 2],
+	&"forest": ["563f80", "72ad97", "386277", "d9c58f", 3],
+	&"clouds": ["609ee5", "dcfaff", "9fb6ef", "fffef4", 4],
+	&"hope": ["f38bbd", "f9c5b7", "a084bb", "fff2ce", 5],
+	&"crystal": ["393171", "b6c1f3", "6864a8", "ebf4ff", 0],
+}
+const DISPLAYS := {
+	&"birdhouse": Vector2(26, 220), &"flags": Vector2(210, 44),
+	&"kite": Vector2(382, 44), &"stone": Vector2(170, 339),
+	&"bouquet": Vector2(244, 337), &"glass": Vector2(388, 209),
+	&"lantern": Vector2(36, 490), &"pendant": Vector2(388, 494),
+}
+
+var region: StringName
+var route := Curve2D.new()
+var distances: Array[float] = []
+var _slots: Array = []
+var _decor: Array[StringName] = []
+var _rng := RandomNumberGenerator.new()
+
+
+func _init() -> void:
+	for i in STOPS.size() + 1:
+		var tangent: Vector2 = (STOPS[(i + 1) % 8] - STOPS[(i - 1) % 8]) * 0.18
+		route.add_point(STOPS[i % 8], -tangent, tangent)
+		distances.append(route.get_baked_length())
+
+
+func paint(area: StringName, slots: Array, decor: Array[StringName]) -> void:
+	region = area
+	_slots = slots
+	_decor = decor
+	queue_redraw()
+
+
+func _skyline(sky: Color, lawn: Color, foliage: Color) -> void:
+	var twilight := region in [&"crystal", &"forest"]
+	var haze := sky.lightened(0.39) if twilight else Color("fff0d6")
+	draw_polygon([Vector2.ZERO, Vector2(420, 0), Vector2(420, 126), Vector2(0, 126)],
+			[sky, sky, haze, haze])
+	# Soft glow behind the distant hills.
+	for i in range(12, 0, -1):
+		draw_circle(Vector2(148, 51), 16 + i * 4, Color(1, 0.92, 0.72, 0.045))
+	draw_circle(Vector2(148, 51), 20, Color("fff6d0"), true, -1, true)
+	if twilight:
+		draw_circle(Vector2(156, 45), 17, sky.lightened(0.13), true, -1, true)
+	for i in 12:
+		var x := i * 38 - 8
+		var tint := haze.lerp(foliage, _rng.randf_range(0.12, 0.55))
+		var y := _rng.randf_range(56.0, 89.0)
+		if region == &"crystal":
+			draw_colored_polygon([Vector2(x - 34, 120), Vector2(x, y - 25), Vector2(x + 54, 120)], tint)
+		else:
+			draw_circle(Vector2(x, y + 44), 45, tint)
+	draw_polygon([Vector2(0, 109), Vector2(420, 109), Vector2(420, 600), Vector2(0, 600)],
+			[lawn.lightened(0.36), lawn.lightened(0.36), lawn, lawn])
+	for i in 17:
+		draw_circle(Vector2(i * 28 - 14, 108 + 9 * sin(i * 0.74)), 23, lawn.lightened(0.36))
+	for i in 170:
+		var p := Vector2(_rng.randf_range(0, 420), _rng.randf_range(112, 550))
+		if i % 4:
+			draw_line(p, p + Vector2(4, -2), Color(foliage, 0.25), 1.4, true)
+			draw_line(p, p + Vector2(-2, -3), Color(foliage, 0.25), 1.4, true)
+		else:
+			var blossom := Color("fff5cd") if i % 8 else Color("ffafb9")
+			for petal in 5:
+				draw_circle(p + Vector2.from_angle(petal * TAU / 5.0) * 2.2, 1.8, blossom, true, -1, true)
+			draw_circle(p, 1.4, Color("eeb35e"))
+
+
+func _hedges(foliage: Color) -> void:
+	if region == &"clouds":
+		foliage = Color("eaefff")
+	for i in 48:
+		var p := Vector2(_rng.randf_range(-15, 435), _rng.randf_range(553, 623))
+		if i < 32:
+			p = Vector2(-12 if i % 2 else 432, 117 + 29 * floori(i / 2.0))
+		var radius := _rng.randf_range(20, 42)
+		var leaf := foliage.lightened(_rng.randf_range(0.0, 0.35))
+		draw_circle(p, radius + 2, foliage.darkened(0.13), true, -1, true)
+		draw_circle(p, radius, leaf, true, -1, true)
+		draw_arc(p, radius - 4, 3.8, 5.3, 10, leaf.lightened(0.35), 3, true)
+		if region == &"orchard":
+			draw_circle(p + Vector2(0, -9), 5, Color("fa7375"), true, -1, true)
+
+
+func _roads(color: Color) -> void:
+	var points := route.get_baked_points()
+	var shade := color.lerp(Color("8f5466"), 0.29)
+	for i in 3:
+		var stroke: Color = [shade, color.lightened(0.38), color][i]
+		var width: float = [31.0, 27.0, 21.0][i]
+		draw_polyline(points, stroke, width, true)
+		for slot: int in _slots:
+			var end: Vector2 = DOORS[slot] - Vector2(0, 12)
+			draw_line(STOPS[slot], end, stroke, width * 0.69, true)
+	for i in range(0, int(route.get_baked_length()), 15):
+		var p := route.sample_baked(i)
+		draw_line(p, route.sample_baked(i + 5), Color.WHITE * Color(1, 1, 1, 0.67), 2.2, true)
+
+
+func _draw() -> void:
+	if region.is_empty():
+		return
+	_rng.seed = region.hash()
+	var palette: Array = PALETTES[region]
+	var foliage := Color(palette[2])
+	_skyline(Color(palette[0]), Color(palette[1]), foliage)
+	_hedges(foliage)
+	_roads(Color(palette[3]))
+	var cell: int = palette[4]
+	var source := Rect2((cell % 3) * 360, floori(cell / 3.0) * 360, 360, 360)
+	var tint := Color("cceaff") if region == &"crystal" else Color.WHITE
+	draw_texture_rect_region(LANDMARKS, Rect2(147, 212, 126, 126), source, tint)
+	for item in _decor:
+		if DISPLAYS.has(item):
+			var icon := load("res://modules/ponyville/items/%s.svg" % item) as Texture2D
+			draw_texture_rect(icon, Rect2(DISPLAYS[item] - Vector2(20, 20), Vector2(40, 40)), false)

@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1080" height="720" viewBox="0 0 360 240" stroke-linecap="round" stroke-linejoin="round">
+ <defs>
+  <linearGradient id="stone" x2="0" y2="1"><stop stop-color="#fff5ce"/><stop offset="1" stop-color="#da93ab"/></linearGradient>
+  <linearGradient id="water" x2=".3" y2="1"><stop stop-color="#56b0cc"/><stop offset="1" stop-color="#8af2e9"/></linearGradient>
+  <linearGradient id="leaf" x2=".2" y2="1"><stop stop-color="#fff393"/><stop offset=".45" stop-color="#bddf6f"/><stop offset="1" stop-color="#359077"/></linearGradient>
+  <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fffdc9"/><stop offset="1" stop-color="#ffb553"/></linearGradient>
+  <linearGradient id="pink" x2="0" y2="1"><stop stop-color="#ffd3e5"/><stop offset="1" stop-color="#f089a2"/></linearGradient>
+  <g id="apple"><circle cx="0" cy="0" r="5" fill="#ff655e" stroke="#bc5652" stroke-width="1.5"/><circle cx="-1" cy="-2" r="1.4" fill="#fff3a7"/><path d="M0-5q1-5 5-4-1 5-5 4Z" fill="#4a8f51"/></g>
+  <g id="ray"><path d="M60 26 48 10q12-9 24 0Z" fill="url(#gold)" stroke="#fffcdd" stroke-width="3"/><path d="m60 32-7-10 7-6 7 6Z" fill="#fffab4"/></g>
+  <g id="compass"><path d="M60 3 75 54 60 60 45 54Z" fill="#fcb177" stroke="#9e658e" stroke-width="2.5"/><path d="M60 8v49l-12-5Z" fill="#fff2b0"/></g>
+  <g id="tile"><path d="M60 53 42 21 60 9 78 21Z" stroke="#fffde1" stroke-width="3" fill="url(#pink)"/><path d="m60 9 8 15-8 9-8-9Z" fill="#fff0b0"/></g>
+ </defs>
+ <!-- Fountain -->
+ <g stroke="#995e89" stroke-width="2.5">
+  <path d="M5 83v8c0 34 110 34 110 0v-8Z" fill="url(#stone)"/>
+  <ellipse cx="60" cy="83" rx="55" ry="23" fill="#fff8d5"/>
+  <ellipse cx="60" cy="84" rx="47" ry="17" fill="url(#water)" stroke="#6b8eb6"/>
+  <path d="M27 81q0-60 32-45 32-15 35 45M41 94Q35 31 60 45q23-13 20 48M59 37V15" fill="none" stroke="#669acb" stroke-width="6"/>
+  <path d="M27 81q0-60 32-45 32-15 35 45M41 94Q35 31 60 45q23-13 20 48M59 37V15" fill="none" stroke="#c1ffff" stroke-width="3"/>
+  <path d="M42 83q13-19 10-35h16q-2 17 10 35-18 9-36 0Z" fill="url(#stone)"/>
+  <path d="M28 37c5 31 59 31 64 0Z" fill="url(#stone)"/>
+  <ellipse cx="60" cy="37" rx="32" ry="9" fill="#c6fffb"/>
+  <path d="M40 43q7 3 10 1m13 8q9 0 17-5M21 98l8 3m40 8 12-2" stroke="#fffcef" fill="none" stroke-width="3"/>
+  <path d="M60 3q2 13 14 15-12 2-14 16-2-14-14-16Q58 16 60 3Z" fill="url(#gold)" stroke="#dc895f" stroke-width="2"/>
+ </g>
+ <!-- Orchard -->
+ <g transform="translate(120)">
+  <path d="M50 46q15 43-14 62 12-1 28-7l19 5Q64 83 77 44Z" fill="#c17d5b" stroke="#865162" stroke-width="3"/>
+  <path d="M59 58q7 26-4 36" stroke="#ffcc82" stroke-width="3" fill="none"/>
+  <path d="M22 51v42m22-42v42" stroke="#915268" stroke-width="2"/>
+  <path d="M19 93h27" stroke="#a76953" stroke-width="7"/><path d="M19 92h27" stroke="#fed277" stroke-width="3"/>
+  <path d="M24 59Q2 59 9 39 5 15 31 19 39 3 60 10 79-2 91 19q22-2 20 23 10 28-23 23-11 13-27 3-27 5-37-9Z" fill="url(#leaf)" stroke="#46756c" stroke-width="3"/>
+  <path d="M16 33q1-11 19-9 8-14 20-9M70 13q9-2 15 6" stroke="#ffffc3" fill="none" stroke-width="4"/>
+  <use xlink:href="#apple" x="24" y="46"/><use xlink:href="#apple" x="44" y="29"/><use xlink:href="#apple" x="61" y="52"/><use xlink:href="#apple" x="73" y="23"/><use xlink:href="#apple" x="94" y="44"/>
+ </g>
+ <!-- Chalk drawing -->
+ <g transform="translate(240)">
+  <use xlink:href="#ray"/><use xlink:href="#ray" transform="rotate(45 60 60)"/><use xlink:href="#ray" transform="rotate(90 60 60)"/><use xlink:href="#ray" transform="rotate(135 60 60)"/><use xlink:href="#ray" transform="rotate(180 60 60)"/><use xlink:href="#ray" transform="rotate(225 60 60)"/><use xlink:href="#ray" transform="rotate(270 60 60)"/><use xlink:href="#ray" transform="rotate(315 60 60)"/>
+  <circle cx="60" cy="60" r="29" fill="url(#gold)" stroke="#fffef0" stroke-width="4"/>
+  <path d="M42 57q4-8 9 0m18 0q4-8 9 0M51 67q11 13 18 0" fill="none" stroke="#ce754e" stroke-width="3"/>
+ </g>
+ <!-- Lily pond -->
+ <g transform="translate(0 120)">
+  <path d="M8 54Q19 27 42 26 54 10 83 21q31 8 22 35 17 22-10 32-4 19-31 13-20 15-32-3Q0 98 9 78 0 64 8 54Z" stroke="#abcf8a" stroke-width="6" fill="url(#water)"/>
+  <path d="M26 50q7-10 16-8m33 10h13M31 84h33M20 70h10m39 24h7" stroke="#ccfffa" stroke-width="3" fill="none"/>
+  <path d="M15 62q0 12 23 9 16-6-4-8l9-4q-18-7-28 3Zm50 14q0 10 19 7 18-3 10-11l-12 2 6-5q-20-4-23 7Z" fill="#9ad06e" stroke="#4b8c76" stroke-width="2"/>
+  <path d="M32 63q-11-3-10-10l7 3q0-12 5-12l3 11 8-4q-1 11-13 12Zm48 13q-13-3-13-13l9 3q0-9 6-13l3 14 10-7q1 14-15 16Z" fill="url(#pink)" stroke="#ffe0db" stroke-width="2"/>
+ </g>
+ <!-- Compass -->
+ <g transform="translate(120 120)">
+  <circle cx="60" cy="60" r="42" stroke="#9e658e" stroke-width="3" fill="#fef9eb"/>
+  <circle cx="60" cy="60" r="35" stroke="#9e658e" stroke-width="2" fill="#8ad1e6"/>
+  <use xlink:href="#compass"/><use xlink:href="#compass" transform="rotate(90 60 60)"/><use xlink:href="#compass" transform="rotate(180 60 60)"/><use xlink:href="#compass" transform="rotate(270 60 60)"/>
+  <circle cx="60" cy="60" r="14" stroke="#9e658e" stroke-width="2" fill="url(#pink)"/>
+  <circle cx="56" cy="55" r="4" fill="#fff3eb"/>
+ </g>
+ <!-- Mosaic -->
+ <g transform="translate(240 120)">
+  <circle cx="60" cy="60" r="55" fill="url(#water)" stroke="#bf8194" stroke-width="3"/>
+  <use xlink:href="#tile"/><use xlink:href="#tile" transform="rotate(60 60 60)"/><use xlink:href="#tile" transform="rotate(120 60 60)"/><use xlink:href="#tile" transform="rotate(180 60 60)"/><use xlink:href="#tile" transform="rotate(240 60 60)"/><use xlink:href="#tile" transform="rotate(300 60 60)"/>
+  <circle cx="60" cy="60" r="12" stroke="#fffee1" stroke-width="3" fill="url(#gold)"/>
+ </g>
+</svg>
