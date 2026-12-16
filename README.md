@@ -29,7 +29,7 @@ Below **История**, **Совместные сценки** shows each partn
 
 Select an unlocked title to open the [landscape viewer](modules/collection/scenes/viewer.tscn) for free. The cloud transition covers the change from 440 × 956 to 956 × 440. The arrows cycle through unlocked scenes for this card in star order. Close or press Escape to return to the same scroll position. Mobile builds request landscape and return to portrait on exit. A standalone desktop window changes size for the same flow.
 
-The [56 titles and casts](design/JOINT_SCENES.md) correspond to the [scene catalog](content/joint_scenes.tres). To complete a scene, assign a **1920 × 1080** photo to `photo` and write the text for the pink cloud in `description`. Both fields start empty. The viewer shows a paper frame with a camera and the scene title until artwork and text are supplied.
+The [56 titles and casts](design/JOINT_SCENES.md) correspond to the [scene catalog](content/joint_scenes.tres). Tap the photo or camera placeholder to read the full story. **К снимку** or Escape returns to the same photo. Edit the Russian stories in [scene_stories.json](content/scene_stories.json), keyed by the exact scene title. The catalog’s `description` is an optional short caption. Each entry’s `photo_path` points to a [1920 × 1080 PNG](MLPGAMEPictures/togetherScenes/). The viewer loads the selected picture on demand and releases it on close.
 
 ## Architecture
 

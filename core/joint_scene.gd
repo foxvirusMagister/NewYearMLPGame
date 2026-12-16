@@ -5,5 +5,6 @@ extends Resource
 @export var title: String
 @export var participants: Array[StringName]
 @export var stars: int
-@export var photo: Texture2D
+## The session preloads the catalog. Only the viewer needs the full-size texture.
+@export_file("*.png") var photo_path: String
 @export_multiline var description: String

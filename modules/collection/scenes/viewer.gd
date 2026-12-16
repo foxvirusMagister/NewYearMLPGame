@@ -105,11 +105,11 @@ func _show_entry() -> void:
 	%Description.text = entry.description
 	%StoryScroll.visible = not entry.description.is_empty()
 	%StoryScroll.scroll_vertical = 0
-	%Photo.texture = entry.photo
+	%Photo.texture = load(entry.photo_path) if not entry.photo_path.is_empty() else null
 	%Photo.accessibility_name = entry.title
 	%ReadStory.visible = STORIES.data.has(entry.title) or not entry.description.is_empty()
 	%ReadStory.accessibility_name = "Прочитать историю «%s»" % entry.title
-	%EmptyPhoto.visible = entry.photo == null
+	%EmptyPhoto.visible = %Photo.texture == null
 	%Index.text = "%d / %d" % [_index + 1, _entries.size()]
 	for i in GameSession.MAX_STARS:
 		%Rating.get_child(i).texture = AlbumCard.STAR if i < entry.stars else AlbumCard.EMPTY_STAR
