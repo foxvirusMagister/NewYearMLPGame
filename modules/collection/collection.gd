@@ -1,5 +1,7 @@
 extends GameModule
 
+signal place_requested(id: StringName)
+
 const CARD := preload("res://modules/collection/card_row.tscn")
 const FRIENDSHIP := preload("res://modules/collection/art/friendship.svg")
 const MEMORY := preload("res://modules/collection/art/memory.svg")
@@ -12,6 +14,7 @@ var _order := Order.ALBUM
 var _tiles: Array[AlbumCard] = []
 var _scene_source: Button
 var _detail_scroll := 0
+var _return_to_place := false
 var _library_scroll_tween: Tween
 
 @onready var _collection_title_x: float = %TitleFrame.position.x
@@ -40,6 +43,8 @@ func _ready() -> void:
 	%Envelope.reveal.connect(_reveal_card)
 	%Envelope.closed.connect(_finish_envelope)
 	%Detail.scene_requested.connect(_view_scene)
+	%Detail.place_requested.connect(_show_place)
+	visibility_changed.connect(_restore_place)
 	%Viewer.covered.connect(_swap_scene)
 	%Viewer.closed.connect(_finish_scene)
 	session.card_changed.connect(_refresh)
@@ -159,14 +164,14 @@ func _update_empty() -> void:
 		%EmptyHint.text = "Здесь появятся новые истории."
 	elif _filter == Filter.FAVORITES:
 		%EmptyTitle.text = "Любимых пока нет"
-		%EmptyHint.text = "Выбери знакомую пони и нажми «В любимые» под портретом."
+		%EmptyHint.text = "Выбери знакомую пони и нажми\n«В любимые» под портретом."
 	else:
 		%EmptyTitle.text = "Все карточки открыты!"
 		%EmptyHint.text = "Теперь можно собирать звёзды и открывать совместные сценки."
 
 
 func _open(card: PonyCard) -> void:
-	%Detail.show_card(card, session)
+	%Detail.show_card(card, session, place_requested.has_connections())
 	%Detail.show()
 	%Library.hide()
 	%Empty.hide()
@@ -180,6 +185,23 @@ func _open(card: PonyCard) -> void:
 	_update_action()
 	if not %Envelope.visible:
 		%Back.grab_focus()
+
+
+func _show_place() -> void:
+	if not %Detail.is_visible_in_tree() or %Envelope.visible or %Viewer.visible:
+		return
+	var id: StringName = %Detail.selected.id
+	if not place_requested.has_connections() or session.level_of(id) == 0 or not session.pending_trip().is_empty():
+		return
+	_detail_scroll = %Detail.scroll_vertical
+	_return_to_place = true
+	place_requested.emit(id)
+
+
+func _restore_place() -> void:
+	if _return_to_place and is_visible_in_tree():
+		_return_to_place = false
+		%Detail.restore_place(_detail_scroll)
 
 
 func _back() -> void:

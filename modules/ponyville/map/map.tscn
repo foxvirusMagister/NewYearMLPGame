@@ -24,6 +24,24 @@ unique_name_in_owner = true
 [node name="Visitors" type="Node2D" parent="World"]
 unique_name_in_owner = true
 
+[node name="Sign" type="PanelContainer" parent="."]
+visible = false
+theme_type_variation = &"Paper"
+mouse_filter = 2
+
+[node name="Inset" type="MarginContainer" parent="Sign"]
+mouse_filter = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 7
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 7
+
+[node name="Resident" type="Label" parent="Sign/Inset"]
+unique_name_in_owner = true
+theme_type_variation = &"Heading"
+theme_override_font_sizes/font_size = 16
+mouse_filter = 2
+
 [node name="Group" type="VBoxContainer" parent="."]
 visible = false
 

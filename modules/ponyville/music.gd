@@ -16,12 +16,28 @@ const MAJOR := [0, 2, 4, 5, 7, 9, 11]
 const MINOR := [0, 2, 3, 5, 7, 8, 10]
 const BASS := [0, 5, 3, 4, 2, 5, 1, 4]
 
-var music := 0.6
-var sounds := 0.8
+class Voice extends AudioStreamPlayer:
+	var effect: bool
+	var gain: float
+
+
+var music := 0.6:
+	set(value):
+		music = clampf(value, 0.0, 1.0)
+		_update_volume(false)
+var sounds := 0.8:
+	set(value):
+		sounds = clampf(value, 0.0, 1.0)
+		_update_volume(true)
 var region := &"ponyville"
 var host := &""
-var active := false
-var _voices: Array[AudioStreamPlayer] = []
+var active := false:
+	set(value):
+		active = value
+		if not active:
+			for voice in _voices:
+				voice.stop()
+var _voices: Array[Voice] = []
 var _tones: Array[AudioStreamWAV] = []
 var _step := 0
 var _wait := 0.0
@@ -30,9 +46,19 @@ var _next := 0
 
 func _ready() -> void:
 	for i in 12:
-		var player := AudioStreamPlayer.new()
+		var player := Voice.new()
 		add_child(player)
 		_voices.append(player)
+
+
+func _update_volume(effect: bool) -> void:
+	var volume := sounds if effect else music
+	for voice in _voices:
+		if voice.effect == effect and voice.playing:
+			if volume > 0.0:
+				voice.volume_linear = voice.gain * volume
+			else:
+				voice.stop()
 
 
 func _tone(kind: int) -> AudioStreamWAV:
@@ -51,22 +77,25 @@ func _tone(kind: int) -> AudioStreamWAV:
 	return wave
 
 
-func _play(pitch: int, volume: float, tone: int) -> void:
-	if volume <= 0 or DisplayServer.get_name() == "headless":
+func _play(pitch: int, gain: float, tone: int, effect := false) -> void:
+	var volume := sounds if effect else music
+	if not active or volume <= 0 or DisplayServer.get_name() == "headless":
 		return
 	if _tones.is_empty():
 		for kind in 3:
 			_tones.append(_tone(kind))
 	var voice := _voices[_next]
+	voice.effect = effect
+	voice.gain = gain
 	_next = (_next + 1) % _voices.size()
 	voice.stream = _tones[tone]
-	voice.volume_db = linear_to_db(volume)
+	voice.volume_linear = gain * volume
 	voice.pitch_scale = pow(2.0, (pitch - 60) / 12.0)
 	voice.play()
 
 
 func note(pitch: int) -> void:
-	_play(pitch, sounds * 0.32, 2)
+	_play(pitch, 0.32, 2, true)
 
 
 func set_region(area: StringName) -> void:
@@ -92,14 +121,14 @@ func _process(delta: float) -> void:
 	var chord: int = BASS[bar % BASS.size()]
 	var variation: int = WorldCatalog.HOSTS[region].find(host) + 1
 	if _step % beats == 0:
-		_play(tonic - 12 + scale[chord], music * 0.22, 0)
+		_play(tonic - 12 + scale[chord], 0.22, 0)
 	else:
-		_play(tonic + scale[(chord + 2) % 7], music * 0.09, 2)
+		_play(tonic + scale[(chord + 2) % 7], 0.09, 2)
 	var degree: int = phrase[_step % phrase.size()]
 	if degree >= 0:
 		degree += [0, 2, 1, 0][(_step / phrase.size()) % 4]
 		if variation > 0 and _step % beats == 0:
 			degree += variation % 3
-		_play(tonic + scale[degree % 7] + 12 * (degree / 7), music * 0.23, variation % 3)
+		_play(tonic + scale[degree % 7] + 12 * (degree / 7), 0.23, variation % 3)
 	_step = (_step + 1) % (phrase.size() * 8)
 	_wait += 60.0 / score[0]

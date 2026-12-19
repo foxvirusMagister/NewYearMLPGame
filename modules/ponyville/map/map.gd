@@ -46,9 +46,12 @@ var _fingers: Dictionary[int, Vector2] = {}
 var _dragged := false
 var _elapsed := 0.0
 var _visit: Dictionary = {}
+var _focused_home := &""
 
 @onready var _land: Landscape = %Landscape
 @onready var _world: Node2D = $World
+@onready var _sign: PanelContainer = $Sign
+@onready var _resident: Label = %Resident
 
 
 func _ready() -> void:
@@ -84,13 +87,16 @@ func show_region(region: StringName) -> void:
 		hosts.append(&"table")
 	for id: StringName in hosts:
 		var button := Button.new()
+		# Node2D layers interrupt theme inheritance between the map and its doors.
+		button.theme = theme
 		button.flat = true
 		# Pointer gestures belong to the camera. Buttons retain keyboard and accessibility actions.
 		button.mouse_filter = MOUSE_FILTER_IGNORE
 		button.size = Vector2(112, 112)
 		button.pivot_offset = Vector2(56, 98)
 		button.position = Landscape.DOORS[HOMES[id][0]] - button.pivot_offset
-		button.focus_entered.connect(_reveal_focus.bind(button))
+		button.focus_entered.connect(_reveal_focus.bind(id))
+		button.focus_exited.connect(_clear_focus)
 		button.pressed.connect(_select_house.bind(id))
 		button.draw.connect(_draw_house.bind(id, button))
 		%Houses.add_child(button)
@@ -124,6 +130,7 @@ func _refresh() -> void:
 		button.queue_redraw()
 	_land.paint(_region, slots, _session.placed_items(_region))
 	_update_residents(0.0)
+	_update_sign()
 
 
 func _draw_house(id: StringName, button: Button) -> void:
@@ -228,6 +235,7 @@ func _update_camera() -> void:
 	_world.position = _world.position.clamp(size * (1.0 - _zoom), Vector2.ZERO)
 	$Zoom/Minus.disabled = _zoom <= 1.0
 	$Zoom/Plus.disabled = _zoom >= MAX_ZOOM
+	_position_sign()
 
 
 func _zoom_at(value: float, point: Vector2) -> void:
@@ -238,9 +246,40 @@ func _zoom_at(value: float, point: Vector2) -> void:
 	_update_camera()
 
 
-func _reveal_focus(button: Button) -> void:
+func _reveal_focus(id: StringName) -> void:
+	var button := _doors[id]
 	if not get_global_rect().encloses(button.get_global_rect()):
 		_center(button.position + button.size / 2)
+	_focused_home = id
+	_update_sign()
+
+
+func _clear_focus() -> void:
+	_focused_home = &""
+	if is_instance_valid(_resident):
+		_sign.hide()
+		_resident.text = ""
+
+
+func _update_sign() -> void:
+	if not _session.level_of(_focused_home):
+		return
+	var status := "Дома"
+	if _visit.get("guest") == _focused_home:
+		status = {&"going": "Идёт в гости", &"visiting": "В гостях", &"returning": "Идёт домой"}[_visit.state]
+	_resident.text = "%s · %s" % [_session.card_by_id(_focused_home).display_name, status]
+	_sign.reset_size()
+	_position_sign()
+
+
+func _position_sign() -> void:
+	if not _doors.has(_focused_home) or _resident.text.is_empty():
+		return
+	var door := _doors[_focused_home]
+	var top := _world.transform * (door.position + Vector2(door.size.x * 0.5, 0))
+	var y := top.y - _sign.size.y - 6
+	_sign.visible = y >= 4 and top.y < size.y - 58 and top.x > 0 and top.x < size.x
+	_sign.position = Vector2(clampf(top.x - _sign.size.x * 0.5, 6, size.x - _sign.size.x - 6), y).round()
 
 
 func _center(point: Vector2) -> void:

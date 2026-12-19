@@ -13,7 +13,7 @@ func _ready() -> void:
 	if OS.has_feature("mobile"):
 		DisplayServer.screen_set_orientation(DisplayServer.SCREEN_PORTRAIT)
 	var session := GameSession.new(cards)
-	var ids := {}
+	var screens: Dictionary[StringName, GameModule] = {}
 	tabs.tab_changed.connect(_on_tab_changed)
 	for scene in modules:
 		if scene == null:
@@ -24,15 +24,19 @@ func _ready() -> void:
 			root.free()
 			continue
 		var screen := root as GameModule
-		if screen.module_id.is_empty() or ids.has(screen.module_id) or screen.tab_title.is_empty():
+		if screen.module_id.is_empty() or screens.has(screen.module_id) or screen.tab_title.is_empty():
 			push_warning("Missing module ID/title or duplicate ID in %s." % scene.resource_path)
 			screen.free()
 			continue
-		ids[screen.module_id] = true
+		screens[screen.module_id] = screen
 		screen.session = session
 		screen.leave_requested.connect(_leave_screen.bind(screen))
 		tabs.add_child(screen)
 		tabs.set_tab_title(tabs.get_tab_idx_from_control(screen), screen.tab_title)
+	var album: GameModule = screens.get(&"collection")
+	var town: GameModule = screens.get(&"ponyville")
+	if album and town and town.has_method("show_map"):
+		album.place_requested.connect(_show_place.bind(album, town))
 	empty.visible = tabs.get_tab_count() == 0
 	tabs.visible = not empty.visible
 
@@ -44,6 +48,21 @@ func _ready() -> void:
 func _on_tab_changed(index: int) -> void:
 	if index >= 0:
 		tabs.tabs_visible = not tabs.get_tab_control(index).full_screen
+
+
+func _show_place(id: StringName, album: GameModule, town: GameModule) -> void:
+	if tabs.get_current_tab_control() != album or album.session.level_of(id) == 0:
+		return
+	var area := WorldCatalog.region(id)
+	if area.is_empty() or not album.session.pending_trip().is_empty():
+		return
+	tabs.current_tab = tabs.get_tab_idx_from_control(town)
+	# Navigation stops at the door or the draft basket. Both still need a separate tap.
+	if town.session.is_unlocked(area):
+		town.show_map(area)
+		town.map.focus_home(id)
+	else:
+		town.journey.pack(area)
 
 
 func _leave_screen(screen: GameModule) -> void:

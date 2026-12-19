@@ -32,6 +32,7 @@ var route := Curve2D.new()
 var distances: Array[float] = []
 var _slots: Array = []
 var _decor: Array[StringName] = []
+var _icons: Dictionary[StringName, Texture2D] = {}
 var _rng := RandomNumberGenerator.new()
 
 
@@ -40,6 +41,13 @@ func _init() -> void:
 		var tangent: Vector2 = (STOPS[(i + 1) % 8] - STOPS[(i - 1) % 8]) * 0.18
 		route.add_point(STOPS[i % 8], -tangent, tangent)
 		distances.append(route.get_baked_length())
+
+
+func _ready() -> void:
+	# Canvas draw commands only keep the texture RID. The map stays in the tree
+	# during visits, so it can retain the small shared icons for the whole town.
+	for item: StringName in WorldCatalog.FOOD.keys() + WorldCatalog.ITEMS.keys() + [&"basket"]:
+		_icons[item] = load("res://modules/ponyville/items/%s.svg" % item)
 
 
 func paint(area: StringName, slots: Array, decor: Array[StringName]) -> void:
@@ -130,5 +138,4 @@ func _draw() -> void:
 	draw_texture_rect_region(LANDMARKS, Rect2(147, 212, 126, 126), source, tint)
 	for item in _decor:
 		if DISPLAYS.has(item):
-			var icon := load("res://modules/ponyville/items/%s.svg" % item) as Texture2D
-			draw_texture_rect(icon, Rect2(DISPLAYS[item] - Vector2(20, 20), Vector2(40, 40)), false)
+			draw_texture_rect(_icons[item], Rect2(DISPLAYS[item] - Vector2(20, 20), Vector2(40, 40)), false)

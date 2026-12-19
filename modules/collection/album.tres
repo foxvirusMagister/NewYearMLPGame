@@ -1,6 +1,7 @@
 [gd_resource type="Theme" format=3]
 
 [ext_resource type="FontFile" path="res://assets/fonts/Nunito.ttf" id="nunito"]
+[ext_resource type="Texture2D" path="res://modules/collection/art/star.svg" id="star"]
 
 [sub_resource type="StyleBoxFlat" id="white"]
 bg_color = Color(1.0, 0.9804, 0.9725, 1)
@@ -120,6 +121,24 @@ border_width_bottom = 2
 content_margin_bottom = 0.0
 
 [sub_resource type="StyleBoxEmpty" id="clear"]
+
+[sub_resource type="StyleBoxFlat" id="track"]
+content_margin_top = 5.0
+content_margin_bottom = 5.0
+bg_color = Color(0.94, 0.84, 0.89, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_left = 5
+corner_radius_bottom_right = 5
+
+[sub_resource type="StyleBoxFlat" id="volume"]
+content_margin_top = 5.0
+content_margin_bottom = 5.0
+bg_color = Color(0.74, 0.15, 0.39, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_left = 5
+corner_radius_bottom_right = 5
 
 [sub_resource type="FontVariation" id="body_font"]
 base_font = ExtResource("nunito")
@@ -284,6 +303,12 @@ PopupMenu/colors/font_color = Color(0.282,0.2,0.373,1)
 PopupMenu/constants/v_separation = 10
 ProgressBar/styles/background = SubResource("bar")
 ProgressBar/styles/fill = SubResource("bar_fill")
+HSlider/icons/grabber = ExtResource("star")
+HSlider/icons/grabber_highlight = ExtResource("star")
+HSlider/styles/slider = SubResource("track")
+HSlider/styles/grabber_area = SubResource("volume")
+HSlider/styles/grabber_area_highlight = SubResource("volume")
+HSlider/styles/focus = SubResource("focus")
 SceneButton/base_type = &"Button"
 SceneButton/fonts/font = SubResource("bold")
 SceneButton/font_sizes/font_size = 15

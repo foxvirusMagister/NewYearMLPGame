@@ -25,7 +25,46 @@ unique_name_in_owner = true
 mouse_filter = 1
 unique_name_in_owner = true
 theme_type_variation = &"Selected"
-custom_minimum_size = Vector2(0,42)
+custom_minimum_size = Vector2(0, 46)
+mouse_default_cursor_shape = 2
+
+[node name="Place" type="PanelContainer" parent="Margins/Page"]
+unique_name_in_owner = true
+visible = false
+mouse_filter = 1
+theme_type_variation = &"Paper"
+
+[node name="Inset" type="MarginContainer" parent="Margins/Page/Place"]
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 10
+
+[node name="Row" type="HBoxContainer" parent="Margins/Page/Place/Inset"]
+theme_override_constants/separation = 8
+
+[node name="Address" type="VBoxContainer" parent="Margins/Page/Place/Inset/Row"]
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+alignment = 1
+
+[node name="PlaceName" type="Label" parent="Margins/Page/Place/Inset/Row/Address"]
+unique_name_in_owner = true
+theme_type_variation = &"Heading"
+autowrap_mode = 3
+
+[node name="District" type="Label" parent="Margins/Page/Place/Inset/Row/Address"]
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 16
+autowrap_mode = 3
+
+[node name="Route" type="Button" parent="Margins/Page/Place/Inset/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(154, 46)
+size_flags_vertical = 4
+mouse_filter = 1
+mouse_default_cursor_shape = 2
+theme_type_variation = &"AlbumTab"
 
 [node name="Character" type="PanelContainer" parent="Margins/Page"]
 theme_type_variation = &"Paper"

@@ -11,11 +11,17 @@ godot --headless --path . --import
 godot --path .
 ```
 
-The album opens in the 440 × 956 portrait layout. Select **Любимые** or **Закрытые** to filter the collection. The sliders beside the filters sort by album order, name or stars. The back arrow opens Ponyville, where the normal module tabs let you return.
+The album opens in the 440 × 956 portrait layout. Select **Любимые** or **Закрытые** to filter the collection. The sliders beside the filters sort by album order, name or stars. Name and star sorting keep undiscovered cards in catalog order after known cards. The back arrow from the grid opens Ponyville. Select **Альбом** on the map to return.
 
-Each session starts with zero owned cards, 780 friendship shards and 86 memory shards. Select **Открыть конверт** to see a sealed letter. Tap the letter to spend 50 friendship shards and reveal a random undiscovered pony, or use the back arrow or Escape to leave the letter sealed for free. Filtering, sorting, and viewing a locked card have no influence on the draw.
+A new album starts with zero owned cards, 780 friendship shards and 86 memory shards. Select **Открыть конверт** to see a sealed letter. Tap the letter to spend 50 friendship shards and reveal a random undiscovered pony, or use the back arrow or Escape to leave the letter sealed for free. Filtering, sorting, and viewing a locked card have no influence on the draw.
 
-Locked detail pages return to the album. A newly acquired card starts at zero stars. Each of four upgrades costs four memory shards, adds one star, changes the frame and reveals one new character trait and one story paragraph. See [episode sources](design/STORY_SOURCES.md) for all 31 biographies. Favorites and progress last for the current session.
+Locked detail pages return to the album. A newly acquired card starts at zero stars. Each of four upgrades costs four memory shards, adds one star, changes the frame and reveals one new character trait and one story paragraph. See [episode sources](design/STORY_SOURCES.md) for all 31 biographies. The main scene saves progress in `user://progress.json`. Embedded test scenes use an in-memory session unless given a dedicated save path.
+
+## From a card to a visit
+
+The [current prototype and roadmap](TOTAL.md) cover seven districts. An owned card shows the place and district below the favorite button when the interactive town is enabled. **Показать дом** focuses the right door and shows whether the resident is home. Tap the door to enter or call the resident back. **Найти дорогу** opens the packing screen for an undiscovered district. Neither shortcut spends resources. Return with **Альбом** to resume reading the same card.
+
+The picnic table in Ponyville works even with an empty album. Two rounds provide two buns. Select two portions, then confirm departure to spend them. The third search along the same route guarantees discovery. A saved trip result reopens on launch until acknowledged. Switching between known districts through **Атлас** is free.
 
 ## Card artwork and stories
 
@@ -42,7 +48,8 @@ The [56 titles and casts](design/JOINT_SCENES.md) correspond to the [scene catal
 | [content/ponies](content/ponies) | Inspector-editable [PonyCard resources](core/pony_card.gd). Each defines a stable ID, display name, portrait framing, place, five character details and five story paragraphs. |
 | [content/joint_scenes.tres](content/joint_scenes.tres) | Each [JointScene](core/joint_scene.gd) lists the participant IDs once. The session checks their levels with `can_view_scene()`. |
 | [modules/collection](modules/collection) | Owns the scrollable card grid, filters, sorting, envelope, detail page and joint scene viewer. |
-| [modules/ponyville](modules/ponyville) | Builds a resident list from the same catalog and reveals a pony's place when its card is owned. |
+| [core/progress_store.gd](core/progress_store.gd) | Persists versioned snapshots of the album, inventory, routes and pending trip. |
+| [modules/ponyville](modules/ponyville) | Shows the map, doors and visitors. The town prototype also handles activities, inventory, travel and sound controls. |
 
 The [envelope scene](modules/collection/envelope/envelope.tscn) emits `reveal` once the opening animation fills the screen with white. Collection calls `session.open_envelope()` at that point and opens the returned card under the fade. Ponyville reveals the resident through the same session signal, even if its tab is hidden.
 
@@ -72,23 +79,18 @@ func _refresh(_id: StringName = &"") -> void:
 
 To add a pony, duplicate a resource in `content/ponies/` and assign a unique ID. Choose the portrait, set **Portrait Region** to the character bounds in source pixels and enable **Green Screen** for chroma-key art. Fill both `character` and `memories` in order from first meeting through four upgrades. Add the resource to **Album → Cards**. Register each joint scene once in `content/joint_scenes.tres` in ascending star order. Each participant sees it on their own card. Update the title list and episode notes in `design/`.
 
-## Growing toward the first prototype
-
-The collection-to-town link is the first working part of the concept. Future features can use the same boundary between shared rules and removable screens.
-
-| Planned feature | How it fits |
-| --- | --- |
-| Activities and orders | A mini-game owns its play scene. Completion grants rewards through a session operation so the collection can spend the earned shards. |
-| Walking residents and buildings | The town screen can place actors and buildings using the same stable card IDs and ownership checks as the resident list. |
-| Rarity's atelier, events, and photos | The atelier can store outfit designs in a wardrobe. An event can reference outfit and pony IDs, dress the participants, and send a captured image to the personal photo album. |
-| Save and load | A save layer can persist balances, levels, and future wardrobe or event records by stable ID, then restore the session before modules start. |
-
 ## Verify the foundation
 
 After the first import, run the integration checks from the repository root.
 
 ```sh
 godot --headless --path . --script tests/foundation.gd
+godot --headless --path . --script tests/world_state.gd
+godot --headless --path . --script tests/town_map.gd
+godot --headless --path . --script tests/card_route.gd
+godot --headless --path . --script tests/activities.gd
+godot --headless --path . --script tests/town_flow.gd
+godot --path . --rendering-method mobile --audio-driver Dummy --script tests/card_route.gd
 ```
 
-The check exercises collection filters, sorting, favorites, envelopes, all four upgrades, biography visibility, partner silhouettes, joint scene requirements, gallery navigation, currency costs and town navigation. It also boots the shell with either module removed and with both disabled. A successful run prints `Foundation checks passed.`
+The foundation check covers the album, gallery and module registration. A successful run prints `Foundation checks passed.` The world checks cover saves, rewards, visits, input and trips. The route test checks all 31 addresses, locked and standalone cards, reading position and cancellation. Its graphical run also checks separate music and effect volume controls. The activity and town flow checks require the full working prototype listed in [TOTAL.md](TOTAL.md#состояние-проекта).

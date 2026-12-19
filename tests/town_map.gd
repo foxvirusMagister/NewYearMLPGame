@@ -32,6 +32,8 @@ func _run() -> void:
 	map.resident_selected.connect(func(id: StringName): _residents.append(id))
 	await process_frame
 	_check(map._positions.is_empty(), "A locked character is visible.")
+	for item: StringName in WorldCatalog.FOOD.keys() + WorldCatalog.ITEMS.keys() + [&"basket"]:
+		_check(ResourceLoader.has_cached("res://modules/ponyville/items/%s.svg" % item), "Missing shared item texture " + item)
 	map.show_region(&"forest")
 	_check(map._region == &"ponyville", "A locked map was drawn.")
 	var pinkie: Vector2 = map._doors[PINKIE].get_global_rect().get_center()
@@ -39,6 +41,7 @@ func _run() -> void:
 	_mouse(pinkie, true)
 	_mouse(pinkie, false)
 	_check(_selected == [PINKIE] and session.owned_count() == 0, "Closed house tap or secret failed.")
+	_check(not map.get_node("Sign").visible and map.get_node("%Resident").text.is_empty(), "Locked door exposed a nameplate.")
 	_selected.clear()
 	_touch(0, pinkie, true)
 	_drag(0, pinkie + Vector2.UP * 30)
@@ -92,6 +95,13 @@ func _run() -> void:
 			_selected.clear()
 		for id: StringName in WorldCatalog.HOSTS[area]:
 			_check(map._positions.has(id) and map._doors.has(id), "Missing resident %s." % id)
+			map.focus_home(id)
+			await process_frame
+			var sign: Control = map.get_node("Sign")
+			_check(sign.is_visible_in_tree() and map.get_global_rect().encloses(sign.get_global_rect()), "Clipped nameplate for %s." % id)
+			_check(map.get_node("%Resident").text == session.card_by_id(id).display_name + " · Дома", "Wrong nameplate for %s." % id)
+		map.get_node("Zoom/Reset").grab_focus()
+		_check(not map.get_node("Sign").visible and map.get_node("%Resident").text.is_empty(), "A house kept its nameplate after losing focus.")
 	await process_frame
 	map.free()
 	if not _failures:
