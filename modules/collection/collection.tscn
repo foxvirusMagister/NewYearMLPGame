@@ -16,6 +16,7 @@
 [ext_resource type="PackedScene" path="res://modules/collection/detail.tscn" id="detail"]
 [ext_resource type="PackedScene" path="res://modules/collection/envelope/envelope.tscn" id="envelope_screen"]
 [ext_resource type="PackedScene" path="res://modules/collection/scenes/viewer.tscn" id="viewer"]
+[ext_resource type="Texture2D" path="res://modules/collection/envelope/bunny.svg" id="bunny"]
 
 [node name="Collection" type="ScrollContainer"]
 horizontal_scroll_mode = 0
@@ -217,6 +218,7 @@ icon = ExtResource("sort")
 theme_override_constants/icon_max_width = 20
 icon_alignment = 1
 tooltip_text = "Сортировка"
+accessibility_name = "Сортировка карточек"
 
 [node name="SortMenu" type="PopupMenu" parent="Page/Header/Filters"]
 unique_name_in_owner = true
@@ -254,17 +256,51 @@ columns = 2
 theme_override_constants/h_separation = 14
 theme_override_constants/v_separation = 20
 
-[node name="Empty" type="Label" parent="Page/Middle"]
+[node name="Empty" type="CenterContainer" parent="Page/Middle"]
 unique_name_in_owner = true
-offset_left = 16.0
-offset_top = 30.0
-offset_right = 424.0
-offset_bottom = 98.0
-theme_override_font_sizes/font_size = 18
-text = ""
-vertical_alignment = 1
-horizontal_alignment = 1
 visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Paper" type="PanelContainer" parent="Page/Middle/Empty"]
+custom_minimum_size = Vector2(348, 0)
+theme_type_variation = &"Paper"
+
+[node name="Inset" type="MarginContainer" parent="Page/Middle/Empty/Paper"]
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 26
+
+[node name="Message" type="VBoxContainer" parent="Page/Middle/Empty/Paper/Inset"]
+theme_override_constants/separation = 12
+
+[node name="Bunny" type="TextureRect" parent="Page/Middle/Empty/Paper/Inset/Message"]
+custom_minimum_size = Vector2(0, 100)
+texture_filter = 4
+mouse_filter = 2
+texture = ExtResource("bunny")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="EmptyTitle" type="Label" parent="Page/Middle/Empty/Paper/Inset/Message"]
+unique_name_in_owner = true
+theme_type_variation = &"Heading"
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="EmptyHint" type="Label" parent="Page/Middle/Empty/Paper/Inset/Message"]
+unique_name_in_owner = true
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="ShowAll" type="Button" parent="Page/Middle/Empty/Paper/Inset/Message"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+mouse_default_cursor_shape = 2
+theme_type_variation = &"AlbumTab"
+text = "Показать все карточки"
 
 [node name="Detail" parent="Page/Middle" instance=ExtResource("detail")]
 unique_name_in_owner = true

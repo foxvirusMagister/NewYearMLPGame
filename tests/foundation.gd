@@ -72,6 +72,7 @@ func _run() -> void:
 	var funds := session.friendship_shards
 	action.pressed.emit()
 	_check(not detail.visible and session.owned_count() == 0 and session.friendship_shards == funds, "Locked detail purchased a selected card.")
+	_check_empty_filters(album)
 
 	# Opening from a filtered list still draws from the entire undiscovered catalog.
 	album.get_node("%Favorites").pressed.emit()
@@ -135,6 +136,12 @@ func _run() -> void:
 	back.pressed.emit()
 	album.get_node("%Favorites").pressed.emit()
 	_check(tile.visible and not detail.visible, "Favorite filter lost the new card.")
+	tile.pressed.emit()
+	detail.get_node("%FavoriteButton").pressed.emit()
+	back.pressed.emit()
+	_check(album.get_node("%Empty").visible and album.get_node("%Favorites").has_focus(), "Removing the last favorite lost focus.")
+	session.toggle_favorite(card.id)
+	_check(not album.get_node("%Empty").visible, "Favorite didn't hide the empty state.")
 	album.get_node("%Sort").pressed.emit()
 	album.get_node("%SortMenu").hide()
 	album.get_node("%SortMenu").id_pressed.emit(2)
@@ -177,6 +184,21 @@ func _run() -> void:
 	if failures == 0:
 		print("Foundation checks passed.")
 	quit(1 if failures else 0)
+
+
+func _check_empty_filters(album: GameModule) -> void:
+	var grid := album.get_node("%Cards")
+	for order in [1, 2]:
+		album.get_node("%SortMenu").id_pressed.emit(order)
+		for i in grid.get_child_count():
+			var tile: AlbumCard = grid.get_child(i)
+			_check(tile.number == i + 1 and not tile.accessibility_name.contains(tile.card.display_name), "Sorting or accessibility exposed a locked identity.")
+	album.get_node("%SortMenu").id_pressed.emit(0)
+	album.get_node("%Favorites").pressed.emit()
+	_check(album.get_node("%Empty").visible and album.get_node("%EmptyHint").text.contains("В любимые"), "Empty favorites lack instructions.")
+	album.get_node("%ShowAll").pressed.emit()
+	_check(not album.get_node("%Empty").visible and album.get_node("%All").has_focus(), "Empty state didn't return to all cards.")
+	_check(album.session.owned_count() == 0 and album.session.friendship_shards == 780, "Filter charged for a card.")
 
 
 func _check_scene_catalog(session: GameSession) -> void:
@@ -224,6 +246,10 @@ func _check_viewer() -> void:
 	session.friendship_shards = session.cards().size() * GameSession.INVITE_COST
 	while session.can_open_envelope():
 		session.open_envelope()
+	album.get_node("%Locked").pressed.emit()
+	_check(album.get_node("%Empty").visible and album.get_node("%EmptyTitle").text == "Все карточки открыты!", "Completed filter suggests the album is empty.")
+	_check(album.get_node("%Action").disabled and not album.get_node("%Cost").visible, "Completed album offered a purchase.")
+	album.get_node("%ShowAll").pressed.emit()
 	album.get_node("%Cards").get_child(0).pressed.emit()
 	var pair := detail.get_node("%Partners").get_child(0)
 	var choices := pair.get_node("%Available")

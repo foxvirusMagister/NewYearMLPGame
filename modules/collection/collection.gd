@@ -29,6 +29,7 @@ func _ready() -> void:
 	%All.pressed.connect(_set_filter.bind(Filter.ALL))
 	%Favorites.pressed.connect(_set_filter.bind(Filter.FAVORITES))
 	%Locked.pressed.connect(_set_filter.bind(Filter.LOCKED))
+	%ShowAll.pressed.connect(_show_all)
 	%SortMenu.add_radio_check_item("По альбому", Order.ALBUM)
 	%SortMenu.add_radio_check_item("По имени", Order.NAME)
 	%SortMenu.add_radio_check_item("По звёздам", Order.STARS)
@@ -77,6 +78,12 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 func _update_back() -> void:
 	%Back.visible = %Detail.visible or has_other_modules
+	%Back.accessibility_name = "К коллекции" if %Detail.visible else "Назад"
+
+
+func _show_all() -> void:
+	_set_filter(Filter.ALL)
+	%All.grab_focus()
 
 
 func _set_filter(value: Filter) -> void:
@@ -100,8 +107,13 @@ func _set_order(value: int) -> void:
 
 
 func _sort_tiles(a: AlbumCard, b: AlbumCard) -> bool:
-	if _order == Order.STARS and session.level_of(a.card.id) != session.level_of(b.card.id):
-		return session.level_of(a.card.id) > session.level_of(b.card.id)
+	var left := session.level_of(a.card.id)
+	var right := session.level_of(b.card.id)
+	# Sorting by a hidden name would give away which number belongs to whom.
+	if left == 0 and right == 0:
+		return a.number < b.number
+	if left == 0 or right == 0 or (_order == Order.STARS and left != right):
+		return left > right
 	return a.card.display_name.naturalnocasecmp_to(b.card.display_name) < 0
 
 
@@ -133,10 +145,24 @@ func _refresh(_changed: StringName = &"") -> void:
 	for i in filters.size():
 		filters[i].set_pressed_no_signal(i == _filter)
 	%Empty.visible = shown == 0 and not %Detail.visible
-	%Empty.text = "Любимых карточек пока нет" if _filter == Filter.FAVORITES else "Карточек пока нет"
+	if %Empty.visible:
+		_update_empty()
 	if %Detail.visible:
 		%Detail.refresh()
 	_update_action()
+
+
+func _update_empty() -> void:
+	%ShowAll.visible = not _tiles.is_empty()
+	if _tiles.is_empty():
+		%EmptyTitle.text = "В альбоме пока нет карточек"
+		%EmptyHint.text = "Здесь появятся новые истории."
+	elif _filter == Filter.FAVORITES:
+		%EmptyTitle.text = "Любимых пока нет"
+		%EmptyHint.text = "Выбери знакомую пони и нажми «В любимые» под портретом."
+	else:
+		%EmptyTitle.text = "Все карточки открыты!"
+		%EmptyHint.text = "Теперь можно собирать звёзды и открывать совместные сценки."
 
 
 func _open(card: PonyCard) -> void:
@@ -180,7 +206,9 @@ func _back() -> void:
 	for tile in _tiles:
 		if tile.card == last_card and tile.visible:
 			tile.grab_focus()
-			break
+			return
+	# A new card or a removed favorite may no longer fit the current filter.
+	[%All, %Favorites, %Locked][_filter].grab_focus()
 
 
 func _update_action() -> void:
@@ -203,6 +231,8 @@ func _update_action() -> void:
 	else:
 		show_cost = session.owned_count() < _tiles.size()
 		%Caption.text = "Открыть конверт" if show_cost else "Коллекция собрана"
+		if _tiles.is_empty():
+			%Caption.text = "Нет карточек"
 		%Action.disabled = not session.can_open_envelope()
 	%Space.visible = show_cost
 	%CostIcon.visible = show_cost
@@ -211,6 +241,12 @@ func _update_action() -> void:
 	%CostIcon.texture = MEMORY if detail else FRIENDSHIP
 	%Cost.text = str(GameSession.UPGRADE_COST if detail else GameSession.INVITE_COST)
 	%Action.tooltip_text = "Недостаточно осколков" if show_cost and %Action.disabled else %Caption.text
+	%Action.accessibility_name = %Caption.text
+	if show_cost:
+		var currency := "осколка воспоминаний" if detail else "осколков дружбы"
+		%Action.accessibility_name += " за %s %s" % [%Cost.text, currency]
+		if %Action.disabled:
+			%Action.accessibility_name += ". Недостаточно осколков"
 
 
 func _act() -> void:

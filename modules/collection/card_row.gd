@@ -14,6 +14,7 @@ const STAGES := ["Первая встреча", "Знакомство", "Дру�
 
 var card: PonyCard
 var session: GameSession
+var number: int
 
 
 static func set_portrait(view: TextureRect, pony: PonyCard, hidden_pony: bool) -> void:
@@ -30,6 +31,8 @@ static func set_portrait(view: TextureRect, pony: PonyCard, hidden_pony: bool) -
 
 
 func _ready() -> void:
+	number = session.cards().find(card) + 1
+	%Number.text = "№ %02d" % number
 	var sky := AtlasTexture.new()
 	sky.atlas = SKIES
 	var width := SKIES.get_width() / 2.0
@@ -66,14 +69,13 @@ func _refresh() -> void:
 	%Lock.visible = level == 0
 	%Number.visible = level == 0
 	%Stars.visible = level > 0
-	if level == 0:
-		%Number.text = "№ %02d" % (session.cards().find(card) + 1)
 	%Favorite.visible = session.is_favorite(card.id)
 	%Name.text = card.display_name if level else "Не открыта"
 	%Stage.text = STAGES[stars] if level else "Скрытая пони"
 	for i in GameSession.MAX_STARS:
 		%Stars.get_child(i).texture = STAR if i < stars else EMPTY_STAR
 	tooltip_text = "%s · %s" % [%Name.text, %Stage.text]
+	accessibility_name = tooltip_text if level else "Карточка %d, не открыта" % number
 	_size_caption()
 
 
