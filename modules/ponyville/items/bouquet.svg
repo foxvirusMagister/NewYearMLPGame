@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 100 100">
+<defs>
+<linearGradient id="pink" x1="0" x2=".28" y2="1"><stop stop-color="#ffdfed"/><stop offset="1" stop-color="#f36092"/></linearGradient>
+<linearGradient id="gold" x1="0" x2=".28" y2="1"><stop stop-color="#fff9bd"/><stop offset="1" stop-color="#ffa641"/></linearGradient>
+<linearGradient id="mint" x1="0" x2=".28" y2="1"><stop stop-color="#ddffce"/><stop offset="1" stop-color="#30c2ae"/></linearGradient>
+<linearGradient id="grape" x1="0" x2=".28" y2="1"><stop stop-color="#f5deff"/><stop offset="1" stop-color="#9873e4"/></linearGradient>
+<linearGradient id="ruby" x1="0" x2=".28" y2="1"><stop stop-color="#ff97ab"/><stop offset="1" stop-color="#db245d"/></linearGradient>
+</defs>
+<g stroke-linejoin="round" stroke-linecap="round">
+<g stroke="#bd6083" stroke-width="9" transform="translate(0 2)">
+<path fill="url(#mint)" d="M47 84Q34 44 10 48Q12 66 47 84L87 40Q54 39 47 84Z"/>
+<path fill="url(#gold)" d="M17 41L83 41L57 88H43Z"/>
+<path fill="url(#pink)" d="M27 26C9 11 5 45 23 40C14 60 43 56 37 39C58 42 47 14 34 26Q30 6 27 26Z"/>
+<path fill="url(#grape)" d="M65 27C47 11 41 45 60 40C52 60 81 56 74 39C96 42 84 14 71 26Q69 6 65 27Z"/>
+<path fill="url(#gold)" d="M35 40a15 15 0 1 1 30 0a15 15 0 1 1-30 0"/>
+<path fill="url(#ruby)" d="M33 61L67 72V58L33 73Z"/>
+</g>
+<g stroke="#fffefa" stroke-width="9" transform="translate(0 0)">
+<path fill="url(#mint)" d="M47 84Q34 44 10 48Q12 66 47 84L87 40Q54 39 47 84Z"/>
+<path fill="url(#gold)" d="M17 41L83 41L57 88H43Z"/>
+<path fill="url(#pink)" d="M27 26C9 11 5 45 23 40C14 60 43 56 37 39C58 42 47 14 34 26Q30 6 27 26Z"/>
+<path fill="url(#grape)" d="M65 27C47 11 41 45 60 40C52 60 81 56 74 39C96 42 84 14 71 26Q69 6 65 27Z"/>
+<path fill="url(#gold)" d="M35 40a15 15 0 1 1 30 0a15 15 0 1 1-30 0"/>
+<path fill="url(#ruby)" d="M33 61L67 72V58L33 73Z"/>
+</g>
+<g stroke="#914268" stroke-width="3" transform="translate(0 0)">
+<path fill="url(#mint)" d="M47 84Q34 44 10 48Q12 66 47 84L87 40Q54 39 47 84Z"/>
+<path fill="url(#gold)" d="M17 41L83 41L57 88H43Z"/>
+<path fill="url(#pink)" d="M27 26C9 11 5 45 23 40C14 60 43 56 37 39C58 42 47 14 34 26Q30 6 27 26Z"/>
+<path fill="url(#grape)" d="M65 27C47 11 41 45 60 40C52 60 81 56 74 39C96 42 84 14 71 26Q69 6 65 27Z"/>
+<path fill="url(#gold)" d="M35 40a15 15 0 1 1 30 0a15 15 0 1 1-30 0"/>
+<path fill="url(#ruby)" d="M33 61L67 72V58L33 73Z"/>
+<path fill="none" stroke="#fff9de" d="M44 38L49 34"/>
+</g>
+</g>
+</svg>

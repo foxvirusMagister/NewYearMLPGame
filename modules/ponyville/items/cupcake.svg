@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 100 100">
+<defs>
+<linearGradient id="pink" x1="0" x2=".28" y2="1"><stop stop-color="#ffdfed"/><stop offset="1" stop-color="#f36092"/></linearGradient>
+<linearGradient id="grape" x1="0" x2=".28" y2="1"><stop stop-color="#f5deff"/><stop offset="1" stop-color="#9873e4"/></linearGradient>
+<linearGradient id="ruby" x1="0" x2=".28" y2="1"><stop stop-color="#ff97ab"/><stop offset="1" stop-color="#db245d"/></linearGradient>
+</defs>
+<g stroke-linejoin="round" stroke-linecap="round">
+<g stroke="#bd6083" stroke-width="9" transform="translate(0 2)">
+<path fill="url(#grape)" d="M18 50H82L72 85Q50 93 28 85Z"/>
+<path fill="url(#pink)" d="M21 44Q15 35 29 32Q29 20 51 19Q75 19 71 32Q87 34 80 44C94 58 77 67 66 57Q50 68 35 58C18 70 6 54 21 44Z"/>
+<path fill="url(#ruby)" d="M41 18a10 10 0 1 1 20 0a10 10 0 1 1-20 0"/>
+</g>
+<g stroke="#fffefa" stroke-width="9" transform="translate(0 0)">
+<path fill="url(#grape)" d="M18 50H82L72 85Q50 93 28 85Z"/>
+<path fill="url(#pink)" d="M21 44Q15 35 29 32Q29 20 51 19Q75 19 71 32Q87 34 80 44C94 58 77 67 66 57Q50 68 35 58C18 70 6 54 21 44Z"/>
+<path fill="url(#ruby)" d="M41 18a10 10 0 1 1 20 0a10 10 0 1 1-20 0"/>
+</g>
+<g stroke="#914268" stroke-width="3" transform="translate(0 0)">
+<path fill="url(#grape)" d="M18 50H82L72 85Q50 93 28 85Z"/>
+<path fill="none" d="M36 62L40 80M51 62V81M65 62L62 80"/>
+<path fill="url(#pink)" d="M21 44Q15 35 29 32Q29 20 51 19Q75 19 71 32Q87 34 80 44C94 58 77 67 66 57Q50 68 35 58C18 70 6 54 21 44Z"/>
+<path fill="url(#ruby)" d="M41 18a10 10 0 1 1 20 0a10 10 0 1 1-20 0"/>
+<path fill="none" stroke="#fff9de" d="M28 47Q52 46 66 39M37 33L48 31M48 15L50 14"/>
+</g>
+</g>
+</svg>

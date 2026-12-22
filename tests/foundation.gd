@@ -15,11 +15,11 @@ func _check(condition: bool, message: String) -> void:
 		printerr(message)
 
 
-func _check_card_drag(album: GameModule, tile: AlbumCard) -> void:
+func _swipe_up(target: Control) -> void:
 	var emulate := Input.emulate_touch_from_mouse
 	Input.emulate_touch_from_mouse = true
 	var touch := InputEventMouseButton.new()
-	touch.position = tile.get_global_rect().get_center()
+	touch.position = target.get_global_rect().get_center()
 	touch.button_index = MOUSE_BUTTON_LEFT
 	touch.pressed = true
 	root.push_input(touch, true)
@@ -32,8 +32,6 @@ func _check_card_drag(album: GameModule, tile: AlbumCard) -> void:
 	touch.pressed = false
 	root.push_input(touch, true)
 	Input.emulate_touch_from_mouse = emulate
-	_check(album.get_node("%Library").scroll_vertical > 0, "Swipe on a card must scroll the grid.")
-	_check(not album.get_node("%Detail").visible, "Swipe opened a card.")
 
 
 func _run() -> void:
@@ -64,7 +62,9 @@ func _run() -> void:
 	await process_frame
 	_check(album.get_node("%Header").size.y == 206 and album.get_node("%Library").size.y == 640, "Album layout does not match the design frame.")
 	_check(grid.get_child(0).size == Vector2(195, 355), "Grid card size changed.")
-	_check_card_drag(album, grid.get_child(0))
+	_swipe_up(grid.get_child(0))
+	_check(album.get_node("%Library").scroll_vertical > 0, "Swipe on a card must scroll the grid.")
+	_check(not detail.visible, "Swipe opened a card.")
 	album.get_node("%Locked").pressed.emit()
 	grid.get_child(0).pressed.emit()
 	_check(detail.visible and detail.get_node("%History").text == "История пока скрыта.", "Locked biography leaked.")
@@ -163,7 +163,7 @@ func _run() -> void:
 	_check(action.disabled and session.open_envelope() == null and session.friendship_shards == 0, "Unfunded draw was allowed.")
 	_check_draw_pool(session.cards())
 	back.pressed.emit()
-	_check(tabs.current_tab == 1 and tabs.tabs_visible, "Back should open Ponyville.")
+	_check(tabs.current_tab == 1 and not tabs.tabs_visible and town.get_node("%Album").visible, "Back should open Ponyville.")
 	tabs.current_tab = 0
 	_check(not tabs.tabs_visible, "Returning to the album should restore the full-screen layout.")
 	game.free()
@@ -263,6 +263,17 @@ func _check_viewer() -> void:
 	session.upgrade(&"twilight_sparkle")
 	_check(session.can_view_scene(entry) and first.visible and not first.disabled, "The exact threshold did not unlock the pair.")
 	_check(pair.get_node("%Needed").text == "По 3 звезды", "Next threshold hasn't advanced.")
+	await process_frame
+	await process_frame
+	var portrait := pair.get_node("%Cast").get_child(0).get_node("Portrait")
+	for target: Control in [detail.get_node("%Personality"), detail.get_node("%History"), portrait, first]:
+		detail.ensure_control_visible(target)
+		await process_frame
+		var before: int = detail.scroll_vertical
+		_swipe_up(target)
+		_check(detail.scroll_vertical > before, "Swipe did not scroll details over " + str(target.get_path()))
+		_check(not viewer.visible, "Swipe opened a joint scene.")
+		await process_frame
 	var initial_balance := session.memory_shards
 	var quit_on_back_before := quit_on_go_back
 	first.pressed.emit()

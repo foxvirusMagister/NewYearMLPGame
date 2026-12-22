@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 100 100">
+<defs>
+<linearGradient id="mint" x1="0" x2=".28" y2="1"><stop stop-color="#ddffce"/><stop offset="1" stop-color="#30c2ae"/></linearGradient>
+<linearGradient id="grape" x1="0" x2=".28" y2="1"><stop stop-color="#f5deff"/><stop offset="1" stop-color="#9873e4"/></linearGradient>
+<linearGradient id="sky" x1="0" x2=".28" y2="1"><stop stop-color="#e2ffff"/><stop offset="1" stop-color="#68bdf4"/></linearGradient>
+</defs>
+<g stroke-linejoin="round" stroke-linecap="round">
+<g stroke="#bd6083" stroke-width="9" transform="translate(0 2)">
+<path fill="url(#grape)" d="M10 61L23 36L58 20L81 32L91 62L63 79L25 75Z"/>
+<path fill="url(#sky)" d="M10 61L43 51L81 32L66 67L25 75Z"/>
+<path fill="url(#mint)" d="M23 36L58 20L81 32L43 51Z"/>
+</g>
+<g stroke="#fffefa" stroke-width="9" transform="translate(0 0)">
+<path fill="url(#grape)" d="M10 61L23 36L58 20L81 32L91 62L63 79L25 75Z"/>
+<path fill="url(#sky)" d="M10 61L43 51L81 32L66 67L25 75Z"/>
+<path fill="url(#mint)" d="M23 36L58 20L81 32L43 51Z"/>
+</g>
+<g stroke="#914268" stroke-width="3" transform="translate(0 0)">
+<path fill="url(#grape)" d="M10 61L23 36L58 20L81 32L91 62L63 79L25 75Z"/>
+<path fill="url(#sky)" d="M10 61L43 51L81 32L66 67L25 75Z"/>
+<path fill="url(#mint)" d="M23 36L58 20L81 32L43 51Z"/>
+<path fill="none" stroke="#fff9de" d="M34 37L55 28"/>
+</g>
+</g>
+</svg>

@@ -4,6 +4,9 @@ extends VBoxContainer
 @export var modules: Array[PackedScene]
 @export var cards: Array[PonyCard]
 
+## Embedded shells (e.g. tests) are isolated unless given a dedicated slot.
+var save_path := ""
+
 @onready var tabs: TabContainer = %Modules
 @onready var empty: Label = %Empty
 
@@ -12,7 +15,9 @@ func _ready() -> void:
 	# iOS requires the sensor project setting to allow runtime orientation changes.
 	if OS.has_feature("mobile"):
 		DisplayServer.screen_set_orientation(DisplayServer.SCREEN_PORTRAIT)
-	var session := GameSession.new(cards)
+	if get_tree().current_scene == self and save_path.is_empty():
+		save_path = "user://progress.json"
+	var session := GameSession.new(cards, save_path)
 	var screens: Dictionary[StringName, GameModule] = {}
 	tabs.tab_changed.connect(_on_tab_changed)
 	for scene in modules:
@@ -42,6 +47,10 @@ func _ready() -> void:
 
 	for screen: GameModule in tabs.get_children():
 		screen.has_other_modules = tabs.get_tab_count() > 1
+	if not session.pending_trip().is_empty():
+		for screen: GameModule in tabs.get_children():
+			if screen.module_id == &"ponyville":
+				tabs.current_tab = tabs.get_tab_idx_from_control(screen)
 	_on_tab_changed(tabs.current_tab)
 
 

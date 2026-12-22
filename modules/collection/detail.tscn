@@ -67,6 +67,7 @@ mouse_default_cursor_shape = 2
 theme_type_variation = &"AlbumTab"
 
 [node name="Character" type="PanelContainer" parent="Margins/Page"]
+mouse_filter = 1
 theme_type_variation = &"Paper"
 
 [node name="Inset" type="MarginContainer" parent="Margins/Page/Character"]
@@ -88,6 +89,7 @@ unique_name_in_owner = true
 autowrap_mode = 3
 
 [node name="Memories" type="PanelContainer" parent="Margins/Page"]
+mouse_filter = 1
 theme_type_variation = &"Paper"
 
 [node name="Inset" type="MarginContainer" parent="Margins/Page/Memories"]
@@ -110,6 +112,7 @@ autowrap_mode = 3
 
 [node name="Scenes" type="PanelContainer" parent="Margins/Page"]
 unique_name_in_owner = true
+mouse_filter = 1
 theme_type_variation = &"Paper"
 
 [node name="Inset" type="MarginContainer" parent="Margins/Page/Scenes"]

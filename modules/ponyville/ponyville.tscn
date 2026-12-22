@@ -1,22 +1,242 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://modules/ponyville/ponyville.gd" id="1"]
+[ext_resource type="Theme" path="res://modules/collection/album.tres" id="theme"]
+[ext_resource type="Shader" path="res://modules/collection/envelope/sky.gdshader" id="sky"]
+[ext_resource type="Script" path="res://modules/collection/envelope/stars.gd" id="stars"]
+[ext_resource type="Texture2D" path="res://modules/collection/art/back.svg" id="back"]
+[ext_resource type="Texture2D" path="res://modules/collection/scenes/bank.svg" id="bank"]
+[ext_resource type="PackedScene" path="res://modules/ponyville/map/map.tscn" id="map"]
+[ext_resource type="Script" path="res://modules/ponyville/page.gd" id="page"]
+[ext_resource type="Script" path="res://modules/ponyville/music.gd" id="music"]
+
+[sub_resource type="FastNoiseLite" id="noise"]
+frequency = 0.024
+fractal_octaves = 5
+
+[sub_resource type="NoiseTexture2D" id="clouds"]
+width = 256
+height = 256
+seamless = true
+noise = SubResource("noise")
+
+[sub_resource type="ShaderMaterial" id="sky"]
+shader = ExtResource("sky")
+shader_parameter/clouds = SubResource("clouds")
 
 [node name="Ponyville" type="ScrollContainer"]
 horizontal_scroll_mode = 0
+vertical_scroll_mode = 0
+theme = ExtResource("theme")
 script = ExtResource("1")
 module_id = &"ponyville"
-tab_title = "Ponyville"
+tab_title = "Понивилль"
+full_screen = true
 
-[node name="Residents" type="VBoxContainer" parent="."]
+[node name="Music" type="Node" parent="."]
+script = ExtResource("music")
+
+[node name="Canvas" type="Control" parent="."]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+clip_contents = true
+
+[node name="Sky" type="ColorRect" parent="Canvas"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+material = SubResource("sky")
+
+[node name="Stars" type="Control" parent="Canvas"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+modulate = Color(1,1,1,0.55)
+mouse_filter = 2
+script = ExtResource("stars")
+
+[node name="World" type="Control" parent="Canvas"]
+unique_name_in_owner = true
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Top" type="HBoxContainer" parent="Canvas/World"]
+offset_left = 14.0
+offset_top = 14.0
+offset_right = 426.0
+offset_bottom = 61.0
+theme_override_constants/separation = 8
+
+[node name="Atlas" type="Button" parent="Canvas/World/Top"]
 unique_name_in_owner = true
 size_flags_horizontal = 3
+theme_type_variation = &"AlbumTab"
+text = "Атлас"
 
-[node name="Title" type="Label" parent="Residents"]
-theme_override_font_sizes/font_size = 24
-text = "Around town"
-
-[node name="Welcome" type="Label" parent="Residents"]
+[node name="Roster" type="Button" parent="Canvas/World/Top"]
 unique_name_in_owner = true
-text = "The streets are quiet. Each new friend's card opens a place in Ponyville."
+size_flags_horizontal = 3
+theme_type_variation = &"AlbumTab"
+text = "Жители"
+
+[node name="Area" type="Label" parent="Canvas/World"]
+unique_name_in_owner = true
+anchor_right = 1.0
+offset_top = 66.0
+offset_bottom = 119.0
+theme_type_variation = &"Heading"
+theme_override_font_sizes/font_size = 29
+theme_override_colors/font_color = Color(1,1,0.97,1)
+theme_override_colors/font_outline_color = Color(0.5,0.09,0.35,1)
+theme_override_constants/outline_size = 5
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Map" parent="Canvas/World" instance=ExtResource("map")]
+unique_name_in_owner = true
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 10.0
+offset_top = 120.0
+offset_right = 430.0
+offset_bottom = 720.0
+
+[node name="Hint" type="PanelContainer" parent="Canvas/World"]
+offset_left = 14.0
+offset_top = 731.0
+offset_right = 426.0
+offset_bottom = 804.0
+theme_type_variation = &"Paper"
+
+[node name="Welcome" type="Label" parent="Canvas/World/Hint"]
+unique_name_in_owner = true
 autowrap_mode = 3
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Tools" type="HBoxContainer" parent="Canvas/World"]
+offset_left = 14.0
+offset_top = 816.0
+offset_right = 426.0
+offset_bottom = 862.0
+theme_override_constants/separation = 8
+
+[node name="Table" type="Button" parent="Canvas/World/Tools"]
+unique_name_in_owner = true
+theme_type_variation = &"AlbumTab"
+size_flags_horizontal = 3
+text = "Общий стол"
+
+[node name="Sound" type="Button" parent="Canvas/World/Tools"]
+unique_name_in_owner = true
+theme_type_variation = &"AlbumTab"
+size_flags_horizontal = 3
+text = "Звук"
+
+[node name="Bottom" type="HBoxContainer" parent="Canvas/World"]
+offset_left = 14.0
+offset_top = 880.0
+offset_right = 426.0
+offset_bottom = 936.0
+theme_override_constants/separation = 8
+
+[node name="Album" type="Button" parent="Canvas/World/Bottom"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+theme_type_variation = &"AlbumTab"
+text = "Альбом"
+
+[node name="Bag" type="Button" parent="Canvas/World/Bottom"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+theme_type_variation = &"AlbumTab"
+text = "Сумка"
+
+[node name="Travel" type="Button" parent="Canvas/World/Bottom"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+theme_type_variation = &"FooterButton"
+text = "В путь"
+
+[node name="Page" type="Control" parent="Canvas"]
+unique_name_in_owner = true
+visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("page")
+
+[node name="Return" type="Button" parent="Canvas/Page"]
+unique_name_in_owner = true
+offset_left = 18.0
+offset_top = 12.0
+offset_right = 62.0
+offset_bottom = 56.0
+theme_type_variation = &"Pill"
+icon = ExtResource("back")
+icon_alignment = 1
+accessibility_name = "Назад"
+
+[node name="Title" type="Label" parent="Canvas/Page"]
+offset_left = 66.0
+offset_top = 4.0
+offset_right = 419.0
+offset_bottom = 66.0
+theme_type_variation = &"Heading"
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(1,1,0.97,1)
+theme_override_colors/font_outline_color = Color(0.5,0.09,0.35,1)
+theme_override_constants/outline_size = 5
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Paper" type="PanelContainer" parent="Canvas/Page"]
+offset_left = 12.0
+offset_right = 428.0
+offset_top = 78.0
+offset_bottom = 934.0
+theme_type_variation = &"Paper"
+
+[node name="Inset" type="MarginContainer" parent="Canvas/Page/Paper"]
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_bottom = 18
+
+[node name="Scroll" type="ScrollContainer" parent="Canvas/Page/Paper/Inset"]
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 3
+follow_focus = true
+
+[node name="Body" type="VBoxContainer" parent="Canvas/Page/Paper/Inset/Scroll"]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 13
+alignment = 1
+
+[node name="Residents" type="VBoxContainer" parent="Canvas/Page/Paper/Inset/Scroll/Body"]
+unique_name_in_owner = true
+visible = false
+theme_override_constants/separation = 10
+
+[node name="Clouds" type="Control" parent="Canvas"]
+unique_name_in_owner = true
+visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Left" type="TextureRect" parent="Canvas/Clouds"]
+offset_left = -280.0
+offset_right = 0.0
+anchor_bottom = 1.0
+expand_mode = 1
+texture = ExtResource("bank")
+mouse_filter = 2
+
+[node name="Right" type="TextureRect" parent="Canvas/Clouds"]
+offset_left = 440.0
+offset_right = 720.0
+anchor_bottom = 1.0
+expand_mode = 1
+flip_h = true
+texture = ExtResource("bank")
+mouse_filter = 2

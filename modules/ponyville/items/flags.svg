@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 100 100">
+<defs>
+<linearGradient id="pink" x1="0" x2=".28" y2="1"><stop stop-color="#ffdfed"/><stop offset="1" stop-color="#f36092"/></linearGradient>
+<linearGradient id="gold" x1="0" x2=".28" y2="1"><stop stop-color="#fff9bd"/><stop offset="1" stop-color="#ffa641"/></linearGradient>
+<linearGradient id="mint" x1="0" x2=".28" y2="1"><stop stop-color="#ddffce"/><stop offset="1" stop-color="#30c2ae"/></linearGradient>
+</defs>
+<g stroke-linejoin="round" stroke-linecap="round">
+<g stroke="#bd6083" stroke-width="9" transform="translate(0 2)">
+<path fill="url(#mint)" d="M11 23L38 31L19 65Z"/>
+<path fill="url(#pink)" d="M36 32H65L49 79Z"/>
+<path fill="url(#gold)" d="M65 31L90 21L82 66Z"/>
+</g>
+<g stroke="#fffefa" stroke-width="9" transform="translate(0 0)">
+<path fill="url(#mint)" d="M11 23L38 31L19 65Z"/>
+<path fill="url(#pink)" d="M36 32H65L49 79Z"/>
+<path fill="url(#gold)" d="M65 31L90 21L82 66Z"/>
+</g>
+<g stroke="#914268" stroke-width="3" transform="translate(0 0)">
+<path fill="url(#mint)" d="M11 23L38 31L19 65Z"/>
+<path fill="url(#pink)" d="M36 32H65L49 79Z"/>
+<path fill="url(#gold)" d="M65 31L90 21L82 66Z"/>
+<path fill="none" d="M8 21Q49 45 92 20"/>
+<path fill="none" stroke="#fff9de" d="M44 41H55M18 34L26 37M74 37L82 33"/>
+</g>
+</g>
+</svg>

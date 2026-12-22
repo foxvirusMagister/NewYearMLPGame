@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="792" height="624" viewBox="0 0 396 312">
+ <defs>
+  <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#b094ed"/><stop offset=".5" stop-color="#ffc7de"/><stop offset="1" stop-color="#fff1be"/></linearGradient>
+  <linearGradient id="fabric" x1="0" y1="0" x2=".8" y2=".9"><stop stop-color="#ffdae6"/><stop offset=".45" stop-color="#fc80b1"/><stop offset="1" stop-color="#c34482"/></linearGradient>
+ </defs>
+ <rect x="5" y="5" width="386" height="302" rx="34" fill="url(#glass)" stroke="#fcca95" stroke-width="4"/>
+ <path d="M8 159Q38 111 71 142Q100 112 136 164Q172 141 185 194H8M230 135Q267 78 301 116C327 69 358 100 388 107V182H220Z" fill="#fff5ed" opacity=".56"/>
+ <g fill="#fff9db"><circle cx="218" cy="70" r="43" opacity=".57"/><path d="M114 48q0 16 14 16q-14 0-14 16q0-16-14-16q14 0 14-16M278 143q0 19 14 19q-14 0-14 19q0-19-14-19q14 0 14-19M283 32q0 12 10 12q-10 0-10 12q0-12-10-12q10 0 10-12"/></g>
+ <path d="M8 216Q50 188 102 234Q135 198 180 231Q222 193 262 231Q308 196 388 213V268H8Z" fill="#94cdb8"/>
+ <path d="M8 237Q51 214 98 244Q172 228 214 248Q290 229 388 241V280H8Z" fill="#62b4a5"/>
+ <g fill="url(#fabric)" stroke="#c04478" stroke-width="3" stroke-linejoin="round">
+ <path d="M8 270V37Q8 8 37 8H93Q104 75 37 155Q67 207 63 276Z"/>
+ <path d="M388 270V37Q388 8 359 8H303Q292 75 359 155Q329 207 333 276Z"/>
+ </g>
+ <g fill="none" stroke="#fff1cc" stroke-width="4"><path d="M16 157Q75 94 82 12M380 157Q321 94 314 12"/><path d="M12 165H40M356 165H384" stroke-width="11"/></g>
+ <rect x="6" y="261" width="384" height="44" rx="17" fill="#ffd493" stroke="#d39074" stroke-width="3"/>
+ <path d="M20 271H376" stroke="#fff4de" stroke-width="5" stroke-linecap="round"/>
+ <ellipse cx="198" cy="286" rx="103" ry="10" fill="#c17484" opacity=".33"/>
+</svg>

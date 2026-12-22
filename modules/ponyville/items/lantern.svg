@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 100 100">
+<defs>
+<linearGradient id="gold" x1="0" x2=".28" y2="1"><stop stop-color="#fff9bd"/><stop offset="1" stop-color="#ffa641"/></linearGradient>
+<linearGradient id="grape" x1="0" x2=".28" y2="1"><stop stop-color="#f5deff"/><stop offset="1" stop-color="#9873e4"/></linearGradient>
+</defs>
+<g stroke-linejoin="round" stroke-linecap="round">
+<g stroke="#bd6083" stroke-width="9" transform="translate(0 2)">
+<path fill="url(#gold)" d="M21 32H79L70 78H30Z"/>
+<path fill="url(#grape)" d="M14 33L50 13L86 33ZM27 76H73L79 86H21Z"/>
+</g>
+<g stroke="#fffefa" stroke-width="9" transform="translate(0 0)">
+<path fill="url(#gold)" d="M21 32H79L70 78H30Z"/>
+<path fill="url(#grape)" d="M14 33L50 13L86 33ZM27 76H73L79 86H21Z"/>
+</g>
+<g stroke="#914268" stroke-width="3" transform="translate(0 0)">
+<path fill="url(#gold)" d="M21 32H79L70 78H30Z"/>
+<path fill="url(#grape)" d="M14 33L50 13L86 33ZM27 76H73L79 86H21Z"/>
+<path fill="none" d="M39 34L42 75M61 34L58 75M41 17Q50 0 59 17"/>
+<path fill="none" stroke="#fff9de" d="M49 49V62"/>
+</g>
+</g>
+</svg>

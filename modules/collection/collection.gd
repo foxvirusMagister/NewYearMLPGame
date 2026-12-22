@@ -48,6 +48,7 @@ func _ready() -> void:
 	%Viewer.covered.connect(_swap_scene)
 	%Viewer.closed.connect(_finish_scene)
 	session.card_changed.connect(_refresh)
+	session.wallet_changed.connect(_refresh)
 	_refresh()
 	# The host knows which other screens survived registration after tree entry.
 	_update_back.call_deferred()

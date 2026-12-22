@@ -1,0 +1,102 @@
+extends Control
+## One playthrough per instance. The host owns the session and grants rewards.
+
+signal completed
+signal note(pitch: int)
+
+const Kitchen := preload("kitchen.gd")
+const Workshop := preload("workshop.gd")
+const Tiles := preload("tiles.gd")
+const Choices := preload("choices.gd")
+const Movement := preload("movement.gd")
+const Music := preload("music.gd")
+const Rotation := preload("rotation.gd")
+
+const GOALS := {
+	&"table": "Уложи три свёртка в корзинку.",
+	&"twilight_sparkle": "Расставь книги по трём подсказкам.",
+	&"spike": "Найди три пары одинаковых печатей.",
+	&"pinkie_pie": "Укрась и упакуй два кекса.",
+	&"rarity": "Подбери фасон, узор и бант для платья.",
+	&"mayor_mare": "Поставь три прилавка и оставь проход к фонтану.",
+	&"applejack": "Собери шесть яблок в корзинку.",
+	&"big_macintosh": "Сдвинь ящики с дороги и выкати тележку.",
+	&"granny_smith": "Повтори рецепт и закрой две баночки.",
+	&"babs_seed": "Заплети косу и укрась её бантом.",
+	&"starlight_glimmer": "Выслушай друзей и пригласи их на встречу.",
+	&"apple_bloom": "Собери скворечник и выбери жёрдочку.",
+	&"sweetie_belle": "Сочини и сыграй четыре такта.",
+	&"diamond_tiara": "Подбери каждому дело по душе.",
+	&"snails": "Поймай пять мячей по их теням.",
+	&"fluttershy": "Устрой трёх зверят на ночлег.",
+	&"zecora": "Найди три листа и чашку для чая.",
+	&"maud_pie": "Коснись трёх камней у воды.",
+	&"discord": "Поверни комнату и наполни три чашки.",
+	&"rainbow_dash": "Проложи радужный путь через пять колец.",
+	&"spitfire": "Составь план полёта и проведи репетицию.",
+	&"soarin": "Раздели два пирога поровну.",
+	&"fleetfoot": "Направь ветер и запусти самолётики.",
+	&"petunia_petals": "Верни три цвета старой афише.",
+	&"derpy": "Соедини станцию и три почтовых ящика.",
+	&"daisy": "Собери букет и поставь его в вазу.",
+	&"daring_do": "Найди две метки и выбери подпись к находке.",
+	&"sunset_shimmer": "Закончи зеркальный узор витража.",
+	&"flash_sentry": "Проводи трёх гостей к нужным дверям.",
+	&"sombra": "Направь три луча на кристаллы.",
+	&"nightmare_moon": "Совмести звёзды и выбери созвездие.",
+	&"chrysalis": "Найди три отличия в двух витринах.",
+}
+
+var pattern := 0
+var _host: StringName
+
+
+static func goal(id: StringName) -> String:
+	return GOALS.get(id, "")
+
+
+func setup(host_id: StringName) -> void:
+	_host = host_id
+
+
+func _ready() -> void:
+	if not GOALS.has(_host):
+		push_error("Missing activity for " + str(_host))
+		return
+	resized.connect(_fit)
+	_fit()
+	var board: Control
+	match _host:
+		&"table", &"pinkie_pie":
+			board = Kitchen.new()
+		&"rarity", &"babs_seed", &"apple_bloom", &"daisy":
+			board = Workshop.new()
+		&"mayor_mare", &"big_macintosh", &"derpy", &"spike", &"chrysalis", &"twilight_sparkle":
+			board = Tiles.new()
+		&"applejack", &"snails", &"rainbow_dash", &"sunset_shimmer":
+			board = Movement.new()
+		&"maud_pie", &"sweetie_belle", &"granny_smith":
+			board = Music.new()
+		&"discord", &"fleetfoot", &"sombra", &"nightmare_moon", &"soarin", &"spitfire":
+			board = Rotation.new()
+		_:
+			board = Choices.new()
+	board.host = _host
+	board.size = %Stage.size
+	board.hint = %Hint
+	board.progress = %Progress
+	board.note.connect(note.emit)
+	board.solved.connect(_finish)
+	%Stage.add_child(board)
+	board.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+
+func _finish(design: int) -> void:
+	pattern = design
+	completed.emit()
+
+
+func _fit() -> void:
+	var factor := minf(1.0, minf(size.x / 376.0, size.y / 490.0))
+	%Paper.scale = Vector2.ONE * factor
+	%Paper.position = ((size - %Paper.size * factor) / 2.0).round()
