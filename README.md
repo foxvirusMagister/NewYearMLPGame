@@ -23,6 +23,8 @@ The [current prototype and roadmap](TOTAL.md) cover seven districts. An owned ca
 
 The picnic table in Ponyville works even with an empty album. Two rounds provide two buns. Select two portions, then confirm departure to spend them. The third search along the same route guarantees discovery. A saved trip result reopens on launch until acknowledged. Switching between known districts through **Атлас** is free.
 
+Visit Discord to separate layers of tea. In Cloudsdale, plan a flight with Spitfire, share berry pies with Soarin or untangle two flight paths with Fleetfoot. In the Crystal Empire, guide a beam through Sombra's mirrors or draw constellations from memory with Nightmare Moon. See the [gameplay examples and screenshots](TOTAL.md#подбор-мини-игр) and the [mini-game design guide](design/MINIGAMES.md).
+
 On Android, **Back** closes the current layer. A sealed envelope returns to the grid for free, and leaving the packing screen keeps both portions. From a house, Back returns to the door. From the map it returns to the album. The grid retains the system's default exit behavior. [Watch the transition](design/previews/clouds.mp4) from the atlas to Ponyville and into the bakery.
 
 ## Card artwork and stories
@@ -91,8 +93,12 @@ godot --headless --path . --script tests/world_state.gd
 godot --headless --path . --script tests/town_map.gd
 godot --headless --path . --script tests/card_route.gd
 godot --headless --path . --script tests/activities.gd
+godot --headless --path . --script tests/atlas_games.gd
 godot --headless --path . --script tests/town_flow.gd
 godot --path . --rendering-method mobile --audio-driver Dummy --script tests/card_route.gd
+godot --path . --rendering-method mobile --audio-driver Dummy --script tests/atlas_games.gd
 ```
 
 The foundation check covers the album, gallery, system Back and module registration. A successful run prints `Foundation checks passed.` The world checks cover saves, rewards, visits, input and trips. The route test checks all 31 addresses, locked and standalone cards, reading position and cancellation. Its graphical run also checks separate music and effect volume controls. The activity test starts all 32 activities. The town flow test follows a card to the bakery, checks the reward, cancels packing, travels and returns through the atlas.
+
+The atlas game test solves six activities through the on-screen controls, checks the reward and cancels a replay. To save a PNG during each game and another at its result, append `-- <existing-directory>` to the graphical atlas game command.

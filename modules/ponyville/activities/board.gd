@@ -53,10 +53,13 @@ func refresh() -> void:
 		node.hide()
 		node.queue_free()
 	build()
-	if _buttons.has(focus_id):
+	if _buttons.has(focus_id) and not _buttons[focus_id].disabled:
 		_buttons[focus_id].grab_focus()
-	elif not _buttons.is_empty() and is_visible_in_tree():
-		_buttons.values().front().grab_focus()
+	elif is_visible_in_tree():
+		for button: Button in _buttons.values():
+			if not button.disabled:
+				button.grab_focus()
+				break
 	queue_redraw()
 
 
@@ -69,7 +72,7 @@ func choose(_index: int) -> void:
 
 
 func act(index: int) -> void:
-	if not done and not busy and _buttons.has(index):
+	if not done and not busy and _buttons.has(index) and not _buttons[index].disabled:
 		choose(index)
 
 
@@ -113,7 +116,7 @@ func choices(labels: Array, y := 403.0, first := 0) -> void:
 	var width := 348.0 / labels.size()
 	for i in labels.size():
 		var label: String = labels[i]
-		var button := target(first + i, Vector2(14 + width * (i + 0.5), y), Vector2(width - 8, 52), label, label, &"AlbumTab")
+		var button := target(first + i, Vector2(14 + width * (i + 0.5), y), Vector2(width - 8, 52), label, label, &"ActivityTab")
 		button.add_theme_font_size_override("font_size", 15)
 
 
@@ -135,6 +138,46 @@ func caption(text: String, center: Vector2, width := 340.0, font_size := 17, col
 
 func chime(index: int) -> void:
 	note.emit(SCALE_NOTES[posmod(index, SCALE_NOTES.size())])
+
+
+func mix(values: Array) -> void:
+	# Keep puzzle layouts independent of the session's envelope and travel rolls.
+	for i in range(values.size() - 1, 0, -1):
+		var j := rng.randi_range(0, i)
+		var old: Variant = values[i]
+		values[i] = values[j]
+		values[j] = old
+
+
+func backdrop(center: Vector2, dimensions: Vector2, top: Color, bottom: Color) -> void:
+	box(center, dimensions + Vector2(6, 6), WHITE, WHITE, 27)
+	var vertices := PackedVector2Array()
+	var shades := PackedColorArray()
+	for corner in 4:
+		var direction := Vector2(1 if corner in [0, 3] else -1, 1 if corner < 2 else -1)
+		var pivot := (dimensions / 2 - Vector2(24, 24)) * direction
+		for i in 9:
+			var point := pivot + Vector2.RIGHT.rotated((corner + i / 8.0) * PI / 2) * 24
+			vertices.append(center + point)
+			shades.append(top.lerp(bottom, 0.5 + point.y / dimensions.y))
+	draw_polygon(vertices, shades)
+
+
+func sparkle(pos: Vector2, radius: float, color := WHITE) -> void:
+	var points := PackedVector2Array()
+	for i in 8:
+		points.append(pos + Vector2.UP.rotated(i * PI / 4) * radius * (0.28 if i % 2 else 1.0))
+	draw_colored_polygon(points, color)
+
+
+func paper_plane(pos: Vector2, heading: float, tint: Color, scale_factor := 1.0) -> void:
+	draw_set_transform(pos, heading, Vector2.ONE * scale_factor)
+	var tip := Vector2(22, 0)
+	var tail := Vector2(-9, 0)
+	polygon([tip, Vector2(-16, 15), tail, Vector2(-16, -15)], tint, WHITE, 4)
+	draw_colored_polygon(PackedVector2Array([tip, Vector2(-16, 15), tail]), tint.darkened(0.25))
+	draw_line(tip, tail, WHITE, 2, true)
+	draw_set_transform(Vector2.ZERO)
 
 
 func box(center: Vector2, dimensions: Vector2, fill: Color, rim := WHITE, radius := 16, stroke := 3) -> void:

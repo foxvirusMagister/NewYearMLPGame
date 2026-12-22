@@ -10,7 +10,12 @@ const Tiles := preload("tiles.gd")
 const Choices := preload("choices.gd")
 const Movement := preload("movement.gd")
 const Music := preload("music.gd")
-const Rotation := preload("rotation.gd")
+const Tea := preload("tea.gd")
+const Flight := preload("flight.gd")
+const Pie := preload("pie.gd")
+const Wind := preload("wind.gd")
+const Light := preload("light.gd")
+const Constellation := preload("constellation.gd")
 
 const GOALS := {
 	&"table": "Уложи три свёртка в корзинку.",
@@ -31,19 +36,19 @@ const GOALS := {
 	&"fluttershy": "Устрой трёх зверят на ночлег.",
 	&"zecora": "Найди три листа и чашку для чая.",
 	&"maud_pie": "Коснись трёх камней у воды.",
-	&"discord": "Поверни комнату и наполни три чашки.",
+	&"discord": "Разлей три сорта чая по разным чашкам.",
 	&"rainbow_dash": "Проложи радужный путь через пять колец.",
-	&"spitfire": "Составь план полёта и проведи репетицию.",
-	&"soarin": "Раздели два пирога поровну.",
-	&"fleetfoot": "Направь ветер и запусти самолётики.",
+	&"spitfire": "Придумай манёвр, который звено повторит дважды.",
+	&"soarin": "Подели два пирога так, чтобы всем досталось поровну ягод.",
+	&"fleetfoot": "Распутай пути двух бумажных самолётиков.",
 	&"petunia_petals": "Верни три цвета старой афише.",
 	&"derpy": "Соедини станцию и три почтовых ящика.",
 	&"daisy": "Собери букет и поставь его в вазу.",
 	&"daring_do": "Найди две метки и выбери подпись к находке.",
 	&"sunset_shimmer": "Закончи зеркальный узор витража.",
 	&"flash_sentry": "Проводи трёх гостей к нужным дверям.",
-	&"sombra": "Направь три луча на кристаллы.",
-	&"nightmare_moon": "Совмести звёзды и выбери созвездие.",
+	&"sombra": "Освети три кристалла одним лучом.",
+	&"nightmare_moon": "Восстанови два созвездия по памяти.",
 	&"chrysalis": "Найди три отличия в двух витринах.",
 }
 
@@ -77,8 +82,18 @@ func _ready() -> void:
 			board = Movement.new()
 		&"maud_pie", &"sweetie_belle", &"granny_smith":
 			board = Music.new()
-		&"discord", &"fleetfoot", &"sombra", &"nightmare_moon", &"soarin", &"spitfire":
-			board = Rotation.new()
+		&"discord":
+			board = Tea.new()
+		&"spitfire":
+			board = Flight.new()
+		&"soarin":
+			board = Pie.new()
+		&"fleetfoot":
+			board = Wind.new()
+		&"sombra":
+			board = Light.new()
+		&"nightmare_moon":
+			board = Constellation.new()
 		_:
 			board = Choices.new()
 	board.host = _host
@@ -97,6 +112,6 @@ func _finish(design: int) -> void:
 
 
 func _fit() -> void:
-	var factor := minf(1.0, minf(size.x / 376.0, size.y / 490.0))
+	var factor := minf(1.0, minf(size.x / %Paper.size.x, size.y / %Paper.size.y))
 	%Paper.scale = Vector2.ONE * factor
 	%Paper.position = ((size - %Paper.size * factor) / 2.0).round()

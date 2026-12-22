@@ -3,6 +3,7 @@ extends GameModule
 const Places := preload("places.gd")
 const Activity := preload("activities/activity.gd")
 const GAME := preload("activities/activity.tscn")
+const HEADING := preload("activities/heading.tscn")
 const Journey := preload("journey.gd")
 
 @onready var page: TownPage = %Page
@@ -264,7 +265,16 @@ func _play() -> void:
 			_leave_house()
 			return
 	open_page(_place(), _leave_house)
-	page.label(Places.TITLES[_host], 22, true)
+	if _host == &"table":
+		page.label(Places.TITLES[_host], 22, true)
+	else:
+		var heading := HEADING.instantiate()
+		var card := session.card_by_id(_host)
+		heading.get_node("Caption/Host").text = card.display_name
+		heading.get_node("Caption/Title").text = Places.TITLES[_host]
+		AlbumCard.set_portrait(heading.get_node("Portrait"), card, false)
+		heading.get_node("Portrait").material.set_shader_parameter("thumbnail", true)
+		page.body.add_child(heading)
 	_activity = GAME.instantiate()
 	_activity.setup(_host)
 	_activity.note.connect(music.note)

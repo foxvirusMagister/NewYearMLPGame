@@ -2,6 +2,7 @@ extends SceneTree
 ## Exercise the same controls players use, including both sides of a card invitation.
 
 const MAIN := preload("res://app/main.tscn")
+const Gesture := preload("gesture.gd")
 var failures := 0
 
 
@@ -22,22 +23,7 @@ func _system_back() -> void:
 
 
 func _swipe_up(target: Control) -> void:
-	var emulate := Input.emulate_touch_from_mouse
-	Input.emulate_touch_from_mouse = true
-	var touch := InputEventMouseButton.new()
-	touch.position = target.get_global_rect().get_center()
-	touch.button_index = MOUSE_BUTTON_LEFT
-	touch.pressed = true
-	root.push_input(touch, true)
-	var drag := InputEventMouseMotion.new()
-	drag.relative = Vector2(0, -90)
-	drag.position = touch.position + drag.relative
-	drag.button_mask = MOUSE_BUTTON_MASK_LEFT
-	root.push_input(drag, true)
-	touch.position = drag.position
-	touch.pressed = false
-	root.push_input(touch, true)
-	Input.emulate_touch_from_mouse = emulate
+	Gesture.swipe(root, target.get_global_rect().get_center(), Vector2(0, -90))
 
 
 func _run() -> void:

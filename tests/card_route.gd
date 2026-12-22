@@ -2,6 +2,7 @@ extends SceneTree
 ## Open a place from a card through the real shell. Never use the player's save.
 
 const MAIN := preload("res://app/main.tscn")
+const Gesture := preload("gesture.gd")
 var _failures := 0
 
 
@@ -19,23 +20,15 @@ func _click(control: Control, drag := Vector2.ZERO) -> void:
 	await process_frame
 	var center := control.get_global_rect().get_center()
 	_check(control.is_visible_in_tree() and root.get_visible_rect().has_point(center), "Off-screen click on " + control.name)
-	var emulate := Input.emulate_touch_from_mouse
 	if drag != Vector2.ZERO:
-		Input.emulate_touch_from_mouse = true
-	for down in [true, false]:
-		var event := InputEventMouseButton.new()
-		event.button_index = MOUSE_BUTTON_LEFT
-		event.pressed = down
-		event.position = center
-		root.push_input(event, true)
-		if down and drag != Vector2.ZERO:
-			var motion := InputEventMouseMotion.new()
-			center += drag
-			motion.position = center
-			motion.relative = drag
-			motion.button_mask = MOUSE_BUTTON_MASK_LEFT
-			root.push_input(motion, true)
-	Input.emulate_touch_from_mouse = emulate
+		Gesture.swipe(root, center, drag)
+	else:
+		for down in [true, false]:
+			var event := InputEventMouseButton.new()
+			event.button_index = MOUSE_BUTTON_LEFT
+			event.pressed = down
+			event.position = center
+			root.push_input(event, true)
 	await process_frame
 
 
