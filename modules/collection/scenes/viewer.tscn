@@ -4,7 +4,7 @@
 [ext_resource type="Texture2D" path="res://modules/collection/scenes/sky.webp" id="sky"]
 [ext_resource type="Texture2D" path="res://modules/collection/scenes/caption.svg" id="caption"]
 [ext_resource type="Texture2D" path="res://modules/collection/scenes/empty_photo.svg" id="empty"]
-[ext_resource type="Texture2D" path="res://modules/collection/scenes/bank.svg" id="bank"]
+[ext_resource type="PackedScene" path="res://modules/collection/scenes/clouds.tscn" id="clouds"]
 [ext_resource type="Texture2D" path="res://modules/collection/scenes/close.svg" id="close"]
 [ext_resource type="Texture2D" path="res://modules/collection/art/back.svg" id="back"]
 [ext_resource type="Texture2D" path="res://modules/collection/scenes/next.svg" id="next"]
@@ -281,25 +281,4 @@ text = "К снимку"
 theme_type_variation = &"Selected"
 mouse_default_cursor_shape = 2
 
-[node name="Clouds" type="Control" parent="."]
-mouse_filter = 0
-mouse_force_pass_scroll_events = false
-offset_right = 956.0
-offset_bottom = 440.0
-
-[node name="Left" type="TextureRect" parent="Clouds"]
-offset_left = -624.0
-offset_bottom = 440.0
-texture = ExtResource("bank")
-expand_mode = 1
-mouse_filter = 2
-
-[node name="Right" type="TextureRect" parent="Clouds"]
-offset_left = 956.0
-offset_right = 1580.0
-offset_bottom = 440.0
-texture = ExtResource("bank")
-flip_h = true
-flip_v = true
-expand_mode = 1
-mouse_filter = 2
+[node name="Clouds" parent="." instance=ExtResource("clouds")]

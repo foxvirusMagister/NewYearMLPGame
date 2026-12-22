@@ -23,6 +23,7 @@ func _run() -> void:
 	_catalog = game.cards
 	game.free()
 	_check_house()
+	_check_next_envelope()
 	_check_trips()
 	_check_known_destination()
 	_check_visits()
@@ -70,6 +71,28 @@ func _check_house() -> void:
 	_check(not restored.finish_round(second), "Restart credited an old round.")
 	game.free()
 	DirAccess.remove_absolute(_slot)
+
+
+func _check_next_envelope() -> void:
+	# Two real draws of the starting budget, with and without an accessible shard activity.
+	for use_table in [false, true]:
+		seed(2 if use_table else 0)
+		var session := GameSession.new(_catalog)
+		for i in 15:
+			session.open_envelope()
+		_check(session.owned_count() == 15 and session.friendship_shards == 30, "Starting budget changed.")
+		_check(session.can_enter(&"spike") != use_table, "Unexpected starting roster for the pace check.")
+		if use_table:
+			_check(not session.can_enter(&"mayor_mare"), "Town hall already available in the table scenario.")
+		var rounds := 0
+		while not session.can_open_envelope() and rounds < 10:
+			_play(session, &"table" if use_table else &"spike")
+			rounds += 1
+			if use_table and session.food_count() == 2:
+				var trip := session.travel(&"ponyville", BUNS)
+				_check(session.acknowledge_trip(trip.id), "Missing resource trip.")
+		_check(rounds == (10 if use_table else 2), "Unexpected rounds to the next envelope.")
+		_check(session.open_envelope() != null and session.owned_count() == 16 and session.friendship_shards == 0, "Could not earn the sixteenth card.")
 
 
 func _check_trips() -> void:

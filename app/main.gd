@@ -6,12 +6,14 @@ extends VBoxContainer
 
 ## Embedded shells (e.g. tests) are isolated unless given a dedicated slot.
 var save_path := ""
+var _quit_on_back: bool
 
 @onready var tabs: TabContainer = %Modules
 @onready var empty: Label = %Empty
 
 
 func _ready() -> void:
+	_quit_on_back = get_tree().quit_on_go_back
 	# iOS requires the sensor project setting to allow runtime orientation changes.
 	if OS.has_feature("mobile"):
 		DisplayServer.screen_set_orientation(DisplayServer.SCREEN_PORTRAIT)
@@ -37,6 +39,7 @@ func _ready() -> void:
 		screen.session = session
 		screen.leave_requested.connect(_leave_screen.bind(screen))
 		tabs.add_child(screen)
+		screen.system_back_changed.connect(_update_system_back)
 		tabs.set_tab_title(tabs.get_tab_idx_from_control(screen), screen.tab_title)
 	var album: GameModule = screens.get(&"collection")
 	var town: GameModule = screens.get(&"ponyville")
@@ -57,6 +60,24 @@ func _ready() -> void:
 func _on_tab_changed(index: int) -> void:
 	if index >= 0:
 		tabs.tabs_visible = not tabs.get_tab_control(index).full_screen
+	_update_system_back()
+
+
+func _update_system_back() -> void:
+	# Tab visibility signals can arrive in either order. Only the active tab decides.
+	var screen := tabs.get_current_tab_control() as GameModule
+	get_tree().quit_on_go_back = _quit_on_back and (not screen or not screen.system_back.is_valid())
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and is_node_ready():
+		var screen := tabs.get_current_tab_control() as GameModule
+		if screen and screen.system_back.is_valid():
+			screen.system_back.call_deferred()
+
+
+func _exit_tree() -> void:
+	get_tree().quit_on_go_back = _quit_on_back
 
 
 func _show_place(id: StringName, album: GameModule, town: GameModule) -> void:

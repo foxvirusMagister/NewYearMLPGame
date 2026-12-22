@@ -15,6 +15,12 @@ func _check(condition: bool, message: String) -> void:
 		printerr(message)
 
 
+func _system_back() -> void:
+	_check(not quit_on_go_back, "System Back would quit from a nested screen.")
+	root.propagate_notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	await process_frame
+
+
 func _swipe_up(target: Control) -> void:
 	var emulate := Input.emulate_touch_from_mouse
 	Input.emulate_touch_from_mouse = true
@@ -35,6 +41,7 @@ func _swipe_up(target: Control) -> void:
 
 
 func _run() -> void:
+	var initial_quit := quit_on_go_back
 	var game := MAIN.instantiate()
 	root.add_child(game)
 	var tabs: TabContainer = game.get_node("%Modules")
@@ -65,6 +72,9 @@ func _run() -> void:
 	_swipe_up(grid.get_child(0))
 	_check(album.get_node("%Library").scroll_vertical > 0, "Swipe on a card must scroll the grid.")
 	_check(not detail.visible, "Swipe opened a card.")
+	album.get_node("%Sort").pressed.emit()
+	await _system_back()
+	_check(not album.get_node("%SortMenu").visible and tabs.current_tab == 0 and quit_on_go_back == initial_quit, "Back from sorting left the grid.")
 	album.get_node("%Locked").pressed.emit()
 	grid.get_child(0).pressed.emit()
 	_check(detail.visible and detail.get_node("%History").text == "История пока скрыта.", "Locked biography leaked.")
@@ -83,9 +93,13 @@ func _run() -> void:
 	envelope.get_node("%Return").pressed.emit()
 	_check(not envelope.visible and action.has_focus() and session.friendship_shards == funds, "Cancelling a sealed envelope should be free.")
 	action.pressed.emit()
+	await _system_back()
+	_check(not envelope.visible and action.has_focus() and session.friendship_shards == funds and quit_on_go_back == initial_quit, "System Back lost the grid or charged for a letter.")
+	action.pressed.emit()
 	_check(session.owned_count() == 0 and not detail.visible, "A sealed envelope revealed a card.")
 	letter.pressed.emit()
 	letter.pressed.emit()
+	await _system_back()
 	back.pressed.emit()
 	_check(envelope.visible and letter.disabled, "Opening should ignore repeated input.")
 	await envelope.reveal
@@ -133,7 +147,8 @@ func _run() -> void:
 	_check(action.disabled and not session.upgrade(card.id), "Fifth upgrade should be unavailable.")
 	_check(session.memory_shards == memories - 4 * GameSession.UPGRADE_COST, "Wrong memory cost.")
 	_check(not session.upgrade(&"missing"), "Unknown card accepted.")
-	back.pressed.emit()
+	await _system_back()
+	_check(not detail.visible and tabs.current_tab == 0 and quit_on_go_back == initial_quit, "Back from details did not restore the grid.")
 	album.get_node("%Favorites").pressed.emit()
 	_check(tile.visible and not detail.visible, "Favorite filter lost the new card.")
 	tile.pressed.emit()
@@ -164,8 +179,8 @@ func _run() -> void:
 	_check_draw_pool(session.cards())
 	back.pressed.emit()
 	_check(tabs.current_tab == 1 and not tabs.tabs_visible and town.get_node("%Album").visible, "Back should open Ponyville.")
-	tabs.current_tab = 0
-	_check(not tabs.tabs_visible, "Returning to the album should restore the full-screen layout.")
+	await _system_back()
+	_check(tabs.current_tab == 0 and not tabs.tabs_visible and quit_on_go_back == initial_quit, "Returning to the album should restore the full-screen layout and default Back behavior.")
 	game.free()
 	await _check_viewer()
 
@@ -322,8 +337,8 @@ func _check_viewer() -> void:
 	_check(viewer.get_node("%FullStory").text == preload("res://content/scene_stories.json").data[group_entry.title], "Wrong scene story.")
 	viewer.get_node("%Next").pressed.emit()
 	_check(viewer.get_node("%SceneTitle").text == group_entry.title, "Paging behind story.")
-	viewer.cancel()
-	_check(not viewer.get_node("Story").visible and viewer.get_node("%ReadStory").has_focus(), "Back must return to the photo.")
+	await _system_back()
+	_check(not viewer.get_node("Story").visible and viewer.get_node("%ReadStory").has_focus() and not viewer._busy, "Back must return to the photo.")
 	var original_description := entry.description
 	entry.description = "Проверка подписи к фотографии."
 	viewer.get_node("%Next").pressed.emit()

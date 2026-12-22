@@ -5,7 +5,7 @@
 [ext_resource type="Shader" path="res://modules/collection/envelope/sky.gdshader" id="sky"]
 [ext_resource type="Script" path="res://modules/collection/envelope/stars.gd" id="stars"]
 [ext_resource type="Texture2D" path="res://modules/collection/art/back.svg" id="back"]
-[ext_resource type="Texture2D" path="res://modules/collection/scenes/bank.svg" id="bank"]
+[ext_resource type="PackedScene" path="res://modules/collection/scenes/clouds.tscn" id="clouds"]
 [ext_resource type="PackedScene" path="res://modules/ponyville/map/map.tscn" id="map"]
 [ext_resource type="Script" path="res://modules/ponyville/page.gd" id="page"]
 [ext_resource type="Script" path="res://modules/ponyville/music.gd" id="music"]
@@ -218,25 +218,5 @@ unique_name_in_owner = true
 visible = false
 theme_override_constants/separation = 10
 
-[node name="Clouds" type="Control" parent="Canvas"]
+[node name="Clouds" parent="Canvas" instance=ExtResource("clouds")]
 unique_name_in_owner = true
-visible = false
-anchor_right = 1.0
-anchor_bottom = 1.0
-
-[node name="Left" type="TextureRect" parent="Canvas/Clouds"]
-offset_left = -280.0
-offset_right = 0.0
-anchor_bottom = 1.0
-expand_mode = 1
-texture = ExtResource("bank")
-mouse_filter = 2
-
-[node name="Right" type="TextureRect" parent="Canvas/Clouds"]
-offset_left = 440.0
-offset_right = 720.0
-anchor_bottom = 1.0
-expand_mode = 1
-flip_h = true
-texture = ExtResource("bank")
-mouse_filter = 2

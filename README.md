@@ -23,6 +23,8 @@ The [current prototype and roadmap](TOTAL.md) cover seven districts. An owned ca
 
 The picnic table in Ponyville works even with an empty album. Two rounds provide two buns. Select two portions, then confirm departure to spend them. The third search along the same route guarantees discovery. A saved trip result reopens on launch until acknowledged. Switching between known districts through **Атлас** is free.
 
+On Android, **Back** closes the current layer. A sealed envelope returns to the grid for free, and leaving the packing screen keeps both portions. From a house, Back returns to the door. From the map it returns to the album. The grid retains the system's default exit behavior. [Watch the transition](design/previews/clouds.mp4) from the atlas to Ponyville and into the bakery.
+
 ## Card artwork and stories
 
 The grid and the enlarged detail view use the same [card scene](modules/collection/card_row.tscn). Both center the portrait on a pale pink backdrop and keep its size and position fixed through upgrades. The border sits in front of the portrait, so ornate frames can cover its edges. The album uses bundled Nunito from [Google Fonts](https://github.com/google/fonts/tree/main/ofl/nunito), distributed under the [SIL Open Font License](assets/fonts/OFL.txt). The portrait shader keys out green backdrops and retains existing transparency. The detail page shows a black silhouette for each undiscovered partner. Those portraits gain color as the corresponding cards join the collection.
@@ -43,7 +45,7 @@ The [56 titles and casts](design/JOINT_SCENES.md) correspond to the [scene catal
 | --- | --- |
 | [app/main.tscn](app/main.tscn) | The project entry point. Its root, **Album**, holds the ordered lists of enabled module scenes and pony cards. |
 | [app/main.gd](app/main.gd) | Creates one game session, injects it into each enabled module, and registers each screen. Full-screen modules use their own back control and emit `leave_requested` to navigate out. An empty module list displays an empty state. |
-| [core/game_module.gd](core/game_module.gd) | The feature-screen contract. Each screen supplies a stable ID and a tab title, and receives its session before its nodes enter the scene tree. |
+| [core/game_module.gd](core/game_module.gd) | The feature-screen contract. Each screen supplies a stable ID and a tab title, and receives its session before its nodes enter the scene tree. The shell routes Android Back to the active module's optional `system_back` callback. |
 | [core/game_session.gd](core/game_session.gd) | Owns card levels and shard balances. Draws envelopes and validates upgrades, applies the cost and level together, then emits `card_changed(card_id)`. Level zero means the pony has yet to join. |
 | [content/ponies](content/ponies) | Inspector-editable [PonyCard resources](core/pony_card.gd). Each defines a stable ID, display name, portrait framing, place, five character details and five story paragraphs. |
 | [content/joint_scenes.tres](content/joint_scenes.tres) | Each [JointScene](core/joint_scene.gd) lists the participant IDs once. The session checks their levels with `can_view_scene()`. |
@@ -93,4 +95,4 @@ godot --headless --path . --script tests/town_flow.gd
 godot --path . --rendering-method mobile --audio-driver Dummy --script tests/card_route.gd
 ```
 
-The foundation check covers the album, gallery and module registration. A successful run prints `Foundation checks passed.` The world checks cover saves, rewards, visits, input and trips. The route test checks all 31 addresses, locked and standalone cards, reading position and cancellation. Its graphical run also checks separate music and effect volume controls. The activity and town flow checks require the full working prototype listed in [TOTAL.md](TOTAL.md#состояние-проекта).
+The foundation check covers the album, gallery, system Back and module registration. A successful run prints `Foundation checks passed.` The world checks cover saves, rewards, visits, input and trips. The route test checks all 31 addresses, locked and standalone cards, reading position and cancellation. Its graphical run also checks separate music and effect volume controls. The activity test starts all 32 activities. The town flow test follows a card to the bakery, checks the reward, cancels packing, travels and returns through the atlas.

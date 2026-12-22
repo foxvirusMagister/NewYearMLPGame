@@ -17,10 +17,10 @@ var _host := &""
 var _round_id := 0
 var _activity: Control
 var _origin: Control
-var _quit_on_back := true
 
 
 func _ready() -> void:
+	system_back = _back
 	map.setup(session)
 	map.selected.connect(_door)
 	map.resident_selected.connect(resident)
@@ -47,24 +47,10 @@ func _visibility() -> void:
 	music.active = is_visible_in_tree()
 	%Album.visible = has_other_modules
 	if is_visible_in_tree():
-		_quit_on_back = get_tree().quit_on_go_back
-		get_tree().quit_on_go_back = false
 		if not session.pending_trip().is_empty():
 			journey.result()
 		elif %World.visible:
 			%Atlas.grab_focus()
-	else:
-		get_tree().quit_on_go_back = _quit_on_back
-
-
-func _exit_tree() -> void:
-	if is_visible_in_tree():
-		get_tree().quit_on_go_back = _quit_on_back
-
-
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_GO_BACK_REQUEST and is_visible_in_tree():
-		_back()
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -126,8 +112,17 @@ func show_map(area: StringName = &"") -> void:
 	%Area.text = WorldCatalog.MAPS[region]
 	map.show_region(region)
 	music.set_region(region)
-	if is_visible_in_tree() and is_instance_valid(_origin) and _origin.is_visible_in_tree():
+	if not %Clouds.visible and is_instance_valid(_origin) and _origin.is_visible_in_tree():
 		_origin.grab_focus()
+
+
+func visit_region(area: StringName) -> void:
+	if %Clouds.visible or not session.is_unlocked(area):
+		return
+	if area == region:
+		show_map()
+	else:
+		_clouds(show_map.bind(area))
 
 
 func _roster() -> void:
@@ -206,24 +201,12 @@ func _door(id: StringName) -> void:
 
 
 func _clouds(swap: Callable) -> void:
-	%Clouds.show()
 	%World.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
 	page.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
-	var tween := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	tween.tween_method(_move, 0.0, 1.0, 0.42)
-	tween.tween_callback(swap)
-	tween.tween_interval(0.16)
-	tween.tween_method(_move, 1.0, 0.0, 0.5)
-	tween.tween_callback(_clear_clouds)
-
-
-func _move(fraction: float) -> void:
-	%Clouds.get_node("Left").position.x = (fraction - 1.0) * 280
-	%Clouds.get_node("Right").position.x = 440 - fraction * 280
+	%Clouds.play(swap, _clear_clouds)
 
 
 func _clear_clouds() -> void:
-	%Clouds.hide()
 	%World.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_INHERITED
 	page.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_INHERITED
 	if page.visible:

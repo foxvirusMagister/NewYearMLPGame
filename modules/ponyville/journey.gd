@@ -131,7 +131,7 @@ func atlas(trip := false) -> void:
 		var info := "Только осколки" if trip else "Перейти"
 		if not known:
 			info = "Поиск %d/3" % (session.attempts(area) + 1)
-		var action: Callable = pack.bind(area) if trip or not known else town.show_map.bind(area)
+		var action: Callable = pack.bind(area) if trip or not known else town.visit_region.bind(area)
 		page.icon_button(MARKS[area], "%s  ·  %s" % [WorldCatalog.MAPS[area], info], action)
 	page.label("Порций в сумке  ·  %d" % session.food_count(), 18, true)
 
@@ -244,4 +244,4 @@ func result(memory := "") -> void:
 
 func _finish(id: int, area: StringName) -> void:
 	if session.acknowledge_trip(id):
-		town.show_map(area)
+		town.visit_region(area)

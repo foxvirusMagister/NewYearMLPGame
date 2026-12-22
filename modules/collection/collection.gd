@@ -38,6 +38,9 @@ func _ready() -> void:
 	%SortMenu.add_radio_check_item("По звёздам", Order.STARS)
 	%SortMenu.id_pressed.connect(_set_order)
 	%Sort.pressed.connect(_show_order)
+	%SortMenu.visibility_changed.connect(_update_system_back)
+	%Detail.visibility_changed.connect(_update_system_back)
+	%Envelope.visibility_changed.connect(_update_system_back)
 	%Back.pressed.connect(_back)
 	%Action.pressed.connect(_act)
 	%Envelope.reveal.connect(_reveal_card)
@@ -85,6 +88,15 @@ func _unhandled_key_input(event: InputEvent) -> void:
 func _update_back() -> void:
 	%Back.visible = %Detail.visible or has_other_modules
 	%Back.accessibility_name = "К коллекции" if %Detail.visible else "Назад"
+
+
+func _update_system_back() -> void:
+	if %SortMenu.visible:
+		system_back = %SortMenu.hide
+	elif %Envelope.visible or %Detail.visible:
+		system_back = _back
+	else:
+		system_back = Callable()
 
 
 func _show_all() -> void:

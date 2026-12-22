@@ -13,12 +13,10 @@ var _busy := false
 var _portrait_size: Vector2i
 var _window_size: Vector2i
 var _window_position: Vector2i
-var _quit_on_back: bool
 var _resize_window: bool
 
 
 func _ready() -> void:
-	resized.connect(_fit_clouds)
 	%Close.pressed.connect(cancel)
 	%ReadStory.pressed.connect(_read_story)
 	%Dismiss.pressed.connect(cancel)
@@ -44,8 +42,6 @@ func present(session: GameSession, card_id: StringName, entry: JointScene) -> bo
 	_window_position = window.position
 	_resize_window = not OS.has_feature("mobile") and DisplayServer.get_name() != "headless" \
 			and not Engine.is_embedded_in_editor() and window.mode == Window.MODE_WINDOWED
-	_quit_on_back = get_tree().quit_on_go_back
-	get_tree().quit_on_go_back = false
 	show()
 	_transition(true)
 	return true
@@ -72,15 +68,9 @@ func _read_story() -> void:
 	%Dismiss.grab_focus()
 
 
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_GO_BACK_REQUEST and is_visible_in_tree():
-		cancel()
-
-
 func _exit_tree() -> void:
 	if visible and not _entries.is_empty():
 		_orient(false)
-		get_tree().quit_on_go_back = _quit_on_back
 
 
 func _input(event: InputEvent) -> void:
@@ -121,28 +111,7 @@ func _show_entry() -> void:
 func _transition(opening: bool) -> void:
 	_busy = true
 	$Landscape.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
-	$Clouds.show()
-	_fit_clouds()
-	_move_clouds(0.0)
-	var tween := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	tween.tween_method(_move_clouds, 0.0, 1.0, 0.42)
-	tween.tween_callback(_swap.bind(opening))
-	tween.tween_interval(0.16)
-	tween.tween_method(_move_clouds, 1.0, 0.0, 0.5)
-	tween.tween_callback(_finish.bind(opening))
-
-
-func _fit_clouds() -> void:
-	var portrait := size.y > size.x
-	$Clouds.rotation = PI / 2.0 if portrait else 0.0
-	$Clouds.position = Vector2(size.x, 0) if portrait else Vector2.ZERO
-	$Clouds.scale = (Vector2(size.y, size.x) if portrait else size) / $Clouds.size
-
-
-func _move_clouds(amount: float) -> void:
-	var distance: float = $Clouds/Left.size.x
-	$Clouds/Left.position.x = (amount - 1.0) * distance
-	$Clouds/Right.position.x = $Clouds.size.x - amount * distance
+	$Clouds.play(_swap.bind(opening), _finish.bind(opening))
 
 
 func _swap(opening: bool) -> void:
@@ -168,7 +137,6 @@ func _orient(landscape: bool) -> void:
 
 func _finish(opening: bool) -> void:
 	_busy = false
-	$Clouds.hide()
 	if opening:
 		$Landscape.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_INHERITED
 		%Close.grab_focus()
@@ -177,5 +145,4 @@ func _finish(opening: bool) -> void:
 		hide()
 		_entries.clear()
 		%Photo.texture = null
-		get_tree().quit_on_go_back = _quit_on_back
 		closed.emit()
