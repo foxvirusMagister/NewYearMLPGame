@@ -3,6 +3,7 @@ extends SceneTree
 
 const MAIN := preload("res://app/main.tscn")
 const Gesture := preload("gesture.gd")
+const Exploration := preload("exploration.gd")
 var failures := 0
 
 
@@ -43,15 +44,12 @@ func _run() -> void:
 	var letter: TextureButton = envelope.get_node("%Letter")
 	for label: Label in [town.get_node("%Welcome"), album.get_node("%Title"), envelope.get_node("%Hint")]:
 		_check(label.get_theme_font("font").get_font_name().begins_with("Nunito"), "Missing Nunito on " + str(label.name))
-	for entry: AlbumCard in grid.get_children():
-		var sky: AtlasTexture = entry.get_node("%Backdrop").texture
-		_check((sky.region.position.x > 0) == entry.card.moonlit, "Wrong sky for " + entry.card.display_name)
-		_check(entry.card.character.size() == 5, "Each card needs five character traits.")
-		_check(entry.card.memories.size() == 5, "Each card needs an introduction and four memories.")
-		for i in entry.card.memories.size():
-			_check(not entry.card.character[i].is_empty() and not entry.card.memories[i].is_empty(), "Missing biography text.")
-	_check_scene_catalog(session)
-	_check(session.owned_count() == 0 and grid.get_child_count() == 31, "Starting roster mismatch.")
+	_check(session.cards().size() == 31 and session.owned_count() == 0 and grid.get_child_count() == 5, "Starting roster mismatch.")
+	_check(album.get_node("%Counter").text == "0 / 31", "Global collection count changed.")
+	for tile: AlbumCard in grid.get_children():
+		_check(WorldCatalog.region(tile.card.id) == &"ponyville", "Hidden district left a tile in the album.")
+	album._open(session.card_by_id(&"applejack"))
+	_check(not detail.visible, "Inaccessible card opened directly.")
 	await process_frame
 	_check(album.get_node("%Header").size.y == 206 and album.get_node("%Library").size.y == 640, "Album layout does not match the design frame.")
 	_check(grid.get_child(0).size == Vector2(195, 355), "Grid card size changed.")
@@ -110,6 +108,8 @@ func _run() -> void:
 		_check(texture.region == Rect2(view.card.portrait_region), "Portrait was cropped.")
 	var partners := detail.get_node("%Partners")
 	for group in partners.get_children():
+		for id in group._partners:
+			_check(session.card_available(id), "Partner silhouette exposed a hidden district.")
 		_check(not group.get_node("%Available").visible, "A new partner already has an unlocked scene.")
 		for partner in group.get_node("%Cast").get_children():
 			_check(partner.get_node("Portrait").material.get_shader_parameter("silhouette"), "Undiscovered partner was visible.")
@@ -193,7 +193,9 @@ func _check_empty_filters(album: GameModule) -> void:
 		album.get_node("%SortMenu").id_pressed.emit(order)
 		for i in grid.get_child_count():
 			var tile: AlbumCard = grid.get_child(i)
-			_check(tile.number == i + 1 and not tile.accessibility_name.contains(tile.card.display_name), "Sorting or accessibility exposed a locked identity.")
+			_check(tile.number == album.session.cards().find(tile.card) + 1 and not tile.accessibility_name.contains(tile.card.display_name), "Sorting or accessibility exposed a locked identity.")
+			if i:
+				_check(grid.get_child(i - 1).number < tile.number, "Locked tiles sorted by secret names.")
 	album.get_node("%SortMenu").id_pressed.emit(0)
 	album.get_node("%Favorites").pressed.emit()
 	_check(album.get_node("%Empty").visible and album.get_node("%EmptyHint").text.contains("В любимые"), "Empty favorites lack instructions.")
@@ -244,7 +246,16 @@ func _check_viewer() -> void:
 	var session := album.session
 	var viewer := album.get_node("%Viewer")
 	var detail := album.get_node("%Detail")
-	session.friendship_shards = session.cards().size() * GameSession.INVITE_COST
+	Exploration.full_atlas(session)
+	for entry: AlbumCard in album.get_node("%Cards").get_children():
+		var sky: AtlasTexture = entry.get_node("%Backdrop").texture
+		_check((sky.region.position.x > 0) == entry.card.moonlit, "Wrong sky for " + entry.card.display_name)
+		_check(entry.card.character.size() == 5, "Each card needs five character traits.")
+		_check(entry.card.memories.size() == 5, "Each card needs an introduction and four memories.")
+		for i in entry.card.memories.size():
+			_check(not entry.card.character[i].is_empty() and not entry.card.memories[i].is_empty(), "Missing biography text.")
+	_check_scene_catalog(session)
+	session.friendship_shards = (session.cards().size() - session.owned_count()) * GameSession.INVITE_COST
 	while session.can_open_envelope():
 		session.open_envelope()
 	album.get_node("%Locked").pressed.emit()
@@ -355,11 +366,12 @@ func _check_draw_pool(catalog: Array[PonyCard]) -> void:
 		var fresh := GameSession.new(catalog)
 		fresh.friendship_shards = (catalog.size() + 1) * GameSession.INVITE_COST
 		var seen := {}
-		for i in catalog.size():
+		for i in WorldCatalog.HOSTS[&"ponyville"].size():
 			var drawn := fresh.open_envelope()
-			_check(drawn != null and not seen.has(drawn.id), "Envelope repeated an owned card.")
+			_check(drawn != null and not seen.has(drawn.id) and WorldCatalog.region(drawn.id) == &"ponyville", "Invalid draw.")
 			seen[drawn.id] = true
 			if i == 0:
 				first_draws[drawn.id] = true
-		_check(fresh.open_envelope() == null and fresh.friendship_shards == GameSession.INVITE_COST, "Completed album charged for an envelope.")
+		var before := fresh.friendship_shards
+		_check(not fresh.can_open_envelope() and fresh.open_envelope() == null and fresh.friendship_shards == before, "Empty local pool charged for an envelope.")
 	_check(first_draws.size() > 1, "First envelope always yielded the same card.")

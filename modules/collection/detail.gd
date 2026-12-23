@@ -52,12 +52,12 @@ func show_card(card: PonyCard, game: GameSession, has_town: bool) -> void:
 	preview.focus_mode = Control.FOCUS_NONE
 	preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	%Preview.add_child(preview)
-	_build_groups()
+	rebuild_groups()
 	scroll_vertical = 0
 	refresh()
 
 
-func _build_groups() -> void:
+func rebuild_groups() -> void:
 	for child in %Partners.get_children():
 		child.free()
 	var groups := {}
@@ -105,7 +105,7 @@ func _refresh_place() -> void:
 		return
 	%PlaceName.text = selected.place
 	%District.text = WorldCatalog.MAPS[area]
-	%Route.text = "Показать дом" if session.is_unlocked(area) else "Найти дорогу"
+	%Route.text = "Показать дом"
 	%Route.accessibility_name = "%s · %s · %s" % [%Route.text, selected.place, %District.text]
 
 

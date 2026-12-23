@@ -3,6 +3,7 @@ extends SceneTree
 
 const MAIN := preload("res://app/main.tscn")
 const Gesture := preload("gesture.gd")
+const Exploration := preload("exploration.gd")
 var _failures := 0
 
 
@@ -49,7 +50,8 @@ func _run() -> void:
 	route.pressed.emit()
 	_check(not place.visible and route.accessibility_name.is_empty() and tabs.current_tab == 0, "A locked card gave away a location.")
 	await _click(album.get_node("%Back"))
-	session.friendship_shards = session.cards().size() * GameSession.INVITE_COST
+	Exploration.full_atlas(session)
+	session.friendship_shards = (session.cards().size() - session.owned_count()) * GameSession.INVITE_COST
 	while session.can_open_envelope():
 		session.open_envelope()
 	for tile: AlbumCard in grid.get_children():
@@ -90,36 +92,11 @@ func _run() -> void:
 	_check(route.has_focus() and detail.scroll_vertical == position, "Returning to the album lost the reading position or focus.")
 	await _click(album.get_node("%Back"))
 
-	# Both portions may come from one stack. Only explicit departure spends them.
-	for i in 2:
-		session.finish_round(session.start_round(&"table"))
 	await _click(grid.get_child(1))
-	_check(route.text == "Найти дорогу", "Unknown district should lead to packing.")
-	await _click(route)
-	_check(tabs.current_tab == 1 and town.journey._target == &"orchard" and town.page.visible, "Wrong packing destination.")
-	town.journey._add(&"bun")
-	town.journey._add(&"bun")
-	await _click(town.get_node("%Return"))
-	_check(session.food_count() == 2 and session.pending_trip().is_empty() and session.attempts(&"orchard") == 0, "Cancelling supplies spent food or counted a trip.")
-	_check(session.friendship_shards == 0 and session.memory_shards == 86, "Navigation spent shards.")
-	await _click(town.get_node("%Return"))
-	await _click(town.get_node("%Album"))
-	seed(1)
-	await _click(route)
-	town.journey._add(&"bun")
-	town.journey._add(&"bun")
-	town.journey._depart()
-	var trip := session.pending_trip()
-	_check(session.is_unlocked(&"orchard") and session.food_count() == 0, "The orchard trip failed.")
-	if trip.is_empty():
-		quit(1)
-		return
-	town.journey._finish(trip.id, &"ponyville")
-	await _click(town.get_node("%Album"))
-	_check(route.text == "Показать дом" and route.has_focus(), "Opening a road did not update the source card.")
+	_check(route.text == "Показать дом", "Missing address after discovery.")
 	await _click(route)
 	_check(town.region == &"orchard" and map._doors[&"applejack"].has_focus(), "Cross-district lookup went to the wrong door.")
-	_check(session.can_enter(&"applejack") and session.friendship_shards == GameSession.TRIP_FRIENDSHIP, "Showing a door started an activity or trip.")
+	_check(session.can_enter(&"applejack") and session.friendship_shards == 0, "Showing a door started an activity or trip.")
 	if DisplayServer.get_name() != "headless":
 		_check_volume(town.music)
 	await _click(town.get_node("%Album"))
@@ -128,10 +105,98 @@ func _run() -> void:
 		_check(not voice.playing, "A town voice survived the trip back to the album.")
 	game.queue_free()
 	await process_frame
+	await _check_exploration()
 	await _check_solo()
 	if not _failures:
 		print("Card route checks passed.")
 	quit(1 if _failures else 0)
+
+
+func _visible_text(page: TownPage) -> String:
+	var text := ""
+	for control: Control in page.find_children("*", "Control", true, false):
+		if control.is_visible_in_tree() and (control is Button or control is Label):
+			text += control.text + " " + control.accessibility_name + "\n"
+	return text
+
+
+func _check_hidden(town: GameModule) -> void:
+	var text := _visible_text(town.page)
+	for area: StringName in WorldCatalog.MAPS:
+		if not town.session.is_unlocked(area):
+			_check(not text.contains(WorldCatalog.MAPS[area]), "Unexplored district named on page.")
+	for card in town.session.cards():
+		if not town.session.level_of(card.id):
+			_check(not text.contains(card.display_name), "Stranger named on page.")
+
+
+func _check_exploration() -> void:
+	var game := MAIN.instantiate()
+	root.add_child(game)
+	var album := game.tabs.get_tab_control(0) as GameModule
+	var town := game.tabs.get_tab_control(1) as GameModule
+	var session := album.session
+	var grid: GridContainer = album.get_node("%Cards")
+	while session.can_open_envelope():
+		session.open_envelope()
+	await _click(album.get_node("%Locked"))
+	await _click(album.get_node("%Action"))
+	_check(game.tabs.current_tab == 1 and session.friendship_shards == 530, "Search shortcut spent shards.")
+	var text := _visible_text(town.page)
+	_check(text.contains("1 / 7") and text.contains("5 / 31") and text.contains("Понивилль"), "Missing atlas totals.")
+	_check_hidden(town)
+	for i in 2:
+		session.finish_round(session.start_round(&"table"))
+	await _click(town.page.body.get_child(-2))
+	_check_hidden(town)
+	for i in 2:
+		town.journey._add(&"bun")
+	await _click(town.get_node("%Return"))
+	_check(session.food_count() == 2 and session.pending_trip().is_empty() and session.search_targets().size() == 6, "Cancelling supplies started a trip.")
+	await _click(town.page.body.get_child(-2))
+	var target: StringName = town.journey._target
+	for attempt in 2:
+		if attempt:
+			for i in 2:
+				session.finish_round(session.start_round(&"table"))
+			town.journey.atlas()
+			await _click(town.page.body.get_child(-2))
+			_check(town.journey._target == target, "Continued search went to a different destination.")
+		town.journey._add(&"bun")
+		town.journey._add(&"bun")
+		seed(1 if attempt else 5)
+		town.journey._depart()
+		_check_hidden(town)
+		town.journey.result()
+		_check_hidden(town)
+		var trip := session.pending_trip()
+		_check(not trip.is_empty() and session.food_count() == 0, "Basket was not spent once.")
+		if trip.is_empty():
+			break
+		if not attempt:
+			_check(grid.get_child_count() == 5 and session.attempts(target) == 1, "Failed search revealed the destination.")
+		else:
+			text = _visible_text(town.page)
+			_check(text.contains(WorldCatalog.MAPS[target]) and session.owned_count() == 6, "Missing new friend.")
+		town.journey._finish(trip.id, &"ponyville")
+	town.journey.atlas()
+	text = _visible_text(town.page)
+	_check(text.contains("2 / 7") and text.contains("6 / 31") and text.contains(WorldCatalog.MAPS[target]), "Discovery missing from atlas.")
+	_check_hidden(town)
+	town._roster()
+	_check_hidden(town)
+	text = _visible_text(town.page)
+	for card in session.cards():
+		if session.level_of(card.id):
+			_check(text.contains(card.display_name), "Friend missing from roster.")
+	await _click(town.get_node("%Return"))
+	await _click(town.get_node("%Album"))
+	_check(grid.get_child_count() == 5 + WorldCatalog.HOSTS[target].size(), "New tiles did not appear.")
+	for tile: AlbumCard in grid.get_children():
+		_check(session.card_available(tile.card.id) and tile.visible == (session.level_of(tile.card.id) == 0), "Locked filter ignored discovery.")
+	_check(session.can_open_envelope() and album.get_node("%Cost").visible, "Envelope unavailable after discovery.")
+	game.queue_free()
+	await process_frame
 
 
 func _check_volume(music: Node) -> void:

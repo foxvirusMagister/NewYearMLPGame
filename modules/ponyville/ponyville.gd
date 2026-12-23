@@ -88,8 +88,6 @@ func _changed() -> void:
 
 func _status(id: StringName) -> String:
 	var area := WorldCatalog.region(id)
-	if not session.is_unlocked(area):
-		return "Найти дорогу"
 	var visit := session.visit(area)
 	if visit.get("guest") == id:
 		return {&"going": "Идёт в гости", &"visiting": "В гостях", &"returning": "Уже в пути"}[visit.state]
@@ -128,7 +126,7 @@ func visit_region(area: StringName) -> void:
 
 func _roster() -> void:
 	open_page("Знакомые жители", show_map)
-	page.label("В альбоме  %d / %d" % [session.owned_count(), session.cards().size()], 21, true)
+	journey.discoveries()
 	if not session.owned_count():
 		page.label("Открой первый конверт в альбоме или отправься на поиски новой дороги.")
 		if has_other_modules:
@@ -155,9 +153,6 @@ func resident(id: StringName) -> void:
 	page.body.add_child(actor)
 	page.label(card.place, 23, true)
 	page.label(WorldCatalog.MAPS[area])
-	if not session.is_unlocked(area):
-		page.button("Найти дорогу", journey.pack.bind(area), true)
-		return
 	var visit := session.visit(area)
 	if visit.get("guest") == id:
 		page.label(_status(id) + "  ·  " + session.card_by_id(visit.host).display_name, 18, true)
@@ -184,7 +179,7 @@ func _door(id: StringName) -> void:
 		open_page("Тихий домик", show_map)
 		page.picture(&"basket", 168)
 		page.label("Здесь ещё предстоит познакомиться.", 20, true)
-		page.label("В конверте может оказаться любой незнакомый житель.")
+		page.label("В конвертах встречаются жители открытых районов.")
 		if has_other_modules:
 			page.button("К альбому", _album, true)
 		page.button("На карту", show_map)
@@ -252,7 +247,7 @@ func _greet() -> void:
 	var prize := page.icon_button(item, "Награда  ·  " + Places.PRIZES[_host], Callable())
 	prize.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	prize.focus_mode = Control.FOCUS_NONE
-	var caption: String = {&"pinkie_pie": "Украсить кексы", &"table": "Собрать корзинку", &"maud_pie": "Коснуться камня"}.get(_host, "Начать занятие")
+	var caption: String = {&"pinkie_pie": "Украсить кексы", &"table": "Покатить булочку", &"maud_pie": "Коснуться камня"}.get(_host, "Начать занятие")
 	page.button(caption, _play, true)
 
 

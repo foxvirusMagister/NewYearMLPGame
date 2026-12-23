@@ -75,13 +75,9 @@ func _run() -> void:
 	_touch(0, map.position + map._positions[PINKIE], false)
 	_check(_residents == [PINKIE], "A resident tap did not open the status.")
 	for area: StringName in WorldCatalog.HOSTS:
-		for attempt in 3:
-			if session.is_unlocked(area):
-				break
-			for i in 2:
-				session.finish_round(session.start_round(&"table"))
-			var result := session.travel(area, [&"bun", &"bun"])
-			session.acknowledge_trip(result.id)
+		preload("exploration.gd").unlock(session, area)
+		while session.can_open_envelope():
+			session.open_envelope()
 		map.show_region(area)
 		await process_frame
 		for id: StringName in map._doors:

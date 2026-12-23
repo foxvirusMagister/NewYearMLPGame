@@ -5,6 +5,7 @@ signal completed
 signal note(pitch: int)
 
 const Kitchen := preload("kitchen.gd")
+const Picnic := preload("picnic.gd")
 const Workshop := preload("workshop.gd")
 const Tiles := preload("tiles.gd")
 const Choices := preload("choices.gd")
@@ -18,7 +19,7 @@ const Light := preload("light.gd")
 const Constellation := preload("constellation.gd")
 
 const GOALS := {
-	&"table": "Уложи три свёртка в корзинку.",
+	&"table": "Собери три ягоды и докати булочку до корзинки.",
 	&"twilight_sparkle": "Расставь книги по трём подсказкам.",
 	&"spike": "Найди три пары одинаковых печатей.",
 	&"pinkie_pie": "Укрась и упакуй два кекса.",
@@ -72,7 +73,9 @@ func _ready() -> void:
 	_fit()
 	var board: Control
 	match _host:
-		&"table", &"pinkie_pie":
+		&"table":
+			board = Picnic.new()
+		&"pinkie_pie":
 			board = Kitchen.new()
 		&"rarity", &"babs_seed", &"apple_bloom", &"daisy":
 			board = Workshop.new()

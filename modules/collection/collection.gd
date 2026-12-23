@@ -1,6 +1,7 @@
 extends GameModule
 
 signal place_requested(id: StringName)
+signal exploration_requested
 
 const CARD := preload("res://modules/collection/card_row.tscn")
 const FRIENDSHIP := preload("res://modules/collection/art/friendship.svg")
@@ -22,13 +23,7 @@ var _library_scroll_tween: Tween
 
 func _ready() -> void:
 	%Library.gui_input.connect(_on_library_gui_input)
-	for card in session.cards():
-		var tile: AlbumCard = CARD.instantiate()
-		tile.card = card
-		tile.session = session
-		tile.pressed.connect(_open.bind(card))
-		%Cards.add_child(tile)
-		_tiles.append(tile)
+	session.region_unlocked.connect(_build_library)
 	%All.pressed.connect(_set_filter.bind(Filter.ALL))
 	%Favorites.pressed.connect(_set_filter.bind(Filter.FAVORITES))
 	%Locked.pressed.connect(_set_filter.bind(Filter.LOCKED))
@@ -52,9 +47,26 @@ func _ready() -> void:
 	%Viewer.closed.connect(_finish_scene)
 	session.card_changed.connect(_refresh)
 	session.wallet_changed.connect(_refresh)
-	_refresh()
+	_build_library()
 	# The host knows which other screens survived registration after tree entry.
 	_update_back.call_deferred()
+	_update_action.call_deferred()
+
+
+func _build_library() -> void:
+	for tile in _tiles:
+		tile.free()
+	_tiles.clear()
+	for card in session.available_cards():
+		var tile: AlbumCard = CARD.instantiate()
+		tile.card = card
+		tile.session = session
+		tile.pressed.connect(_open.bind(card))
+		%Cards.add_child(tile)
+		_tiles.append(tile)
+	if %Detail.visible:
+		%Detail.rebuild_groups()
+	_refresh()
 
 
 func _on_library_gui_input(event: InputEvent) -> void:
@@ -138,8 +150,9 @@ func _sort_tiles(a: AlbumCard, b: AlbumCard) -> bool:
 func _refresh(_changed: StringName = &"") -> void:
 	%FriendshipAmount.text = str(session.friendship_shards)
 	%MemoryAmount.text = str(session.memory_shards)
-	%Counter.text = "%d / %d" % [session.owned_count(), _tiles.size()]
-	%Progress.max_value = maxi(_tiles.size(), 1)
+	var total := session.cards().size()
+	%Counter.text = "%d / %d" % [session.owned_count(), total]
+	%Progress.max_value = maxi(total, 1)
 	%Progress.value = session.owned_count()
 	var shown := 0
 	var ordered: Array[AlbumCard] = _tiles.duplicate()
@@ -172,18 +185,23 @@ func _refresh(_changed: StringName = &"") -> void:
 
 func _update_empty() -> void:
 	%ShowAll.visible = not _tiles.is_empty()
-	if _tiles.is_empty():
+	if session.cards().is_empty():
 		%EmptyTitle.text = "В альбоме пока нет карточек"
 		%EmptyHint.text = "Здесь появятся новые истории."
-	elif _filter == Filter.FAVORITES:
+	elif _filter == Filter.FAVORITES and not _tiles.is_empty():
 		%EmptyTitle.text = "Любимых пока нет"
 		%EmptyHint.text = "Выбери знакомую пони и нажми\n«В любимые» под портретом."
+	elif _tiles.size() < session.cards().size():
+		%EmptyTitle.text = "Пора в путь!"
+		%EmptyHint.text = "Новые карточки появятся, когда откроешь следующий район."
 	else:
 		%EmptyTitle.text = "Все карточки открыты!"
 		%EmptyHint.text = "Теперь можно собирать звёзды и открывать совместные сценки."
 
 
 func _open(card: PonyCard) -> void:
+	if not session.card_available(card.id):
+		return
 	%Detail.show_card(card, session, place_requested.has_connections())
 	%Detail.show()
 	%Library.hide()
@@ -266,9 +284,12 @@ func _update_action() -> void:
 	else:
 		show_cost = session.owned_count() < _tiles.size()
 		%Caption.text = "Открыть конверт" if show_cost else "Коллекция собрана"
-		if _tiles.is_empty():
+		if session.cards().is_empty():
 			%Caption.text = "Нет карточек"
 		%Action.disabled = not session.can_open_envelope()
+		if _needs_road():
+			%Caption.text = "Найти новый район"
+			%Action.disabled = not exploration_requested.has_connections()
 	%Space.visible = show_cost
 	%CostIcon.visible = show_cost
 	%Cost.visible = show_cost
@@ -284,6 +305,10 @@ func _update_action() -> void:
 			%Action.accessibility_name += ". Недостаточно осколков"
 
 
+func _needs_road() -> bool:
+	return session.owned_count() == _tiles.size() and _tiles.size() < session.cards().size()
+
+
 func _act() -> void:
 	if %Envelope.visible or %Viewer.visible:
 		return
@@ -293,7 +318,9 @@ func _act() -> void:
 		else:
 			session.upgrade(%Detail.selected.id)
 		return
-	if session.can_open_envelope():
+	if _needs_road():
+		exploration_requested.emit()
+	elif session.can_open_envelope():
 		$Page.hide()
 		%Envelope.present()
 

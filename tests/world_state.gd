@@ -132,25 +132,29 @@ func _check_legacy_ribbons() -> void:
 
 
 func _check_next_envelope() -> void:
-	# Two real draws of the starting budget, with and without an accessible shard activity.
-	for use_table in [false, true]:
-		seed(2 if use_table else 0)
-		var session := GameSession.new(_catalog)
-		for i in 15:
-			session.open_envelope()
-		_check(session.owned_count() == 15 and session.friendship_shards == 30, "Starting budget changed.")
-		_check(session.can_enter(&"spike") != use_table, "Unexpected starting roster for the pace check.")
-		if use_table:
-			_check(not session.can_enter(&"mayor_mare"), "Town hall already available in the table scenario.")
-		var rounds := 0
-		while not session.can_open_envelope() and rounds < 10:
-			_play(session, &"table" if use_table else &"spike")
-			rounds += 1
-			if use_table and session.food_count() == 2:
-				var trip := session.travel(&"ponyville", BUNS)
-				_check(session.acknowledge_trip(trip.id), "Missing resource trip.")
-		_check(rounds == (10 if use_table else 2), "Unexpected rounds to the next envelope.")
-		_check(session.open_envelope() != null and session.owned_count() == 16 and session.friendship_shards == 0, "Could not earn the sixteenth card.")
+	var session := GameSession.new(_catalog, _slot)
+	_check(session.open_regions() == [&"ponyville"] and session.search_targets().size() == 6, "Unexpected starting atlas.")
+	for i in 5:
+		var card := session.open_envelope()
+		_check(card != null and WorldCatalog.region(card.id) == &"ponyville", "Non-local invitation.")
+	_check(session.owned_count() == 5 and session.friendship_shards == 530, "Starting budget changed.")
+	_check(not session.can_open_envelope() and not session.open_envelope() and session.friendship_shards == 530, "Empty local draw spent shards.")
+	_check(not session.card_available(&"applejack") and not session.can_enter(&"applejack"), "Closed road leaked Applejack.")
+	for attempt in 3:
+		_play(session, &"table")
+		_play(session, &"table")
+		seed(5)
+		var trip := session.travel(&"orchard", BUNS)
+		_check(session.acknowledge_trip(trip.id), "Missing discovery result.")
+		session = GameSession.new(_catalog, _slot)
+		if attempt < 2:
+			_check(session.search_targets() == [&"orchard"] and not session.can_open_envelope(), "Lost search after restart.")
+	_check(session.available_cards().size() == 9 and session.owned_count() == 6, "Missing local or district.")
+	for i in 3:
+		var card := session.open_envelope()
+		_check(card != null and WorldCatalog.region(card.id) == &"orchard", "Wrong follow-up invitation.")
+	_check(session.owned_count() == 9 and not session.can_open_envelope(), "Duplicate local.")
+	DirAccess.remove_absolute(_slot)
 
 
 func _check_trips() -> void:
@@ -196,18 +200,31 @@ func _check_trips() -> void:
 
 func _check_known_destination() -> void:
 	var id := &"applejack"
-	var session := GameSession.new(_one_card(id))
-	session.open_envelope()
-	session.upgrade(id)
+	var cards := _one_card(id)
+	var legacy := GameSession.new(cards)._snapshot()
+	legacy.version = 2
+	legacy.levels[id] = 2
+	legacy.favorites[id] = true
+	var file := FileAccess.open(_slot, FileAccess.WRITE)
+	file.store_string(JSON.stringify(legacy))
+	file.close()
+	var session := GameSession.new(cards, _slot)
+	_check(session.available_cards().is_empty() and session.owned_count() == 0, "Old save revealed a hidden district.")
+	_check(not session.can_enter(id) and not session.is_favorite(id) and not session.upgrade(id), "Inaccessible old card.")
 	session.toggle_favorite(id)
-	_check(not session.can_enter(id), "Owning a card unlocked a road.")
 	_play(session, &"table")
 	_play(session, &"table")
+	session = GameSession.new(cards, _slot)
+	var notifications := []
+	session.region_unlocked.connect(func() -> void: notifications.append("region"))
+	session.card_changed.connect(func(card: StringName) -> void: notifications.append(card))
 	seed(1)
 	var result := session.travel(&"orchard", BUNS)
-	_check(result.unlocked and result.card.is_empty(), "A known local should not be awarded twice.")
+	_check(result.unlocked and result.card.is_empty() and notifications == ["region"], "Known local was awarded twice.")
 	session.acknowledge_trip(result.id)
 	_check(session.can_enter(id) and session.level_of(id) == 2 and session.is_favorite(id), "Known local lost progress.")
+	_check(session.memory_shards == 86 + GameSession.TRIP_MEMORY and not session.can_open_envelope(), "Hidden upgrade or duplicate draw.")
+	DirAccess.remove_absolute(_slot)
 
 
 func _check_visits() -> void:

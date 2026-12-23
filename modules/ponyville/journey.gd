@@ -3,6 +3,9 @@ extends RefCounted
 
 const BASKET := preload("basket.tscn")
 const RIBBON_CHOICE := preload("ribbon_choice.tscn")
+const DISCOVERIES := preload("discoveries.tscn")
+const UNKNOWN := "Новая дорога"
+const ROAD_STOPS := ["У облаков", "На привале", "В облаках мелькнул солнечный зайчик.", "Из травы вспорхнули бабочки."]
 const STOPS := {
 	&"ponyville": ["У фонтана", "Под часами", "В фонтане отражаются облака.", "Часы отбили четверть. Пора в дорогу!"],
 	&"orchard": ["У яблони", "На мостике", "В траве видны крохотные следы.", "Ветка качнулась над тихим ручьём."],
@@ -23,6 +26,7 @@ var session: GameSession
 var _target: StringName
 var _food: Array[StringName] = []
 var _from_trip := false
+var _exploring := false
 
 
 func _init(screen: GameModule) -> void:
@@ -166,32 +170,48 @@ func _place(item: StringName, location: StringName, remove: bool, hint: Label = 
 		town.show_map()
 
 
+func discoveries() -> void:
+	var header := DISCOVERIES.instantiate()
+	header.show_totals(session)
+	page.body.add_child(header)
+
+
 func atlas(trip := false) -> void:
 	if not session.pending_trip().is_empty():
 		result()
 		return
 	_from_trip = trip
 	town.open_page("В путь" if trip else "Атлас", town.show_map)
-	page.label("Выбери направление", 23, true)
-	page.label("За две порции можно найти новую дорогу или привезти осколки." if trip else "По знакомым дорогам можно ходить бесплатно. Для разведки нужны две порции еды.")
-	for area: StringName in WorldCatalog.MAPS:
-		var known := session.is_unlocked(area)
+	discoveries()
+	page.label("В поездку нужны две порции еды." if trip else "В открытые районы можно перейти бесплатно.")
+	for area: StringName in session.open_regions():
 		var info := "Только осколки" if trip else "Перейти"
-		if not known:
-			info = "Поиск %d/3" % (session.attempts(area) + 1)
-		var action: Callable = pack.bind(area) if trip or not known else town.visit_region.bind(area)
+		var action: Callable = pack.bind(area) if trip else town.visit_region.bind(area)
 		page.icon_button(MARKS[area], "%s  ·  %s" % [WorldCatalog.MAPS[area], info], action)
+	var targets := session.search_targets()
+	if not targets.is_empty():
+		var attempt := session.attempts(targets.front()) + 1
+		page.label("На поиски нужны две порции еды.\nТретья попытка откроет дорогу." if not trip else "Третья попытка откроет дорогу.")
+		var action := "Найти новый район" if attempt == 1 else "Продолжить поиск"
+		page.button("%s  ·  %d/3" % [action, attempt], _search, true)
 	page.label("Порций в сумке  ·  %d" % session.food_count(), 18, true)
+
+
+func _search() -> void:
+	var targets := session.search_targets()
+	if not targets.is_empty():
+		pack(targets.pick_random())
 
 
 func pack(area: StringName) -> void:
 	_target = area
+	_exploring = not session.is_unlocked(area)
 	_food.clear()
 	_supplies()
 
 
 func _supplies() -> void:
-	town.open_page(WorldCatalog.MAPS[_target], atlas.bind(_from_trip))
+	town.open_page(UNKNOWN if _exploring else WorldCatalog.MAPS[_target], atlas.bind(_from_trip))
 	var known := session.is_unlocked(_target)
 	if known:
 		page.label("Знакомая дорога · только осколки", 19, true)
@@ -238,15 +258,16 @@ func _depart() -> void:
 		return
 	_food.clear()
 	town.music.host = &"road"
-	town.open_page(WorldCatalog.MAPS[_target], result)
+	town.open_page(UNKNOWN if _exploring else WorldCatalog.MAPS[_target], result)
 	page.label("Где остановимся?", 25, true)
-	_panorama(_target)
+	var stops: Array = ROAD_STOPS if _exploring else STOPS[_target]
+	_panorama(&"basket" if _exploring else MARKS[_target])
 	for i in 2:
-		page.button(STOPS[_target][i], result.bind(STOPS[_target][i + 2]))
+		page.button(stops[i], result.bind(stops[i + 2]))
 	page.button("Пропустить", result, true)
 
 
-func _panorama(area: StringName) -> void:
+func _panorama(item: StringName) -> void:
 	var scene := TextureRect.new()
 	scene.texture = preload("window.svg")
 	scene.custom_minimum_size.y = 312
@@ -254,7 +275,7 @@ func _panorama(area: StringName) -> void:
 	scene.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	page.body.add_child(scene)
 	var mark := TextureRect.new()
-	mark.texture = page.texture_for(MARKS[area])
+	mark.texture = page.texture_for(item)
 	mark.position = Vector2(102, 60)
 	mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	scene.add_child(mark)
@@ -269,17 +290,20 @@ func result(memory := "") -> void:
 		return
 	var area: StringName = trip.region
 	town.open_page("Находки в пути", _finish.bind(trip.id, town.region))
-	page.label(WorldCatalog.MAPS[area], 25, true)
+	var known := session.is_unlocked(area)
+	page.label(WorldCatalog.MAPS[area] if known else UNKNOWN, 25, true)
 	if not memory.is_empty():
 		page.label(memory)
-	if trip.card != &"":
+	if known and trip.card != &"":
 		var card := session.card_by_id(trip.card)
 		var actor := page.portrait(card)
 		actor.custom_minimum_size.y = 245
 		page.body.add_child(actor)
 		page.label("В альбоме новая карточка!\n" + card.display_name, 20, true)
-	else:
+	elif known:
 		page.picture(MARKS[area], 160)
+	else:
+		basket(160)
 	if trip.unlocked:
 		page.label("Дорога открыта!", 23, true)
 	elif not session.is_unlocked(area):

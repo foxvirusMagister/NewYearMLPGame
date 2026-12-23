@@ -45,6 +45,7 @@ func _ready() -> void:
 	var town: GameModule = screens.get(&"ponyville")
 	if album and town and town.has_method("show_map"):
 		album.place_requested.connect(_show_place.bind(album, town))
+		album.exploration_requested.connect(_explore.bind(album, town))
 	empty.visible = tabs.get_tab_count() == 0
 	tabs.visible = not empty.visible
 
@@ -87,12 +88,14 @@ func _show_place(id: StringName, album: GameModule, town: GameModule) -> void:
 	if area.is_empty() or not album.session.pending_trip().is_empty():
 		return
 	tabs.current_tab = tabs.get_tab_idx_from_control(town)
-	# Navigation stops at the door or the draft basket. Both still need a separate tap.
-	if town.session.is_unlocked(area):
-		town.show_map(area)
-		town.map.focus_home(id)
-	else:
-		town.journey.pack(area)
+	town.show_map(area)
+	town.map.focus_home(id)
+
+
+func _explore(album: GameModule, town: GameModule) -> void:
+	if tabs.get_current_tab_control() == album:
+		tabs.current_tab = tabs.get_tab_idx_from_control(town)
+		town.journey.atlas(true)
 
 
 func _leave_screen(screen: GameModule) -> void:

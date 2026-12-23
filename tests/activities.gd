@@ -26,7 +26,10 @@ func _run() -> void:
 			return
 		var moves := []
 		match id:
-			&"table": moves = [0, 1, 0, 1, 0, 1, 2, 2]
+			&"table":
+				board.set_table(0, 0)
+				board.refresh()
+				moves = [10, 12, 22, 20]
 			&"pinkie_pie": moves = [0, 2, 1, 3, 5, 5]
 			&"rarity": moves = [0, 1, 2, 0, 10, 10]
 			&"derpy": moves = [8, 4, 0, 1, 2, 3, 7, 11, 15]

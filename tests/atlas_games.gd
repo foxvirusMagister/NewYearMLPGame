@@ -4,6 +4,7 @@ extends SceneTree
 
 const MAIN := preload("res://app/main.tscn")
 const Gesture := preload("gesture.gd")
+const Exploration := preload("exploration.gd")
 const HOSTS := [&"discord", &"spitfire", &"soarin", &"fleetfoot", &"sombra", &"nightmare_moon"]
 var _board: Control
 var _failed := false
@@ -28,19 +29,14 @@ func _run() -> void:
 	town.map.set_process(false)
 	town.music.music = 0.0
 	town.music.sounds = 0.0
-	for id in HOSTS:
-		session.open_envelope()
 	game.tabs.current_tab = 1
 	await process_frame
 	Engine.time_scale = 4.0
 	for id: StringName in HOSTS:
 		var region := WorldCatalog.region(id)
-		for attempt in 3:
-			if session.is_unlocked(region):
-				break
-			for i in 2:
-				session.finish_round(session.start_round(&"table"))
-			session.acknowledge_trip(session.travel(region, [&"bun", &"bun"]).id)
+		Exploration.unlock(session, region)
+		while session.can_open_envelope():
+			session.open_envelope()
 		town.show_map(region)
 		town._door(id)
 		await town.get_node("%Clouds").visibility_changed

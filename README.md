@@ -13,15 +13,19 @@ godot --path .
 
 The album opens in the 440 × 956 portrait layout. Select **Любимые** or **Закрытые** to filter the collection. The sliders beside the filters sort by album order, name or stars. Name and star sorting keep undiscovered cards in catalog order after known cards. The back arrow from the grid opens Ponyville. Select **Альбом** on the map to return.
 
-A new album starts with zero owned cards, 780 friendship shards and 86 memory shards. Select **Открыть конверт** to see a sealed letter. Tap the letter to spend 50 friendship shards and reveal a random undiscovered pony, or use the back arrow or Escape to leave the letter sealed for free. Filtering, sorting, and viewing a locked card have no influence on the draw.
+A new album starts with zero owned cards, 780 friendship shards and 86 memory shards. Select **Открыть конверт** to see a sealed letter. Tap the letter to spend 50 friendship shards and meet a random resident of an open district, or use the back arrow or Escape to leave the letter sealed for free. Filtering, sorting, and viewing a locked card have no influence on the draw.
+
+Only Ponyville is open at first. Its five cards appear in the grid. Each undiscovered resident of an open district has an equal chance of appearing in an envelope. The counter tracks all 31 residents. When the local pool is empty, **Найти новый район** leads to travel without spending shards. Older saves keep the levels and favorites of residents beyond the current roads. Opening their district brings those cards back.
 
 Locked detail pages return to the album. A newly acquired card starts at zero stars. Each of four upgrades costs four memory shards, adds one star, changes the frame and reveals one new character trait and one story paragraph. See [episode sources](design/STORY_SOURCES.md) for all 31 biographies. The main scene saves progress in `user://progress.json`. Embedded test scenes use an in-memory session unless given a dedicated save path.
 
 ## From a card to a visit
 
-The [current prototype and roadmap](TOTAL.md) cover seven districts. An owned card shows the place and district below the favorite button when the interactive town is enabled. **Показать дом** focuses the right door and shows whether the resident is home. Tap the door to enter or call the resident back. **Найти дорогу** opens the packing screen for an undiscovered district. Neither shortcut spends resources. Return with **Альбом** to resume reading the same card.
+The [current prototype and roadmap](TOTAL.md) cover seven districts. An owned card shows the place and district below the favorite button when the interactive town is enabled. **Показать дом** focuses the right door and shows whether the resident is home. Tap the door to enter or call the resident back. The shortcut is free. Return with **Альбом** to resume reading the same card.
 
-The picnic table in Ponyville works even with an empty album. Two rounds provide two buns. Select two portions, then confirm departure to spend them. The third search along the same route guarantees discovery. A saved trip result reopens on launch until acknowledged. Switching between known districts through **Атлас** is free.
+The [atlas](design/previews/exploration/atlas.png) and [roster](design/previews/exploration/known.png) show discovery counts. Only open districts and familiar residents are named. Choose **Найти новый район** to search an unnamed route. A failed search resumes on the same road, even after restarting. The first two attempts each have a one-in-three chance of discovery. The third guarantees it. Opening a district grants one free local card if any are missing and adds the rest to the envelope pool.
+
+The [picnic table](design/previews/exploration/picnic.png) works even with an empty album. Tap an arrow to roll the bun until a cup or the edge stops it. Collect three berries and finish at the basket. Undo a move or ask for a hint at any time between rolls. Two rounds provide two buns. Select two portions, then confirm departure to spend them. A saved trip result reopens on launch until acknowledged. Switching between known districts through **Атлас** is free.
 
 At Rarity’s boutique, choose **Горошек**, **Звёзды** or **Сердца** and finish the dress to keep a matching ribbon. Open **Сумка → Вещи** and tap a pattern to preview it on the basket. Use **Повязать ленту**, **Заменить ленту** or **Снять ленту** to confirm. Back cancels the preview. Matching ribbons stack, and the count in the bag excludes the one on the basket. Saves from version 1 retain the last recorded pattern for all existing ribbons.
 
@@ -31,7 +35,7 @@ On Android, **Back** closes the current layer. A sealed envelope returns to the 
 
 ## Card artwork and stories
 
-The grid and the enlarged detail view use the same [card scene](modules/collection/card_row.tscn). Both center the portrait on a pale pink backdrop and keep its size and position fixed through upgrades. The border sits in front of the portrait, so ornate frames can cover its edges. The album uses bundled Nunito from [Google Fonts](https://github.com/google/fonts/tree/main/ofl/nunito), distributed under the [SIL Open Font License](assets/fonts/OFL.txt). The portrait shader keys out green backdrops and retains existing transparency. The detail page shows a black silhouette for each undiscovered partner. Those portraits gain color as the corresponding cards join the collection.
+The grid and the enlarged detail view use the same [card scene](modules/collection/card_row.tscn). Both center the portrait on a pale pink backdrop and keep its size and position fixed through upgrades. The border sits in front of the portrait, so ornate frames can cover its edges. The album uses bundled Nunito from [Google Fonts](https://github.com/google/fonts/tree/main/ofl/nunito), distributed under the [SIL Open Font License](assets/fonts/OFL.txt). The portrait shader keys out green backdrops and retains existing transparency. A joint scene group appears once every participant’s district is open. The detail page then shows a black silhouette for each undiscovered partner. Those portraits gain color as the corresponding cards join the collection.
 
 The [five-frame texture](modules/collection/art/royal_frames.webp) progresses from a lavender bow through roses, gold, a blue crown and a heart crown. The [frame shader](modules/collection/art/frame.gdshader) selects an equal-sized region for each tier to preserve the proportions of the artwork. Both [pink skies](modules/collection/art/celestial_skies.webp) show stars and constellations. Enable **Moonlit** on a pony resource to switch the sun to a crescent moon. Chrysalis, King Sombra and Nightmare Moon use the moonlit sky.
 
@@ -73,6 +77,7 @@ extends GameModule
 
 func _ready() -> void:
 	session.card_changed.connect(_refresh)
+	session.region_unlocked.connect(_refresh)
 	_refresh()
 
 func _refresh(_id: StringName = &"") -> void:
@@ -83,7 +88,7 @@ func _refresh(_id: StringName = &"") -> void:
 	%Count.text = "Residents in Ponyville  %d" % residents
 ```
 
-To add a pony, duplicate a resource in `content/ponies/` and assign a unique ID. Choose the portrait, set **Portrait Region** to the character bounds in source pixels and enable **Green Screen** for chroma-key art. Fill both `character` and `memories` in order from first meeting through four upgrades. Add the resource to **Album → Cards**. Register each joint scene once in `content/joint_scenes.tres` in ascending star order. Each participant sees it on their own card. Update the title list and episode notes in `design/`.
+To add a pony, duplicate a resource in `content/ponies/` and assign a unique ID. Choose the portrait, set **Portrait Region** to the character bounds in source pixels and enable **Green Screen** for chroma-key art. Fill both `character` and `memories` in order from first meeting through four upgrades. Add the resource to **Album → Cards** and assign its ID to a district in [WorldCatalog.HOSTS](core/world_catalog.gd). Register each joint scene once in `content/joint_scenes.tres` in ascending star order. Each participant sees it on their own card. Update the title list and episode notes in `design/`.
 
 ## Verify the foundation
 
@@ -95,13 +100,15 @@ godot --headless --path . --script tests/world_state.gd
 godot --headless --path . --script tests/town_map.gd
 godot --headless --path . --script tests/card_route.gd
 godot --headless --path . --script tests/activities.gd
+godot --headless --path . --script tests/picnic.gd
 godot --headless --path . --script tests/atlas_games.gd
 godot --headless --path . --script tests/town_flow.gd
 godot --path . --rendering-method mobile --audio-driver Dummy --script tests/card_route.gd
+godot --path . --rendering-method mobile --audio-driver Dummy --script tests/picnic.gd
 godot --path . --rendering-method mobile --audio-driver Dummy --script tests/atlas_games.gd
 godot --path . --rendering-method mobile --audio-driver Dummy --script tests/town_flow.gd
 ```
 
-The foundation check covers the album, gallery, system Back and module registration. A successful run prints `Foundation checks passed.` The world checks cover saves, rewards, visits, input and trips. The route test checks all 31 addresses, locked and standalone cards, reading position and cancellation. Its graphical run also checks separate music and effect volume controls. The activity test starts all 32 activities. The town flow test follows a card to the bakery, checks the reward, cancels packing, travels and returns through the atlas.
+The foundation check covers the album, gallery, system Back and module registration. A successful run prints `Foundation checks passed.` The world checks cover saves, rewards, visits, input and trips. The route test checks all 31 addresses, locked and standalone cards, reading position, hidden destinations, cancellation and discovery. Its graphical run also checks separate music and effect volume controls. The activity test starts all 32 activities. The picnic test follows hints from every reachable position in all 40 layouts, earns two buns via touch controls and cancels the next round. The town flow test follows a card to the bakery, checks the reward, cancels packing, travels and returns through the atlas.
 
 The town flow test also finishes four dresses, previews and swaps ribbons, restarts the game and reuses the original ribbon. The atlas game test solves six activities through the on-screen controls, checks the reward and cancels a replay. Append `-- <existing-directory>` to either graphical test command to save PNGs of the intermediate screens.

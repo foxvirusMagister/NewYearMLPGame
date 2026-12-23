@@ -3,6 +3,7 @@ extends RefCounted
 ## One running game's progress. Screens read the same session and submit actions here.
 
 signal card_changed(card_id: StringName)
+signal region_unlocked
 signal wallet_changed
 signal bag_changed
 signal world_changed
@@ -63,12 +64,20 @@ func cards() -> Array[PonyCard]:
 	return _catalog.values()
 
 
+func card_available(id: StringName) -> bool:
+	return _catalog.has(id) and is_unlocked(WorldCatalog.region(id))
+
+
+func available_cards() -> Array[PonyCard]:
+	return cards().filter(func(card: PonyCard) -> bool: return card_available(card.id))
+
+
 func card_by_id(id: StringName) -> PonyCard:
 	return _catalog.get(id)
 
 
 func is_favorite(id: StringName) -> bool:
-	return _favorites.has(id)
+	return _favorites.has(id) and card_available(id)
 
 
 func toggle_favorite(id: StringName) -> void:
@@ -83,17 +92,22 @@ func toggle_favorite(id: StringName) -> void:
 
 
 func owned_count() -> int:
-	return _levels.size()
+	var count := 0
+	for id in _levels:
+		if card_available(id):
+			count += 1
+	return count
 
 
 func level_of(id: StringName) -> int:
-	return _levels.get(id, 0)
+	# Pre-exploration saves may have a leveled card on a road still hidden by clouds.
+	return _levels.get(id, 0) if card_available(id) else 0
 
 
 func scenes_for(id: StringName) -> Array[JointScene]:
 	var result: Array[JointScene] = []
 	for entry: JointScene in SCENES.entries:
-		if id in entry.participants and _catalog.has_all(entry.participants):
+		if id in entry.participants and entry.participants.all(card_available):
 			result.append(entry)
 	return result
 
@@ -108,17 +122,17 @@ func can_view_scene(entry: JointScene) -> bool:
 
 
 func can_open_envelope() -> bool:
-	return friendship_shards >= INVITE_COST and owned_count() < _catalog.size()
+	return friendship_shards >= INVITE_COST and not _draw_pool().is_empty()
+
+
+func _draw_pool() -> Array[PonyCard]:
+	return available_cards().filter(func(card: PonyCard) -> bool: return not _levels.has(card.id))
 
 
 func open_envelope() -> PonyCard:
-	if not can_open_envelope():
+	var pool := _draw_pool()
+	if friendship_shards < INVITE_COST or pool.is_empty():
 		return null
-	# Draw from the full undiscovered roster, independently of the visible filter or sort.
-	var pool: Array[PonyCard] = []
-	for card: PonyCard in _catalog.values():
-		if level_of(card.id) == 0:
-			pool.append(card)
 	var drawn: PonyCard = pool.pick_random()
 	friendship_shards -= INVITE_COST
 	_levels[drawn.id] = 1
@@ -155,12 +169,34 @@ func attempts(region: StringName) -> int:
 	return maxi(0, _routes.get(region, 0))
 
 
+func open_regions() -> Array[StringName]:
+	var result: Array[StringName] = []
+	for region: StringName in WorldCatalog.MAPS:
+		if is_unlocked(region):
+			result.append(region)
+	return result
+
+
+func search_targets() -> Array[StringName]:
+	# Continue a failed search, including separate progress on roads from older saves.
+	var targets: Array[StringName] = []
+	var best := 0
+	for region: StringName in WorldCatalog.MAPS:
+		if is_unlocked(region) or attempts(region) < best:
+			continue
+		if attempts(region) > best:
+			best = attempts(region)
+			targets.clear()
+		targets.append(region)
+	return targets
+
+
 func can_enter(id: StringName) -> bool:
 	if not _pending.is_empty() or not _round_host.is_empty():
 		return false
 	if id == &"table":
 		return true
-	return level_of(id) > 0 and is_unlocked(WorldCatalog.region(id)) and not _visits.is_away(id)
+	return level_of(id) > 0 and not _visits.is_away(id)
 
 
 func start_round(id: StringName) -> int:
@@ -335,6 +371,8 @@ func travel(region: StringName, food: Array) -> Dictionary:
 	if not _save():
 		return {}
 	var result := pending_trip()
+	if unlocked:
+		region_unlocked.emit()
 	if not new_card.is_empty():
 		card_changed.emit(new_card)
 	wallet_changed.emit()
@@ -472,7 +510,7 @@ func _restore(data: Dictionary) -> void:
 		}
 	for id: StringName in BALL_GUESTS:
 		var style := _integer(data.outfits.get(id), -1)
-		if level_of(id) > 0 and style >= 0 and style <= 11:
+		if _levels.has(id) and style >= 0 and style <= 11:
 			outfits[id] = style
 	for saved in data.photos:
 		if not saved is Dictionary:
