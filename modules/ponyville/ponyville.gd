@@ -289,13 +289,16 @@ func _complete(token: int) -> void:
 	if not session.finish_round(token, _activity.pattern):
 		page.label("Не удалось сохранить награду.")
 		return
+	var prize: String = Places.PRIZES[_host]
+	if _host == &"rarity":
+		prize = "1 лента «%s»" % WorldCatalog.RIBBONS[WorldCatalog.ribbon_for(_activity.pattern)]
 	_round_id = 0
 	_activity.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED
 	_activity.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
 	_activity.size_flags_vertical = Control.SIZE_FILL
 	_activity = null
 	page.body.get_child(-1).hide()
-	page.label("Получено  ·  " + Places.PRIZES[_host], 20, true)
+	page.label("Получено  ·  " + prize, 20, true)
 	page.button("Ещё раз", _play, true)
 	page.button("На карту", _leave_house)
 

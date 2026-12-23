@@ -23,6 +23,8 @@ func _run() -> void:
 	_catalog = game.cards
 	game.free()
 	_check_house()
+	_check_ribbons()
+	_check_legacy_ribbons()
 	_check_next_envelope()
 	_check_trips()
 	_check_known_destination()
@@ -70,6 +72,62 @@ func _check_house() -> void:
 	_check(restored.level_of(pinkie) == 2 and restored.friendship_shards == 730 and restored.memory_shards == 82, "Lost level or funds.")
 	_check(not restored.finish_round(second), "Restart credited an old round.")
 	game.free()
+	DirAccess.remove_absolute(_slot)
+
+
+func _check_ribbons() -> void:
+	var cards := _one_card(&"rarity")
+	var session := GameSession.new(cards, _slot)
+	session.open_envelope()
+	var token := session.start_round(&"rarity")
+	_check(not session.finish_round(token, -1) and not session.finish_round(token, 3), "Unknown pattern accepted.")
+	_check(session.finish_round(token, 0) and not session.finish_round(token, 1), "Repeated ribbon reward.")
+	_check(not session.place_item(&"ribbon_dots", &"ponyville"), "Ribbon placed on map.")
+	_check(session.place_item(&"ribbon_dots", &"basket"), "Could not tie first ribbon.")
+	for pattern in [1, 1, 2]:
+		_check(session.finish_round(session.start_round(&"rarity"), pattern), "Workshop failed.")
+	session = GameSession.new(cards, _slot)
+	_check(session.basket_ribbon() == &"ribbon_dots" and session.item_count(&"ribbon") == 3, "Workshop changed the basket.")
+	_check(session.item_count(&"ribbon_stars") == 2 and session.item_count(&"ribbon_hearts") == 1, "Patterns merged.")
+	_check(not session.remove_item(&"ribbon_stars", &"basket"), "Removed the wrong pattern.")
+	# Block the temporary file. The old ribbon and the chosen one must roll back together.
+	DirAccess.make_dir_absolute(_slot + ".tmp")
+	_check(not session.place_item(&"ribbon_stars", &"basket"), "Swap survived a failed save.")
+	DirAccess.remove_absolute(_slot + ".tmp")
+	_check(session.basket_ribbon() == &"ribbon_dots" and session.item_count(&"ribbon_stars") == 2, "Failed swap changed stock.")
+	var signals := []
+	session.bag_changed.connect(func() -> void: signals.append("bag"))
+	session.world_changed.connect(func() -> void: signals.append("world"))
+	_check(session.place_item(&"ribbon_stars", &"basket"), "Could not swap ribbons.")
+	_check(not session.place_item(&"ribbon_stars", &"basket") and signals == ["bag", "world"], "Duplicate placement or notifications.")
+	session = GameSession.new(cards, _slot)
+	_check(session.basket_ribbon() == &"ribbon_stars" and session.item_count(&"ribbon_dots") == 1, "Lost the previous ribbon.")
+	_check(session.remove_item(&"ribbon_stars", &"basket") and not session.remove_item(&"ribbon", &"basket"), "Untied twice.")
+	session = GameSession.new(cards, _slot)
+	_check(session.basket_ribbon().is_empty() and session.item_count(&"ribbon_stars") == 2, "Removal did not persist.")
+	_check(not session.place_item(&"ribbon", &"basket") and session.place_item(&"ribbon_dots", &"basket"), "Cannot choose old pattern.")
+	_check(session.item_count(&"ribbon") == 3 and session.friendship_shards == 730 and session.memory_shards == 86, "Swap changed totals.")
+	DirAccess.remove_absolute(_slot)
+
+
+func _check_legacy_ribbons() -> void:
+	var legacy := {
+		"version": 1, "friendship": 57, "memory": 5, "levels": {"rarity": 2}, "favorites": {"rarity": true},
+		"bag": {"ribbon": 2, "bun": 1}, "placements": {"basket": ["bow", "ribbon"]}, "ribbon_pattern": 2,
+		"routes": {"orchard": -1}, "trip_number": 0, "pending": {}, "outfits": {}, "photos": [],
+	}
+	var file := FileAccess.open(_slot, FileAccess.WRITE)
+	file.store_string(JSON.stringify(legacy))
+	file.close()
+	var session := GameSession.new(_catalog, _slot)
+	_check(session.item_count(&"ribbon_hearts") == 2 and session.basket_ribbon() == &"ribbon_hearts", "Lost legacy pattern.")
+	_check(not session.place_item(&"ribbon_stars", &"basket"), "Tied an unowned pattern.")
+	_check(session.finish_round(session.start_round(&"rarity"), 1) and session.place_item(&"ribbon_stars", &"basket"), "Legacy swap failed.")
+	session = GameSession.new(_catalog, _slot)
+	_check(session.is_placed(&"bow", &"basket") and session.basket_ribbon() == &"ribbon_stars", "Swap displaced the bow.")
+	_check(session.item_count(&"ribbon_hearts") == 3 and session.item_count(&"ribbon") == 3, "Lost or duplicated legacy ribbons.")
+	_check(session.is_favorite(&"rarity") and session.level_of(&"rarity") == 2 and session.is_unlocked(&"orchard"), "Migration lost progress.")
+	_check(session.food_count() == 1 and session.friendship_shards == 57 and session.memory_shards == 5, "Migration changed resources.")
 	DirAccess.remove_absolute(_slot)
 
 
@@ -243,7 +301,7 @@ func _check_full_world() -> void:
 	var known_trip := session.travel(&"crystal", [&"apple", &"cupcake"])
 	_check(not known_trip.is_empty() and not known_trip.unlocked and known_trip.card.is_empty(), "Full atlas changed.")
 	session = GameSession.new(_catalog, _slot)
-	_check(session.owned_count() == _catalog.size() and session.ribbon_pattern == 2, "Progress not restored.")
+	_check(session.owned_count() == _catalog.size() and session.basket_ribbon() == &"ribbon_hearts", "Progress not restored.")
 	for entry: JointScene in GameSession.SCENES.entries:
 		_check(session.can_view_scene(entry), "Earned stars failed to unlock " + entry.title)
 	_check(session.outfits[&"pinkie_pie"] == 0 and session.photos.size() == 1, "Garments or photo lost.")

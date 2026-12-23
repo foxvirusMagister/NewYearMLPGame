@@ -5,7 +5,7 @@ const STEPS := {
 	&"rarity": [
 		["Какую юбку сошьём?", "Пышную", "Прямую", "Клёш"],
 		["Выбери оттенок ткани.", "Роза", "Небо", "Мёд"],
-		["Этот же узор будет на ленте.", "Горошек", "Звёзды", "Сердца"],
+		["Этот же узор будет на ленте."],
 		["Где приколоть бант?", "Слева", "На поясе", "Справа"],
 	],
 	&"babs_seed": [
@@ -43,7 +43,7 @@ func build() -> void:
 	else:
 		var row: Array = steps[step]
 		prompt(row[0], steps.size() + 1)
-		choices(row.slice(1), 365)
+		choices(WorldCatalog.RIBBONS.values() if host == &"rarity" and step == 2 else row.slice(1), 365)
 	if step:
 		target(11, Vector2(188, 423), Vector2(216, 45), "Отменить последний шаг", "На шаг назад")
 

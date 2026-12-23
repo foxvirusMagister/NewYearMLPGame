@@ -1,6 +1,8 @@
 extends RefCounted
 ## The basket is a draft until the explicit departure. Only GameSession spends food.
 
+const BASKET := preload("basket.tscn")
+const RIBBON_CHOICE := preload("ribbon_choice.tscn")
 const STOPS := {
 	&"ponyville": ["У фонтана", "Под часами", "В фонтане отражаются облака.", "Часы отбили четверть. Пора в дорогу!"],
 	&"orchard": ["У яблони", "На мостике", "В траве видны крохотные следы.", "Ветка качнулась над тихим ручьём."],
@@ -30,29 +32,14 @@ func _init(screen: GameModule) -> void:
 
 
 func basket(height: float, preview := &"") -> void:
-	var holder := page.picture(&"basket", height)
-	for item: StringName in [&"bow", &"ribbon"]:
-		if item != preview and not session.is_placed(item, &"basket"):
-			continue
-		var bow := TextureRect.new()
-		bow.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		bow.texture = page.texture_for(item)
-		bow.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		bow.size = Vector2.ONE * height * 0.44
-		var right := item == &"ribbon"
-		bow.position = Vector2(198 + (0.05 if right else -0.49) * height, height * 0.14)
-		holder.add_child(bow)
-		if right:
-			var pattern := Label.new()
-			pattern.text = ["•••", "★", "♥"][session.ribbon_pattern]
-			pattern.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			pattern.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-			pattern.size = bow.size
-			pattern.add_theme_font_size_override("font_size", maxi(11, int(height * 0.09)))
-			bow.add_child(pattern)
+	var holder := BASKET.instantiate()
+	holder.custom_minimum_size.y = height
+	holder.get_node("Weave/Bow").visible = preview == &"bow" or session.is_placed(&"bow", &"basket")
+	holder.get_node("Weave/Ribbon").pattern = preview if preview in WorldCatalog.RIBBONS else session.basket_ribbon()
+	page.body.add_child(holder)
 
 
-func bag(things := false) -> void:
+func bag(things := false, focus_ribbon := &"") -> void:
 	town.open_page("Сумка", town.show_map)
 	page.label("Дружба  ·  %d      Воспоминания  ·  %d" % [session.friendship_shards, session.memory_shards], 17, true)
 	var tabs := page.row()
@@ -67,13 +54,18 @@ func bag(things := false) -> void:
 		if count == 0 and not placed:
 			continue
 		empty = false
+		if item == &"ribbon":
+			_ribbon_choices(focus_ribbon)
+			continue
 		var suffix := "  ·  На месте" if placed else ""
 		page.icon_button(item, "%s  × %d%s" % [catalog[item], count, suffix], _inspect.bind(item))
 	if empty:
 		page.label("Украшения можно сделать в домиках друзей." if things else "Еды пока нет. За общим столом можно получить булочку даже с пустым альбомом.")
-	if things:
+	elif things and (session.item_count(&"ribbon") or not session.basket_ribbon().is_empty()):
+		page.label("Коснись ленты, чтобы примерить её.")
+	elif things:
 		page.label("Украшения района можно снять на его карте через сумку.")
-	else:
+	if not things:
 		page.label("Порций в сумке  ·  %d" % session.food_count(), 19, true)
 		page.button("К столу на площади", town._door.bind(&"table"), session.food_count() < 2)
 		page.button("В путь", atlas.bind(true), session.food_count() >= 2)
@@ -81,6 +73,55 @@ func bag(things := false) -> void:
 
 func _location(item: StringName) -> StringName:
 	return &"basket" if item in [&"ribbon", &"bow"] else town.region
+
+
+func _ribbon_choices(focus: StringName, fitting := false) -> void:
+	var current := session.basket_ribbon()
+	for ribbon: StringName in WorldCatalog.RIBBONS:
+		var count := session.item_count(ribbon)
+		var tied := ribbon == current
+		if not count and not tied:
+			continue
+		var choice := RIBBON_CHOICE.instantiate() as Button
+		choice.get_node("Ribbon").pattern = ribbon
+		choice.text = "Лента «%s»" % WorldCatalog.RIBBONS[ribbon]
+		if tied:
+			choice.text += "\nНа корзинке"
+			if count:
+				choice.text += "  ·  В сумке %d" % count
+		else:
+			choice.text += "  × %d" % count
+		choice.accessibility_name = choice.text
+		if fitting:
+			choice.toggle_mode = true
+			choice.set_pressed_no_signal(ribbon == focus)
+		choice.pressed.connect(_try_ribbon.bind(ribbon))
+		page.body.add_child(choice)
+		if ribbon == focus:
+			choice.grab_focus()
+
+
+func _try_ribbon(ribbon: StringName) -> void:
+	town.open_page(WorldCatalog.ITEMS[&"ribbon"], bag.bind(true, ribbon))
+	basket(260, ribbon)
+	var tied := session.basket_ribbon()
+	var remove := tied == ribbon
+	var caption := "На корзинке" if remove else "Примерка"
+	page.label("%s  ·  %s" % [caption, WorldCatalog.RIBBONS[ribbon]], 22, true)
+	_source(&"ribbon")
+	_ribbon_choices(ribbon, true)
+	var action: String
+	var hint: Label
+	if remove:
+		action = "Снять ленту"
+		hint = page.label("Лента вернётся в сумку.")
+	elif not tied.is_empty():
+		action = "Заменить ленту"
+		hint = page.label("Лента «%s» вернётся в сумку." % WorldCatalog.RIBBONS[tied])
+	else:
+		action = "Повязать ленту"
+		hint = page.label("Лента украсит дорожную корзинку.")
+	page.button(action, _place.bind(ribbon, &"basket", remove, hint), true)
 
 
 func _inspect(item: StringName) -> void:
@@ -93,13 +134,7 @@ func _inspect(item: StringName) -> void:
 	else:
 		page.picture(item, 198)
 	page.label("В сумке  ·  %d" % session.item_count(item), 21, true)
-	for id: StringName in WorldCatalog.REWARDS:
-		if WorldCatalog.REWARDS[id][0] == item:
-			if id == &"table":
-				page.label("Общий стол на площади")
-			elif session.level_of(id) > 0:
-				var card := session.card_by_id(id)
-				page.label("%s  ·  %s" % [card.place, card.display_name])
+	_source(item)
 	if not things:
 		page.label("Одна порция для путешествия")
 		page.button("Выбрать дорогу", atlas.bind(true), true)
@@ -109,13 +144,26 @@ func _inspect(item: StringName) -> void:
 	page.button("Снять" if placed else "Поставить", _place.bind(item, location, placed), true)
 
 
-func _place(item: StringName, location: StringName, remove: bool) -> void:
+func _source(item: StringName) -> void:
+	for id: StringName in WorldCatalog.REWARDS:
+		if WorldCatalog.REWARDS[id][0] == item:
+			if id == &"table":
+				page.label("Общий стол на площади")
+			elif session.level_of(id) > 0:
+				var card := session.card_by_id(id)
+				page.label("%s  ·  %s" % [card.place, card.display_name])
+
+
+func _place(item: StringName, location: StringName, remove: bool, hint: Label = null) -> void:
 	var done := session.remove_item(item, location) if remove else session.place_item(item, location)
-	if done:
-		if location == &"basket":
-			bag(true)
-		else:
-			town.show_map()
+	if not done:
+		if hint:
+			hint.text = "Не удалось сохранить. Попробуй ещё раз."
+		return
+	if location == &"basket":
+		bag(true, item)
+	else:
+		town.show_map()
 
 
 func atlas(trip := false) -> void:

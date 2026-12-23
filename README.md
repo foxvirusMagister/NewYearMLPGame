@@ -23,6 +23,8 @@ The [current prototype and roadmap](TOTAL.md) cover seven districts. An owned ca
 
 The picnic table in Ponyville works even with an empty album. Two rounds provide two buns. Select two portions, then confirm departure to spend them. The third search along the same route guarantees discovery. A saved trip result reopens on launch until acknowledged. Switching between known districts through **Атлас** is free.
 
+At Rarity’s boutique, choose **Горошек**, **Звёзды** or **Сердца** and finish the dress to keep a matching ribbon. Open **Сумка → Вещи** and tap a pattern to preview it on the basket. Use **Повязать ленту**, **Заменить ленту** or **Снять ленту** to confirm. Back cancels the preview. Matching ribbons stack, and the count in the bag excludes the one on the basket. Saves from version 1 retain the last recorded pattern for all existing ribbons.
+
 Visit Discord to separate layers of tea. In Cloudsdale, plan a flight with Spitfire, share berry pies with Soarin or untangle two flight paths with Fleetfoot. In the Crystal Empire, guide a beam through Sombra's mirrors or draw constellations from memory with Nightmare Moon. See the [gameplay examples and screenshots](TOTAL.md#подбор-мини-игр) and the [mini-game design guide](design/MINIGAMES.md).
 
 On Android, **Back** closes the current layer. A sealed envelope returns to the grid for free, and leaving the packing screen keeps both portions. From a house, Back returns to the door. From the map it returns to the album. The grid retains the system's default exit behavior. [Watch the transition](design/previews/clouds.mp4) from the atlas to Ponyville and into the bakery.
@@ -97,8 +99,9 @@ godot --headless --path . --script tests/atlas_games.gd
 godot --headless --path . --script tests/town_flow.gd
 godot --path . --rendering-method mobile --audio-driver Dummy --script tests/card_route.gd
 godot --path . --rendering-method mobile --audio-driver Dummy --script tests/atlas_games.gd
+godot --path . --rendering-method mobile --audio-driver Dummy --script tests/town_flow.gd
 ```
 
 The foundation check covers the album, gallery, system Back and module registration. A successful run prints `Foundation checks passed.` The world checks cover saves, rewards, visits, input and trips. The route test checks all 31 addresses, locked and standalone cards, reading position and cancellation. Its graphical run also checks separate music and effect volume controls. The activity test starts all 32 activities. The town flow test follows a card to the bakery, checks the reward, cancels packing, travels and returns through the atlas.
 
-The atlas game test solves six activities through the on-screen controls, checks the reward and cancels a replay. To save a PNG during each game and another at its result, append `-- <existing-directory>` to the graphical atlas game command.
+The town flow test also finishes four dresses, previews and swaps ribbons, restarts the game and reuses the original ribbon. The atlas game test solves six activities through the on-screen controls, checks the reward and cancels a replay. Append `-- <existing-directory>` to either graphical test command to save PNGs of the intermediate screens.

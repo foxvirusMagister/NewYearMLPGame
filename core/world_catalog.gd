@@ -35,6 +35,13 @@ const ITEMS := {
 	&"lantern": "Кристальный фонарь", &"pendant": "Зеркальная подвеска",
 }
 
+# Workshop choices are ordered. Saves use the stable item IDs, not the button index.
+const RIBBONS := {
+	&"ribbon_dots": "Горошек",
+	&"ribbon_stars": "Звёзды",
+	&"ribbon_hearts": "Сердца",
+}
+
 const REWARDS := {
 	&"twilight_sparkle": [&"memory", 2],
 	&"spike": [&"friendship", 10],
@@ -69,6 +76,12 @@ const REWARDS := {
 	&"chrysalis": [&"pendant", 1],
 	&"table": [&"bun", 1],
 }
+
+
+static func ribbon_for(pattern: int) -> StringName:
+	if pattern < 0 or pattern >= RIBBONS.size():
+		return &""
+	return RIBBONS.keys()[pattern]
 
 
 static func region(id: StringName) -> StringName:

@@ -21,7 +21,6 @@ const SCENES := preload("res://content/joint_scenes.tres")
 
 var friendship_shards := 780
 var memory_shards := 86
-var ribbon_pattern := 0
 var outfits: Dictionary[StringName, int] = {}
 var photos: Array[Dictionary] = []
 
@@ -187,6 +186,10 @@ func finish_round(round_id: int, pattern: int = 0) -> bool:
 	var reward: Array = WorldCatalog.REWARDS[_round_host]
 	var item: StringName = reward[0]
 	var quantity: int = reward[1]
+	if item == &"ribbon":
+		item = WorldCatalog.ribbon_for(pattern)
+		if item.is_empty():
+			return false
 	match item:
 		&"friendship":
 			friendship_shards += quantity
@@ -194,8 +197,6 @@ func finish_round(round_id: int, pattern: int = 0) -> bool:
 			memory_shards += quantity
 		_:
 			_bag[item] = item_count(item) + quantity
-			if item == &"ribbon":
-				ribbon_pattern = clampi(pattern, 0, 2)
 	if not _save():
 		return false
 	if _round_host != &"table":
@@ -209,6 +210,11 @@ func finish_round(round_id: int, pattern: int = 0) -> bool:
 
 
 func item_count(item: StringName) -> int:
+	if item == &"ribbon":
+		var total := 0
+		for ribbon: StringName in WorldCatalog.RIBBONS:
+			total += _bag.get(ribbon, 0)
+		return total
 	return _bag.get(item, 0)
 
 
@@ -226,18 +232,39 @@ func placed_items(region: StringName) -> Array[StringName]:
 
 
 func is_placed(item: StringName, region: StringName) -> bool:
+	if item == &"ribbon":
+		return region == &"basket" and not basket_ribbon().is_empty()
 	return item in _placements.get(region, [])
 
 
+func basket_ribbon() -> StringName:
+	for item: StringName in _placements.get(&"basket", []):
+		if item in WorldCatalog.RIBBONS:
+			return item
+	return &""
+
+
 func _valid_location(item: StringName, region: StringName) -> bool:
-	if item in [&"ribbon", &"bow"]:
+	if item in WorldCatalog.RIBBONS or item == &"bow":
 		return region == &"basket"
-	return item in WorldCatalog.ITEMS and is_unlocked(region)
+	return item != &"ribbon" and item in WorldCatalog.ITEMS and is_unlocked(region)
 
 
 func place_item(item: StringName, region: StringName) -> bool:
+	# A generic placement must never guess between patterns or replace a tied ribbon.
+	if item == &"ribbon":
+		if is_placed(item, region) or item_count(item) != 1:
+			return false
+		for ribbon: StringName in WorldCatalog.RIBBONS:
+			if item_count(ribbon):
+				item = ribbon
+				break
 	if not _valid_location(item, region) or is_placed(item, region) or item_count(item) < 1:
 		return false
+	if item in WorldCatalog.RIBBONS:
+		var previous := basket_ribbon()
+		if not previous.is_empty():
+			_return_to_bag(previous, region)
 	_bag[item] -= 1
 	if not _placements.has(region):
 		_placements[region] = []
@@ -248,9 +275,15 @@ func place_item(item: StringName, region: StringName) -> bool:
 func remove_item(item: StringName, region: StringName) -> bool:
 	if not is_placed(item, region):
 		return false
+	if item == &"ribbon":
+		item = basket_ribbon()
+	_return_to_bag(item, region)
+	return _save_placement()
+
+
+func _return_to_bag(item: StringName, region: StringName) -> void:
 	_placements[region].erase(item)
 	_bag[item] = item_count(item) + 1
-	return _save_placement()
 
 
 func _save_placement() -> bool:
@@ -371,7 +404,7 @@ func _snapshot() -> Dictionary:
 	return {
 		"friendship": friendship_shards, "memory": memory_shards,
 		"levels": _levels, "favorites": _favorites, "bag": _bag, "placements": _placements,
-		"ribbon_pattern": ribbon_pattern, "routes": _routes, "trip_number": _trip_number,
+		"routes": _routes, "trip_number": _trip_number,
 		"pending": _pending, "outfits": outfits, "photos": photos,
 	}.duplicate(true)
 
@@ -403,7 +436,6 @@ func _restore(data: Dictionary) -> void:
 	_pending.clear()
 	friendship_shards = int(data.friendship)
 	memory_shards = int(data.memory)
-	ribbon_pattern = clampi(int(data.ribbon_pattern), 0, 2)
 	_trip_number = int(data.trip_number)
 	for id: StringName in _catalog:
 		var level := _integer(data.levels.get(id))
@@ -411,7 +443,9 @@ func _restore(data: Dictionary) -> void:
 			_levels[id] = mini(level, mini(MAX_STARS + 1, _catalog[id].memories.size()))
 			if data.favorites.get(id) == true:
 				_favorites[id] = true
-	for item: StringName in WorldCatalog.FOOD.keys() + WorldCatalog.ITEMS.keys():
+	var decor := WorldCatalog.ITEMS.keys() + WorldCatalog.RIBBONS.keys()
+	decor.erase(&"ribbon")
+	for item: StringName in WorldCatalog.FOOD.keys() + decor:
 		var count := _integer(data.bag.get(item))
 		if count > 0:
 			_bag[item] = count
@@ -422,7 +456,9 @@ func _restore(data: Dictionary) -> void:
 		var stored: Variant = data.placements.get(region)
 		if stored is Array:
 			_placements[region] = []
-			for item: StringName in WorldCatalog.ITEMS:
+			for item: StringName in decor:
+				if item in WorldCatalog.RIBBONS and not basket_ribbon().is_empty():
+					continue
 				if item in stored and _valid_location(item, region):
 					_placements[region].append(item)
 	var trip: Dictionary = data.pending

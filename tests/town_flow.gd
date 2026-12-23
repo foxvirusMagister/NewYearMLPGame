@@ -2,6 +2,7 @@ extends SceneTree
 ## Walk through the shell with a single-card fixture, isolated from the player's save.
 
 const MAIN := preload("res://app/main.tscn")
+const Gesture := preload("gesture.gd")
 var _failures := 0
 
 
@@ -115,12 +116,103 @@ func _run() -> void:
 	await _system_back()
 	_check(tabs.current_tab == 0 and album.get_node("%Detail").visible, "Back skipped the original card.")
 	game.free()
+	await _check_boutique()
 	if DisplayServer.get_name() != "headless":
 		# Give the mixer time to release stopped voices before shutting down the engine.
 		await create_timer(0.15).timeout
 	if not _failures:
 		print("Town flow passed.")
 	quit(1 if _failures else 0)
+
+
+func _tap(page: TownPage, caption: String) -> void:
+	await process_frame
+	for button: Button in page.body.find_children("*", "Button", true, false):
+		if not button.is_visible_in_tree() or not button.text.begins_with(caption):
+			continue
+		var bounds := button.get_global_rect()
+		_check(root.get_visible_rect().encloses(bounds) and bounds.size.y >= 44, "Unreachable button " + caption)
+		# Tap the actual illustration where there is one.
+		var icon := button.get_node_or_null("Ribbon") as Control
+		var point := icon.get_global_rect().get_center() if icon else bounds.get_center()
+		Gesture.swipe(root, point, Vector2.ZERO)
+		await process_frame
+		return
+	_check(false, "Missing button " + caption)
+
+
+func _check_boutique() -> void:
+	var slot := "user://test-ribbons-%d-%d.json" % [OS.get_process_id(), Time.get_ticks_usec()]
+	var game := MAIN.instantiate()
+	game.cards.assign([preload("res://content/ponies/rarity.tres")])
+	game.save_path = slot
+	root.add_child(game)
+	var town: GameModule = game.tabs.get_tab_control(1)
+	var session := town.session
+	var page: TownPage = town.page
+	session.open_envelope()
+	game.tabs.current_tab = 1
+	await process_frame
+	town._door(&"rarity")
+	await town.get_node("%Clouds").visibility_changed
+	await _tap(page, "Начать занятие")
+	for pattern in ["Горошек", "Звёзды", "Звёзды", "Сердца"]:
+		if pattern != "Горошек":
+			await _tap(page, "Ещё раз")
+		for caption in ["Пышную", "Роза", pattern, "На поясе", "Оставить как есть"]:
+			await _tap(page, caption)
+		if _failures:
+			break
+		_check(page.body.get_child(-3).text.contains(pattern), "Wrong pattern on the reward screen.")
+		if pattern == "Горошек":
+			await _capture("ribbon-reward")
+	await _system_back()
+	if town.get_node("%Clouds").visible:
+		await town.get_node("%Clouds").visibility_changed
+	await process_frame
+	town.get_node("%Bag").pressed.emit()
+	await _tap(page, "Вещи")
+	await _tap(page, "Лента «Горошек»")
+	await _tap(page, "Повязать ленту")
+	_check(session.basket_ribbon() == &"ribbon_dots" and session.item_count(&"ribbon") == 3, "Wrong initial ribbon.")
+	await _capture("ribbon-bag")
+	await _tap(page, "Лента «Сердца»")
+	await _tap(page, "Лента «Звёзды»")
+	_check(page.body.get_node("Basket/Weave/Ribbon").pattern == &"ribbon_stars", "Preview did not switch.")
+	await _capture("ribbon-preview")
+	await _system_back()
+	_check(session.basket_ribbon() == &"ribbon_dots" and session.item_count(&"ribbon_stars") == 2, "Back applied the preview.")
+	var focused := root.gui_get_focus_owner() as Button
+	_check(focused and focused.text.begins_with("Лента «Звёзды»"), "Back lost the ribbon choice.")
+	for down in [true, false]:
+		var enter := InputEventAction.new()
+		enter.action = &"ui_accept"
+		enter.pressed = down
+		root.push_input(enter, true)
+	await _tap(page, "Заменить ленту")
+	_check(session.item_count(&"ribbon_dots") == 1 and session.item_count(&"ribbon_stars") == 1, "Swap lost a copy.")
+	await _capture("ribbon-swapped")
+	game.free()
+
+	game = MAIN.instantiate()
+	game.save_path = slot
+	root.add_child(game)
+	game.tabs.current_tab = 1
+	town = game.tabs.get_tab_control(1)
+	page = town.page
+	town.journey.pack(&"orchard")
+	_check(page.body.get_node("Basket/Weave/Ribbon").pattern == &"ribbon_stars", "Packing lost the saved pattern.")
+	town.journey.bag(true)
+	await _tap(page, "Лента «Звёзды»")
+	await _tap(page, "Снять ленту")
+	_check(town.session.basket_ribbon().is_empty() and town.session.item_count(&"ribbon_stars") == 2, "Lost an untied ribbon.")
+	await _tap(page, "Лента «Горошек»")
+	await _tap(page, "Повязать ленту")
+	_check(town.session.basket_ribbon() == &"ribbon_dots" and town.session.item_count(&"ribbon") == 3, "Could not reuse original ribbon.")
+	await process_frame
+	game.free()
+	if FileAccess.file_exists(slot):
+		DirAccess.remove_absolute(slot)
 
 
 func _capture(screen: String) -> void:
