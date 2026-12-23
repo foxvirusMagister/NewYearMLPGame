@@ -274,8 +274,12 @@ func _check_visits() -> void:
 	var guest := &"pinkie_pie"
 	var host := &"rarity"
 	var region := &"ponyville"
+	_check(session.visit_hosts(guest).size() == 4 and not session.visit_hosts(guest).has(guest), "Neighbours of the bakery.")
+	_check(session.visit_hosts(&"table").is_empty() and not session.begin_visit(guest, &"table"), "Picnic table used as a resident.")
+	_check(session.visit_hosts(&"applejack").is_empty() and not session.begin_visit(&"applejack", &"granny_smith"), "Visit on a hidden road.")
 	_check(not session.begin_visit(guest, &"applejack") and not session.begin_visit(host, host), "Invalid visit.")
 	_check(session.begin_visit(guest, host) and not session.begin_visit(&"spike", host), "Expected one guest per region.")
+	_check(session.visit_hosts(&"spike").is_empty() and session.visit_hosts(host).is_empty(), "Busy district still offers visits.")
 	_check(not session.start_round(guest) and session.can_enter(host), "Visiting resident still at home.")
 	session.tick_visits(3.0)
 	var halfway := session.visit(region)
@@ -293,6 +297,7 @@ func _check_visits() -> void:
 	var token := session.start_round(walk.host)
 	_check(token > 0 and session.visit(region).state == &"returning", "Guest stayed during activity.")
 	session.tick_visits(8.0)
+	_check(session.visit_hosts(walk.guest).is_empty(), "Visit available during an activity.")
 	_check(not session.begin_visit(walk.host, walk.guest), "Busy host left for a visit.")
 	session.cancel_round(token)
 

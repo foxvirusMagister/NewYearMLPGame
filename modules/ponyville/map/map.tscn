@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://modules/ponyville/map/map.gd" id="1"]
 [ext_resource type="Script" path="res://modules/ponyville/map/landscape.gd" id="2"]
 [ext_resource type="Theme" path="res://modules/collection/album.tres" id="3"]
+[ext_resource type="Script" path="res://modules/ponyville/map/meeting.gd" id="4"]
 
 [node name="Map" type="Control"]
 clip_contents = true
@@ -23,6 +24,11 @@ unique_name_in_owner = true
 
 [node name="Visitors" type="Node2D" parent="World"]
 unique_name_in_owner = true
+y_sort_enabled = true
+
+[node name="Meeting" type="Node2D" parent="World"]
+unique_name_in_owner = true
+script = ExtResource("4")
 
 [node name="Sign" type="PanelContainer" parent="."]
 visible = false

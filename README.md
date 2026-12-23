@@ -25,6 +25,10 @@ The [current prototype and roadmap](TOTAL.md) cover seven districts. An owned ca
 
 The [atlas](design/previews/exploration/atlas.png) and [roster](design/previews/exploration/known.png) show discovery counts. Only open districts and familiar residents are named. Choose **Найти новый район** to search an unnamed route. A failed search resumes on the same road, even after restarting. The first two attempts each have a one-in-three chance of discovery. The third guarantees it. Opening a district grants one free local card if any are missing and adds the rest to the envelope pool.
 
+With two friends in the same district, open **Жители**, select a [resident](design/previews/walks/resident.png) and tap **Сходить в гости**. Choose a [neighbour](design/previews/walks/choose.png) to start a free walk. Each district supports one visit at a time. Residents also make spontaneous visits. The receiving host stays available. Entering their house sends the visitor home.
+
+The camera follows the guest and frames both friends when they meet. Drag or zoom to take control, or use **Вся карта** to see the trail. **Смотреть** resumes tracking. Tap **К гостю → Позвать домой** to recall the guest at any point, then **Показать на карте** to follow the return. Walking continues in the album. [Watch the bakery-to-boutique visit](design/previews/walks/visit.mp4).
+
 The [picnic table](design/previews/exploration/picnic.png) works even with an empty album. Tap an arrow to roll the bun until a cup or the edge stops it. Collect three berries and finish at the basket. Undo a move or ask for a hint at any time between rolls. Two rounds provide two buns. Select two portions, then confirm departure to spend them. A saved trip result reopens on launch until acknowledged. Switching between known districts through **Атлас** is free.
 
 At Rarity’s boutique, choose **Горошек**, **Звёзды** or **Сердца** and finish the dress to keep a matching ribbon. Open **Сумка → Вещи** and tap a pattern to preview it on the basket. Use **Повязать ленту**, **Заменить ленту** or **Снять ленту** to confirm. Back cancels the preview. Matching ribbons stack, and the count in the bag excludes the one on the basket. Saves from version 1 retain the last recorded pattern for all existing ribbons.
@@ -64,6 +68,7 @@ The [56 titles and casts](design/JOINT_SCENES.md) correspond to the [scene catal
 | [modules/collection](modules/collection) | Owns the scrollable card grid, filters, sorting, envelope, detail page and joint scene viewer. |
 | [core/progress_store.gd](core/progress_store.gd) | Persists versioned snapshots of the album, inventory, routes and pending trip. |
 | [modules/ponyville](modules/ponyville) | Shows the map, doors and visitors. The town prototype also handles activities, inventory, travel and sound controls. |
+| [core/visits.gd](core/visits.gd) and [map](modules/ponyville/map/map.gd) | A visit tracks participants, direction, progress and time in memory. The map uses the same path for both directions. Ponyville has five [articulated figures](modules/ponyville/map/walker.gd) and a [gift exchange](modules/ponyville/map/meeting.gd). Other districts use album portraits. |
 
 The [envelope scene](modules/collection/envelope/envelope.tscn) emits `reveal` once the opening animation fills the screen with white. Collection calls `session.open_envelope()` at that point and opens the returned card under the fade. Ponyville reveals the resident through the same session signal, even if its tab is hidden.
 
@@ -102,12 +107,15 @@ After the first import, run the integration checks from the repository root.
 godot --headless --path . --script tests/foundation.gd
 godot --headless --path . --script tests/world_state.gd
 godot --headless --path . --script tests/town_map.gd
+godot --headless --path . --script tests/walks.gd
 godot --headless --path . --script tests/card_route.gd
 godot --headless --path . --script tests/activities.gd
 godot --headless --path . --script tests/picnic.gd
 godot --headless --path . --script tests/atlas_games.gd
 godot --headless --path . --script tests/town_flow.gd
 godot --headless --path . --script tests/spring_ball.gd
+godot --path . --rendering-method mobile --audio-driver Dummy --script tests/town_map.gd
+godot --path . --rendering-method mobile --audio-driver Dummy --script tests/walks.gd
 godot --path . --rendering-method mobile --audio-driver Dummy --script tests/card_route.gd
 godot --path . --rendering-method mobile --audio-driver Dummy --script tests/picnic.gd
 godot --path . --rendering-method mobile --audio-driver Dummy --script tests/atlas_games.gd
@@ -120,3 +128,5 @@ The foundation check covers the album, gallery, system Back and module registrat
 The town flow test also finishes four dresses, previews and swaps ribbons, restarts the game and reuses the original ribbon. The atlas game test solves six activities through the on-screen controls, checks the reward and cancels a replay. Append `-- <existing-directory>` to either graphical test command to save PNGs of the intermediate screens.
 
 The [spring ball test](tests/spring_ball.gd) follows a partial order through a restart, cancels a fitting, dresses three guests and checks two different photos after another restart. It also checks duplicate taps, resource balances and leaving during a dance. The [world state test](tests/world_state.gd) covers older photos, hidden guests and failed saves.
+
+The [map test](tests/town_map.gd) samples all 108 directed walks across seven districts. The [walk test](tests/walks.gd) uses the roster, touch controls and the guest note. It checks hidden neighbours, a spontaneous visit during selection, tracking, recall, automatic return and unchanged progress at simulated 30 and 60 steps per second.

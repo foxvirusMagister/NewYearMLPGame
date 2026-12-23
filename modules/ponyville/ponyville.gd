@@ -16,6 +16,7 @@ const SpringBall := preload("ball/spring_ball.gd")
 var region := &"ponyville"
 var _residents: Dictionary[StringName, Button] = {}
 var _note_id := &""
+var _choosing := &""
 var _host := &""
 var _round_id := 0
 var _activity: Control
@@ -27,6 +28,8 @@ func _ready() -> void:
 	map.setup(session)
 	map.selected.connect(_door)
 	map.resident_selected.connect(resident)
+	map.follow_changed.connect(_hint)
+	%Watch.pressed.connect(_watch)
 	%Atlas.pressed.connect(journey.atlas)
 	%Travel.pressed.connect(journey.atlas.bind(true))
 	%Roster.pressed.connect(_roster)
@@ -79,17 +82,49 @@ func _refresh(_id: StringName = &"") -> void:
 		if _residents[id].visible:
 			var card := session.card_by_id(id)
 			_residents[id].text = "%s · %s\n%s" % [card.display_name, _status(id), card.place]
+	_hint()
+
+
+func _hint() -> void:
+	var visit := session.visit(region)
+	%Watch.visible = not visit.is_empty()
+	if not visit.is_empty():
+		var guest := session.card_by_id(visit.guest).display_name
+		var host := session.card_by_id(visit.host).display_name
+		var action := "В гости → " + host
+		if visit.state == &"visiting":
+			action = "В гостях  ·  " + host
+			if visit.guest == &"pinkie_pie" and visit.host == &"rarity":
+				guest = "Пинки Пай и Рарити"
+				action = "Выбирают бант для кексов"
+		elif visit.state == &"returning":
+			action = "Возвращается домой"
+		%Welcome.text = guest + "\n" + action
+		%Watch.text = "К гостю" if map.following else "Смотреть"
+		return
 	%Welcome.text = "Коснись домика или загляни за общий стол.\nДля поездки нужны две порции еды."
 	if session.owned_count() == 0:
 		%Welcome.text = "За общим столом можно собрать еду.\nНовые друзья ждут в конвертах альбома."
-	elif session.level_of(&"rarity") and not session.can_view_photos():
+	elif region == &"ponyville" and session.level_of(&"rarity") and not session.can_view_photos():
 		%Welcome.text = "В бутике Рарити готовятся к балу.\nГотово нарядов  ·  %d из 3" % session.dressed_count()
+	elif WorldCatalog.HOSTS[region].filter(func(id): return session.level_of(id) > 0).size() >= 2:
+		%Welcome.text = "Выбери друга в разделе «Жители»,\nчтобы сходить в гости к соседям."
+
+
+func _watch() -> void:
+	var visit := session.visit(region)
+	if map.following and not visit.is_empty():
+		resident(visit.guest)
+	elif not visit.is_empty():
+		map.focus_resident(visit.guest)
 
 
 func _changed() -> void:
 	_refresh()
 	if _note_id != &"":
 		resident(_note_id)
+	elif _choosing != &"":
+		_choose_host(_choosing)
 
 
 func _status(id: StringName) -> String:
@@ -105,6 +140,7 @@ func open_page(title: String, back: Callable) -> void:
 		_origin = get_viewport().gui_get_focus_owner()
 	%World.hide()
 	_note_id = &""
+	_choosing = &""
 	page.open(title, back)
 
 
@@ -112,10 +148,12 @@ func show_map(area: StringName = &"") -> void:
 	if area != &"" and session.is_unlocked(area):
 		region = area
 	_note_id = &""
+	_choosing = &""
 	page.hide()
 	%World.show()
 	%Area.text = WorldCatalog.MAPS[region]
 	map.show_region(region)
+	_hint()
 	music.set_region(region)
 	if not %Clouds.visible and is_instance_valid(_origin) and _origin.is_visible_in_tree():
 		_origin.grab_focus()
@@ -161,13 +199,50 @@ func resident(id: StringName) -> void:
 	page.label(WorldCatalog.MAPS[area])
 	var visit := session.visit(area)
 	if visit.get("guest") == id:
-		page.label(_status(id) + "  ·  " + session.card_by_id(visit.host).display_name, 18, true)
-		if visit.state != &"returning":
+		if visit.state == &"returning":
+			page.label("Возвращается домой", 18, true)
+		else:
+			page.label(_status(id) + "  ·  " + session.card_by_id(visit.host).display_name, 18, true)
 			page.button("Позвать домой", session.call_home.bind(id), true)
 		page.button("Показать на карте", _focus.bind(id, true))
 	else:
 		page.button("Войти", _door.bind(id), true)
+		if visit.get("host") == id and visit.state != &"returning":
+			page.label("Гость  ·  " + session.card_by_id(visit.guest).display_name)
+			page.button("Посмотреть встречу", _focus.bind(visit.guest, true))
+		elif not session.visit_hosts(id).is_empty():
+			page.button("Сходить в гости", _choose_host.bind(id))
 	page.button("Показать дом", _focus.bind(id, false))
+
+
+func _choose_host(guest: StringName) -> void:
+	var hosts := session.visit_hosts(guest)
+	open_page("К кому в гости?", resident.bind(guest))
+	_choosing = guest
+	if hosts.is_empty():
+		var visit := session.visit(WorldCatalog.region(guest))
+		if not visit.is_empty():
+			page.label("Соседи уже отправились на прогулку.")
+			page.button("Смотреть прогулку", _focus.bind(visit.guest, true), true)
+		return
+	var card := session.card_by_id(guest)
+	var actor := page.portrait(card)
+	actor.custom_minimum_size.y = 175
+	page.body.add_child(actor)
+	page.label(card.display_name, 22, true)
+	page.label("Выбери соседа, чтобы начать прогулку.\nЭто бесплатно. Гостя можно позвать домой в любой момент.")
+	for id in hosts:
+		page.button(session.card_by_id(id).display_name, _go_visit.bind(guest, id))
+
+
+func _go_visit(guest: StringName, host: StringName) -> void:
+	if _choosing != guest:
+		return
+	_choosing = &""
+	if session.begin_visit(guest, host):
+		_focus(guest, true)
+	else:
+		resident(guest)
 
 
 func _focus(id: StringName, guest: bool) -> void:

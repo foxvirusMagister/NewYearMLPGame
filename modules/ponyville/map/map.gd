@@ -3,8 +3,11 @@ extends Control
 
 signal selected(host_id: StringName)
 signal resident_selected(id: StringName)
+signal follow_changed
 
 const Landscape := preload("res://modules/ponyville/map/landscape.gd")
+const Walker := preload("walker.gd")
+const Meeting := preload("meeting.gd")
 const HOUSES := preload("res://modules/ponyville/map/houses.svg")
 const LOCK := preload("res://modules/collection/art/lock.svg")
 const HEART := preload("res://modules/collection/art/heart.svg")
@@ -34,7 +37,7 @@ const HOMES := {
 var _session: GameSession
 var _region: StringName
 var _doors: Dictionary[StringName, Button] = {}
-var _portraits: Dictionary[StringName, TextureRect] = {}
+var _portraits: Dictionary[StringName, Walker] = {}
 var _positions: Dictionary[StringName, Vector2] = {}
 var _trail: Array[Vector2] = []
 var _trail_color: Color
@@ -46,10 +49,17 @@ var _fingers: Dictionary[int, Vector2] = {}
 var _dragged := false
 var _elapsed := 0.0
 var _visit: Dictionary = {}
+var _path: Curve2D
 var _focused_home := &""
+var following := false:
+	set(value):
+		if following != value:
+			following = value
+			follow_changed.emit()
 
 @onready var _land: Landscape = %Landscape
 @onready var _world: Node2D = $World
+@onready var _meeting: Meeting = %Meeting
 @onready var _sign: PanelContainer = $Sign
 @onready var _resident: Label = %Resident
 
@@ -58,7 +68,7 @@ func _ready() -> void:
 	%Visitors.draw.connect(_draw_visitors)
 	$Zoom/Plus.pressed.connect(func(): _zoom_at(_zoom + 0.5, size / 2))
 	$Zoom/Minus.pressed.connect(func(): _zoom_at(_zoom - 0.5, size / 2))
-	$Zoom/Reset.pressed.connect(func(): _zoom_at(1, size / 2))
+	$Zoom/Reset.pressed.connect(overview)
 	resized.connect(_update_camera)
 	visibility_changed.connect(_clear_gesture)
 	_update_camera()
@@ -75,9 +85,11 @@ func show_region(region: StringName) -> void:
 		return
 	_region = region
 	_clear_gesture()
-	_zoom_at(1, size / 2)
+	_clear_focus()
+	overview()
 	_positions.clear()
 	_trail.clear()
+	_path = null
 	for node in _doors.values() + _portraits.values():
 		node.free()
 	_doors.clear()
@@ -105,7 +117,10 @@ func show_region(region: StringName) -> void:
 
 
 func _refresh() -> void:
+	var previous: StringName = _visit.get("state", &"")
 	_visit = _session.visit(_region)
+	if _visit.get("state") in [&"going", &"returning"] and previous != _visit.state:
+		_trail.clear()
 	var slots: Array = []
 	for id in _doors:
 		slots.append(HOMES[id][0])
@@ -117,18 +132,16 @@ func _refresh() -> void:
 			var card := _session.card_by_id(id)
 			button.accessibility_name = "%s · %s" % [card.place, card.display_name]
 			if not _portraits.has(id):
-				var art := TextureRect.new()
-				art.mouse_filter = MOUSE_FILTER_IGNORE
-				art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-				art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-				art.size = Vector2(45, 45)
-				art.pivot_offset = Vector2(22.5, 42)
-				AlbumCard.set_portrait(art, card, false)
-				art.material.set_shader_parameter("thumbnail", true)
+				var art := Walker.new()
+				art.setup(card)
 				%Visitors.add_child(art)
 				_portraits[id] = art
 		button.queue_redraw()
 	_land.paint(_region, slots, _session.placed_items(_region), _session.dressed_count())
+	if _visit.is_empty():
+		_path = null
+	elif not _path:
+		_path = _land.path_between(HOMES[_visit.guest][0], HOMES[_visit.host][0])
 	_update_residents(0.0)
 	_update_sign()
 
@@ -151,6 +164,9 @@ func _draw_house(id: StringName, button: Button) -> void:
 		button.draw_string_outline(font, Vector2(1, 115), "Пикник", HORIZONTAL_ALIGNMENT_CENTER, 110, 17, 5, Color("804065"))
 		button.draw_string(font, Vector2(1, 115), "Пикник", HORIZONTAL_ALIGNMENT_CENTER, 110, 17, Color.WHITE)
 	elif _visit.get("guest") == id:
+		if _visit.state == &"returning":
+			button.draw_circle(Vector2(56, 85), 22, Color("fff7a586"), true, -1, true)
+			button.draw_circle(Vector2(56, 85), 18, Color("ffe6a1"), false, 2, true)
 		button.draw_rect(Rect2(44, 77, 24, 16), Color("fff0d3"))
 		button.draw_polyline([Vector2(45, 78), Vector2(56, 86), Vector2(67, 78)], Color("d36c83"), 2, true)
 	else:
@@ -171,61 +187,90 @@ func _process(delta: float) -> void:
 		_update_residents(delta)
 
 
-func _walk(guest: StringName, host: StringName, progress: float) -> Vector2:
-	var start := _land.distances[HOMES[guest][0]]
-	var distance := _land.distances[HOMES[host][0]] - start
-	var length := _land.route.get_baked_length()
-	# The shortest arc ends beside the host, leaving room for both to be seen.
-	distance = wrapf(distance, -0.5 * length, 0.5 * length)
-	distance -= signf(distance) * 33.0
-	return _land.route.sample_baked(wrapf(start + distance * progress, 0.0, length), true)
+func _walk_distance(progress: float) -> float:
+	# Ease at each end. The same distance drives hoof placement on both legs.
+	return _path.get_baked_length() * (progress - 0.7 * sin(progress * TAU) / TAU)
 
 
 func _update_residents(delta: float) -> void:
-	_trail_timer += delta
-	var sample := _trail_timer >= 0.12
-	if sample:
-		_trail_timer = 0.0
-		if _trail.size() >= 9 or (not _trail.is_empty() and _visit.get("state") not in [&"going", &"returning"]):
-			_trail.pop_front()
+	var guest: StringName = _visit.get("guest", &"")
+	var host: StringName = _visit.get("host", &"")
+	var together: bool = _visit.get("state") == &"visiting"
+	var meeting_time: float = GameSession.Visits.STAY - _visit.time_left if together else 0.0
 	for id in _portraits:
-		var p: Vector2 = Landscape.STOPS[HOMES[id][0]]
-		var walking := false
-		if _visit.get("guest") == id:
-			p = _walk(id, _visit.host, _visit.progress)
-			walking = _visit.state != &"visiting"
-			if walking and sample:
-				_trail_color = Color(HOMES[id][2])
-				# Samples fade in place on arrival, including after an early recall.
-				_trail.append(p)
-		_positions[id] = p
+		var slot: int = HOMES[id][0]
+		var at := _land.porch(slot)
+		var facing := 1.0 if at.x < FRAME.x * 0.5 else -1.0
+		var phase := 0.0
+		var nod := 0.0
+		if id == guest:
+			var distance := _walk_distance(_visit.progress)
+			at = _path.sample_baked(distance)
+			phase = distance * TAU / 21.0
+			if together:
+				facing = signf(_land.porch(HOMES[host][0]).x - at.x)
+				nod = _meeting.nod(meeting_time)
+			else:
+				var tangent := _path.sample_baked(distance + 1) - _path.sample_baked(distance - 1)
+				if absf(tangent.x) > 0.01:
+					facing = signf(tangent.x)
+				if _visit.state == &"returning":
+					facing *= -1.0
+					phase = -phase
+		elif id == host and together:
+			nod = _meeting.nod(meeting_time - 0.8)
+		_positions[id] = at
 		var art := _portraits[id]
 		art.visible = _close_up
 		if _close_up:
-			var phase: float = _elapsed * (12.0 if walking else 2.1) + HOMES[id][0]
-			art.position = p - art.pivot_offset - Vector2(0, absf(sin(phase)) * (3.0 if walking else 0.9))
-			art.rotation = cos(phase) * (0.055 if walking else 0.024)
+			art.pose(at, facing, phase, id == guest and not together, _elapsed + slot, nod)
+	_update_trail(guest, together, delta)
+	_meeting.visible = together
+	if together:
+		var middle := _positions[guest].lerp(_positions[host], 0.5)
+		_meeting.show_visit(guest, host, middle, _close_up, meeting_time)
+	if guest.is_empty():
+		following = false
+	elif following:
+		_track_guest()
 	%Visitors.queue_redraw()
+
+
+func _update_trail(guest: StringName, together: bool, delta: float) -> void:
+	_trail_timer += delta
+	if _trail_timer < 0.08:
+		return
+	_trail_timer = 0.0
+	if not guest.is_empty() and not together:
+		var p := _positions[guest]
+		if _trail.is_empty() or _trail.back().distance_to(p) >= 6:
+			_trail_color = Color(HOMES[guest][2])
+			_trail.append(p)
+			if _trail.size() > 7:
+				_trail.pop_front()
+	elif not _trail.is_empty():
+		_trail.pop_front()
 
 
 func _draw_visitors() -> void:
 	var layer: Node2D = %Visitors
 	if not _close_up:
 		for i in _trail.size():
-			layer.draw_circle(_trail[i], 2.3, _trail_color, true, -1, true)
+			var r := 1.45 + i * 0.21
+			layer.draw_circle(_trail[i], r + 0.65, Color.WHITE, true, -1, true)
+			layer.draw_circle(_trail[i], r, _trail_color, true, -1, true)
 	for id in _positions:
 		var p := _positions[id]
 		var color := Color(HOMES[id][2])
-		layer.draw_circle(p + Vector2(0, 2), 11, Color("652f6c55"), true, -1, true)
 		if _close_up:
+			layer.draw_set_transform(p, 0, Vector2(1.0, 0.24))
+			layer.draw_circle(Vector2.ZERO, 15, Color("652f6c43"), true, -1, true)
+			layer.draw_set_transform(Vector2.ZERO)
 			continue
+		layer.draw_circle(p + Vector2(0, 2), 11, Color("652f6c55"), true, -1, true)
 		layer.draw_circle(p, 11, Color.WHITE, true, -1, true)
 		layer.draw_circle(p, 8.4, color, true, -1, true)
 		layer.draw_circle(p - Vector2(2.4, 2.6), 2.6, Color("ffffffa6"), true, -1, true)
-	if _visit.get("state") == &"visiting" and _positions.has(_visit.guest):
-		var mid := _positions[_visit.guest].lerp(_positions[_visit.host], 0.5)
-		var y := (55.0 if _close_up else 23.0) + 2.0 * sin(_elapsed * 3)
-		layer.draw_texture_rect(HEART, Rect2(mid - Vector2(8, y + 8), Vector2(16, 16)), false)
 
 
 func _update_camera() -> void:
@@ -239,6 +284,7 @@ func _update_camera() -> void:
 
 
 func _zoom_at(value: float, point: Vector2) -> void:
+	following = false
 	var old := _zoom
 	_zoom = clampf(value, 1.0, MAX_ZOOM)
 	_close_up = _zoom >= (1.35 if _close_up else 1.5)
@@ -246,7 +292,12 @@ func _zoom_at(value: float, point: Vector2) -> void:
 	_update_camera()
 
 
+func overview() -> void:
+	_zoom_at(1, size / 2)
+
+
 func _reveal_focus(id: StringName) -> void:
+	following = false
 	var button := _doors[id]
 	if not get_global_rect().encloses(button.get_global_rect()):
 		_center(button.position + button.size / 2)
@@ -297,7 +348,23 @@ func focus_home(id: StringName) -> void:
 
 func focus_resident(id: StringName) -> void:
 	if _positions.has(id):
-		_center(_positions[id])
+		if _visit.get("guest") == id:
+			_clear_focus()
+			_zoom_at(2.25, size / 2)
+			following = true
+			_track_guest()
+		else:
+			_center(_positions[id])
+
+
+func _track_guest() -> void:
+	# Widen the composition to include the host as the two neighbours meet.
+	var guest := _positions[_visit.guest]
+	var host := _positions[_visit.host]
+	var near := smoothstep(0.72, 1.0, _visit.progress)
+	var centre := guest.lerp(host, 0.5 * near) - Vector2(0, 26 + 10 * near)
+	_world.position = size / 2 - centre * _world.scale
+	_update_camera()
 
 
 func _select_house(id: StringName) -> void:
@@ -312,8 +379,8 @@ func _select_house(id: StringName) -> void:
 func _tap(screen_point: Vector2) -> void:
 	var matches: Array[StringName] = []
 	for id in _positions:
-		var p := _positions[id] - Vector2(0, 20 if _close_up else 0)
-		if screen_point.distance_to(_world.transform * p) <= maxf(22, 21 * _zoom):
+		var p := _positions[id] - Vector2(0, 22 if _close_up else 0)
+		if screen_point.distance_to(_world.transform * p) <= maxf(22, 23 * _zoom):
 			matches.append(id)
 	if matches.size() == 1:
 		resident_selected.emit(matches.front())
@@ -395,6 +462,7 @@ func _drag(index: int, point: Vector2) -> void:
 		var distance := maxf(1, before.distance_to(other))
 		_zoom_at(_zoom * point.distance_to(other) / distance, other)
 	elif _dragged or point.distance_to(_press) > DRAG_THRESHOLD:
+		following = false
 		_dragged = true
 		_world.position += point - before
 		_update_camera()

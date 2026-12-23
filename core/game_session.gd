@@ -407,13 +407,24 @@ func tick_visits(delta: float) -> void:
 	_visits.tick(delta, self)
 
 
-func begin_visit(guest: StringName, host: StringName) -> bool:
+func can_visit(guest: StringName, host: StringName) -> bool:
 	var region := WorldCatalog.region(guest)
-	if guest == host or WorldCatalog.region(host) != region or not is_unlocked(region):
+	return guest != host and guest != &"table" and host != &"table" and WorldCatalog.region(host) == region \
+		and can_enter(guest) and can_enter(host) and _visits.visit(region).is_empty()
+
+
+func visit_hosts(guest: StringName) -> Array[StringName]:
+	var hosts: Array[StringName] = []
+	for id: StringName in WorldCatalog.HOSTS.get(WorldCatalog.region(guest), []):
+		if can_visit(guest, id):
+			hosts.append(id)
+	return hosts
+
+
+func begin_visit(guest: StringName, host: StringName) -> bool:
+	if not can_visit(guest, host):
 		return false
-	if guest == _round_host or host == _round_host or level_of(guest) == 0 or level_of(host) == 0:
-		return false
-	return _visits.begin(region, guest, host)
+	return _visits.begin(WorldCatalog.region(guest), guest, host)
 
 
 func call_home(id: StringName) -> bool:

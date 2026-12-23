@@ -1,5 +1,5 @@
 extends Node2D
-## Static paint layer. Roads and visitors share one closed path, sampled by distance.
+## Visitors use the same path and porch entrances as the painted streets.
 
 const LANDMARKS := preload("res://modules/ponyville/map/landmarks.svg")
 const DOORS := [
@@ -10,6 +10,15 @@ const STOPS := [
 	Vector2(210, 171), Vector2(279, 196), Vector2(301, 295), Vector2(282, 388),
 	Vector2(210, 409), Vector2(138, 388), Vector2(119, 295), Vector2(141, 196),
 ]
+# The five porches stand off the main path, leaving the fountain walk free.
+const SQUARE := [
+	Vector2(210, 178), Vector2(253, 195), Vector2(286, 286), Vector2(251, 369),
+	Vector2(210, 376), Vector2(169, 369), Vector2(143, 286), Vector2(167, 195),
+]
+const PORCHES := {
+	1: Vector2(302, 185), 3: Vector2(300, 394), 5: Vector2(120, 394),
+	6: Vector2(106, 333), 7: Vector2(118, 185),
+}
 # Sky, grass, leaf shade, path and central illustration.
 const PALETTES := {
 	&"ponyville": ["b98cde", "c6e7a0", "66af8a", "ffdfa4", 0],
@@ -37,11 +46,34 @@ var _icons: Dictionary[StringName, Texture2D] = {}
 var _rng := RandomNumberGenerator.new()
 
 
-func _init() -> void:
-	for i in STOPS.size() + 1:
-		var tangent: Vector2 = (STOPS[(i + 1) % 8] - STOPS[(i - 1) % 8]) * 0.18
-		route.add_point(STOPS[i % 8], -tangent, tangent)
+func _build_roads() -> void:
+	route.clear_points()
+	distances.clear()
+	var points := SQUARE if region == &"ponyville" else STOPS
+	for i in points.size() + 1:
+		var tangent: Vector2 = (points[(i + 1) % 8] - points[(i - 1) % 8]) * 0.18
+		route.add_point(points[i % 8], -tangent, tangent)
 		distances.append(route.get_baked_length())
+
+
+func porch(slot: int) -> Vector2:
+	return PORCHES[slot] if region == &"ponyville" else STOPS[slot]
+
+
+func path_between(origin: int, destination: int) -> Curve2D:
+	# Leave the porch, take the shorter arc around the landmark and stop beside the host.
+	var length := route.get_baked_length()
+	var start := distances[origin]
+	var arc := wrapf(distances[destination] - start, -0.5 * length, 0.5 * length)
+	var travel := absf(arc) - (0.0 if region == &"ponyville" else 39.0)
+	var path := Curve2D.new()
+	if region == &"ponyville":
+		path.add_point(porch(origin))
+	var segments := ceili(travel / 5.0)
+	for i in segments + 1:
+		var offset := start + signf(arc) * travel * i / segments
+		path.add_point(route.sample_baked(wrapf(offset, 0.0, length), true))
+	return path
 
 
 func _ready() -> void:
@@ -52,7 +84,9 @@ func _ready() -> void:
 
 
 func paint(area: StringName, slots: Array, decor: Array[StringName], dressed: int) -> void:
-	region = area
+	if region != area:
+		region = area
+		_build_roads()
 	_garlands = dressed if area == &"ponyville" else 0
 	_slots = slots
 	_decor = decor
@@ -119,7 +153,12 @@ func _roads(color: Color) -> void:
 		draw_polyline(points, stroke, width, true)
 		for slot: int in _slots:
 			var end: Vector2 = DOORS[slot] - Vector2(0, 12)
-			draw_line(STOPS[slot], end, stroke, width * 0.69, true)
+			var start := route.sample_baked(distances[slot])
+			if region == &"ponyville" and PORCHES.has(slot):
+				draw_polyline([start, porch(slot), end], stroke, width * 0.72, true)
+				draw_circle(start, width * 0.57, stroke, true, -1, true)
+			else:
+				draw_line(start, end, stroke, width * 0.69, true)
 	for i in range(0, int(route.get_baked_length()), 15):
 		var p := route.sample_baked(i)
 		draw_line(p, route.sample_baked(i + 5), Color.WHITE * Color(1, 1, 1, 0.67), 2.2, true)

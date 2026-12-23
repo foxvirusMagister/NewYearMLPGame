@@ -28,6 +28,7 @@ func _run() -> void:
 	map.position = Vector2(10, 120)
 	map.size = Vector2(420, 600)
 	map.setup(session)
+	map.set_process(false)
 	map.selected.connect(func(id: StringName): _selected.append(id))
 	map.resident_selected.connect(func(id: StringName): _residents.append(id))
 	await process_frame
@@ -65,6 +66,9 @@ func _run() -> void:
 	map._process(0.0)
 	_check(map._portraits[PINKIE].visible and map._positions[PINKIE] == halfway, "Zoom moved the guest.")
 	_check(session.call_home(PINKIE) and map._positions[PINKIE] == halfway, "Recall teleported the guest.")
+	map._process(0.5)
+	var retraced: Vector2 = map._path.sample_baked(map._walk_distance(1.5 / GameSession.Visits.WALK))
+	_check(map._positions[PINKIE].is_equal_approx(retraced), "Recall took a different path.")
 	map.hide()
 	map._process(10.0)
 	map.show()
@@ -80,6 +84,7 @@ func _run() -> void:
 			session.open_envelope()
 		map.show_region(area)
 		await process_frame
+		_check_paths(map, area)
 		for id: StringName in map._doors:
 			var rect: Rect2 = map._doors[id].get_global_rect()
 			_check(map.get_global_rect().encloses(rect), "Off-screen entry %s." % id)
@@ -103,6 +108,29 @@ func _run() -> void:
 	if not _failures:
 		print("Town map checks passed.")
 	quit(1 if _failures else 0)
+
+
+func _check_paths(map: Control, area: StringName) -> void:
+	# All 108 directed walks. A visit ends next to the host, never on top of it.
+	var land: Node2D = map._land
+	for guest: StringName in WorldCatalog.HOSTS[area]:
+		var start: int = map.HOMES[guest][0]
+		for host: StringName in WorldCatalog.HOSTS[area]:
+			if host == guest:
+				continue
+			var end: int = map.HOMES[host][0]
+			var path: Curve2D = land.path_between(start, end)
+			var last: Vector2 = land.porch(start)
+			for i in 121:
+				var p := path.sample_baked(path.get_baked_length() * i / 120.0)
+				_check(p.is_finite() and p.distance_to(last) < 7.0, "Jump on walk from %s to %s" % [guest, host])
+				_check(Rect2(24, 106, 372, 410).has_point(p), "Clipped walk from %s to %s" % [guest, host])
+				if area == &"ponyville":
+					for neighbour: StringName in WorldCatalog.HOSTS[area]:
+						if neighbour != guest:
+							_check(p.distance_to(land.porch(map.HOMES[neighbour][0])) >= 39, "Walk over " + neighbour)
+				last = p
+			_check(last.distance_to(land.porch(end)) > 35, "Guest covered host " + host)
 
 
 func _mouse(point: Vector2, down: bool) -> void:
