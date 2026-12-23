@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://modules/ponyville/ball/hall.gd" id="hall"]
+[ext_resource type="Texture2D" path="res://modules/ponyville/ball/hall.svg" id="art"]
+
+[node name="Hall" type="Control"]
+custom_minimum_size = Vector2(396, 440)
+mouse_filter = 2
+script = ExtResource("hall")
+
+[node name="Backdrop" type="TextureRect" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+expand_mode = 1
+texture = ExtResource("art")
+mouse_filter = 2
+
+[node name="Lights" type="Node2D" parent="."]
+
+[node name="Guests" type="Node2D" parent="."]

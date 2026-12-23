@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="651" height="694" viewBox="373 28 651 694">
+  <defs>
+    <linearGradient id="silk" x2=".28" y2="1">
+      <stop stop-color="#7777ff"/><stop offset=".42" stop-color="#1515ff"/><stop offset="1" stop-color="#0000b5"/>
+    </linearGradient>
+    <linearGradient id="gold" x2=".12" y2="1">
+      <stop stop-color="#fffcdc"/><stop offset="1" stop-color="#ffbf52"/>
+    </linearGradient>
+  </defs>
+  <g stroke="#82375f" stroke-linecap="round" stroke-linejoin="round" stroke-width="6">
+    <!-- The train flares behind the curls, with three scalloped petticoats. -->
+    <path d="M617 432 Q725 394 819 346 Q833 468 909 533 Q889 565 858 556 Q835 591 794 577 Q751 603 706 570 Q638 543 617 432Z" fill="#ffefdf"/>
+    <path d="M588 426 Q703 409 818 346 Q826 462 906 514 Q883 546 848 534 Q828 569 791 554 Q752 579 710 552 Q643 531 588 426Z" fill="url(#silk)"/>
+    <path d="M592 428 Q706 426 814 352 Q822 425 857 460 Q824 494 791 473 Q763 528 707 498 Q664 530 616 473Z" fill="url(#silk)"/>
+    <path d="M609 455 Q655 519 707 489 Q754 520 788 463 Q821 484 849 455 M670 516 Q741 576 791 545 Q824 561 846 525 Q877 536 898 511" fill="none" stroke="#ffe0a2" stroke-width="10"/>
+    <path d="M529 433 Q526 492 603 512 Q571 482 560 438Z" fill="url(#gold)"/>
+    <path d="M539 384 Q570 413 610 418 C642 451 712 478 755 374 L819 346 Q792 430 747 477 Q663 562 596 450 Q559 468 539 447Z" fill="url(#silk)"/>
+    <path d="M594 364 Q563 401 584 408 Q613 413 636 375 L655 431 Q639 465 615 444 Q591 475 574 443 Q538 451 547 419 Q537 392 594 364Z" fill="url(#gold)"/>
+    <path d="M586 415 Q557 375 539 390 Q521 438 551 458 L586 433 Q606 475 636 446 Q648 414 630 394 Q610 392 586 415" fill="url(#silk)"/>
+    <circle cx="585" cy="425" r="16" fill="url(#gold)"/>
+    <path d="M647 135 L761 56 L735 190Z" fill="url(#silk)"/>
+    <path d="M649 132 Q708 145 734 186 L727 203 Q692 162 642 152Z" fill="url(#gold)"/>
+    <path d="M752 105 Q734 90 708 88" fill="none" stroke="#ffedbd" stroke-width="10"/>
+  </g>
+</svg>

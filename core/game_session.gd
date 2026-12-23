@@ -15,6 +15,10 @@ const UPGRADE_COST := 4
 const TRIP_FRIENDSHIP := 4
 const TRIP_MEMORY := 1
 const BALL_GUESTS := [&"pinkie_pie", &"rainbow_dash", &"fluttershy"]
+const OUTFIT_COUNT := 12
+const BALL_DECOR_COUNT := 3
+# Four bars of waltz at 90 bpm, sampled at 30 poses per second.
+const BALL_FRAMES := 240
 const OPEN := -1
 const ProgressStore := preload("res://core/progress_store.gd")
 const Visits := preload("res://core/visits.gd")
@@ -416,8 +420,20 @@ func call_home(id: StringName) -> bool:
 	return _visits.call_home(id)
 
 
+func can_fit(id: StringName) -> bool:
+	return id in BALL_GUESTS and level_of(id) > 0 and level_of(&"rarity") > 0
+
+
+func dressed_count() -> int:
+	var count := 0
+	for id: StringName in BALL_GUESTS:
+		if can_fit(id) and outfits.has(id):
+			count += 1
+	return count
+
+
 func set_outfit(id: StringName, style: int) -> bool:
-	if id not in BALL_GUESTS or level_of(id) == 0 or style < 0 or style > 11:
+	if not can_fit(id) or style < 0 or style >= OUTFIT_COUNT:
 		return false
 	outfits[id] = style
 	if not _save():
@@ -426,11 +442,21 @@ func set_outfit(id: StringName, style: int) -> bool:
 	return true
 
 
-func save_photo(decor: int) -> bool:
-	if not outfits.has_all(BALL_GUESTS) or decor < 0 or decor > 2:
+func can_hold_ball() -> bool:
+	return dressed_count() == BALL_GUESTS.size()
+
+
+func can_view_photos() -> bool:
+	# Keep legacy photos in the save while a guest's district is still hidden.
+	return not photos.is_empty() and BALL_GUESTS.all(func(id: StringName) -> bool: return level_of(id) > 0)
+
+
+func save_photo(decor: int, frame := 0) -> bool:
+	if not can_hold_ball() or decor < 0 or decor >= BALL_DECOR_COUNT or frame < 0 or frame >= BALL_FRAMES:
 		return false
 	var photo := outfits.duplicate()
 	photo[&"decor"] = decor
+	photo[&"frame"] = frame
 	photos.append(photo)
 	if not _save():
 		return false
@@ -510,7 +536,7 @@ func _restore(data: Dictionary) -> void:
 		}
 	for id: StringName in BALL_GUESTS:
 		var style := _integer(data.outfits.get(id), -1)
-		if _levels.has(id) and style >= 0 and style <= 11:
+		if _levels.has(id) and style >= 0 and style < OUTFIT_COUNT:
 			outfits[id] = style
 	for saved in data.photos:
 		if not saved is Dictionary:
@@ -518,7 +544,8 @@ func _restore(data: Dictionary) -> void:
 		var photo: Dictionary[StringName, int] = {}
 		for key: StringName in BALL_GUESTS + [&"decor"]:
 			var style := _integer(saved.get(key), -1)
-			if style >= 0 and style <= (2 if key == &"decor" else 11):
+			if style >= 0 and style < (BALL_DECOR_COUNT if key == &"decor" else OUTFIT_COUNT):
 				photo[key] = style
 		if photo.size() == BALL_GUESTS.size() + 1:
+			photo[&"frame"] = clampi(_integer(saved.get("frame")), 0, BALL_FRAMES - 1)
 			photos.append(photo)

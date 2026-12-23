@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://modules/ponyville/ball/guest.gd" id="guest"]
+[ext_resource type="Shader" path="res://modules/ponyville/ball/silk.gdshader" id="silk"]
+
+[sub_resource type="ShaderMaterial" id="cloth"]
+resource_local_to_scene = true
+shader = ExtResource("silk")
+
+[node name="Guest" type="Control"]
+mouse_filter = 2
+script = ExtResource("guest")
+
+[node name="Portrait" type="TextureRect" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+expand_mode = 1
+
+[node name="Outfit" type="TextureRect" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+expand_mode = 1
+texture_filter = 4
+material = SubResource("cloth")

@@ -29,6 +29,10 @@ The [picnic table](design/previews/exploration/picnic.png) works even with an em
 
 At Rarity’s boutique, choose **Горошек**, **Звёзды** or **Сердца** and finish the dress to keep a matching ribbon. Open **Сумка → Вещи** and tap a pattern to preview it on the basket. Use **Повязать ленту**, **Заменить ленту** or **Снять ленту** to confirm. Back cancels the preview. Matching ribbons stack, and the count in the bag excludes the one on the basket. Saves from version 1 retain the last recorded pattern for all existing ribbons.
 
+Choose **Весенний бал** at the [boutique](design/previews/spring-ball/boutique.png) to start Rarity’s order. Only guests you have met appear. Pick a [fabric colour and pattern](design/previews/spring-ball/pinkie_pie.png) for each guest. A ribbon on the basket suggests the first pattern and stays on the basket. **Сохранить наряд** saves one editable outfit per guest. Back discards the preview. You can finish the order over several visits.
+
+Once all three outfits are ready, choose **Украсить зал → Начать бал**. Talk to a guest during the [dance](design/previews/spring-ball/dance.png) or tap **Сделать снимок**. The event is free. Open **Мои фото** on the map to revisit your [photos](design/previews/spring-ball/photo.png). Each one stores the three outfits, decorations and dance pose in the game save. Later fittings leave earlier photos unchanged. These photos stay separate from the 56 story scenes and the phone’s gallery.
+
 Visit Discord to separate layers of tea. In Cloudsdale, plan a flight with Spitfire, share berry pies with Soarin or untangle two flight paths with Fleetfoot. In the Crystal Empire, guide a beam through Sombra's mirrors or draw constellations from memory with Nightmare Moon. See the [gameplay examples and screenshots](TOTAL.md#подбор-мини-игр) and the [mini-game design guide](design/MINIGAMES.md).
 
 On Android, **Back** closes the current layer. A sealed envelope returns to the grid for free, and leaving the packing screen keeps both portions. From a house, Back returns to the door. From the map it returns to the album. The grid retains the system's default exit behavior. [Watch the transition](design/previews/clouds.mp4) from the atlas to Ponyville and into the bakery.
@@ -103,12 +107,16 @@ godot --headless --path . --script tests/activities.gd
 godot --headless --path . --script tests/picnic.gd
 godot --headless --path . --script tests/atlas_games.gd
 godot --headless --path . --script tests/town_flow.gd
+godot --headless --path . --script tests/spring_ball.gd
 godot --path . --rendering-method mobile --audio-driver Dummy --script tests/card_route.gd
 godot --path . --rendering-method mobile --audio-driver Dummy --script tests/picnic.gd
 godot --path . --rendering-method mobile --audio-driver Dummy --script tests/atlas_games.gd
 godot --path . --rendering-method mobile --audio-driver Dummy --script tests/town_flow.gd
+godot --path . --rendering-method mobile --audio-driver Dummy --script tests/spring_ball.gd
 ```
 
 The foundation check covers the album, gallery, system Back and module registration. A successful run prints `Foundation checks passed.` The world checks cover saves, rewards, visits, input and trips. The route test checks all 31 addresses, locked and standalone cards, reading position, hidden destinations, cancellation and discovery. Its graphical run also checks separate music and effect volume controls. The activity test starts all 32 activities. The picnic test follows hints from every reachable position in all 40 layouts, earns two buns via touch controls and cancels the next round. The town flow test follows a card to the bakery, checks the reward, cancels packing, travels and returns through the atlas.
 
 The town flow test also finishes four dresses, previews and swaps ribbons, restarts the game and reuses the original ribbon. The atlas game test solves six activities through the on-screen controls, checks the reward and cancels a replay. Append `-- <existing-directory>` to either graphical test command to save PNGs of the intermediate screens.
+
+The [spring ball test](tests/spring_ball.gd) follows a partial order through a restart, cancels a fitting, dresses three guests and checks two different photos after another restart. It also checks duplicate taps, resource balances and leaving during a dance. The [world state test](tests/world_state.gd) covers older photos, hidden guests and failed saves.

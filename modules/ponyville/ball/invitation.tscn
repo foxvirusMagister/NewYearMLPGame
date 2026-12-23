@@ -1,0 +1,61 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://modules/collection/envelope/pocket.svg" id="pocket"]
+[ext_resource type="Texture2D" path="res://modules/collection/envelope/flap.svg" id="flap"]
+[ext_resource type="Texture2D" path="res://modules/collection/envelope/bunny.svg" id="seal"]
+[ext_resource type="Texture2D" path="res://modules/collection/art/star.svg" id="star"]
+
+[node name="Invitation" type="Control"]
+custom_minimum_size = Vector2(0, 170)
+texture_filter = 4
+mouse_filter = 2
+
+[node name="Envelope" type="TextureRect" parent="."]
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -110.0
+offset_top = 9.0
+offset_right = 110.0
+offset_bottom = 159.0
+pivot_offset = Vector2(110, 75)
+rotation = -0.07
+mouse_filter = 2
+texture = ExtResource("pocket")
+expand_mode = 1
+
+[node name="Flap" type="TextureRect" parent="Envelope"]
+anchor_right = 1.0
+offset_top = 3.0
+offset_bottom = 102.0
+mouse_filter = 2
+texture = ExtResource("flap")
+expand_mode = 1
+
+[node name="Seal" type="TextureRect" parent="Envelope"]
+offset_left = 70.0
+offset_top = 30.0
+offset_right = 150.0
+offset_bottom = 117.0
+mouse_filter = 2
+texture = ExtResource("seal")
+expand_mode = 1
+
+[node name="StarLeft" type="TextureRect" parent="."]
+offset_left = 47.0
+offset_top = 44.0
+offset_right = 84.0
+offset_bottom = 81.0
+rotation = -0.2
+mouse_filter = 2
+texture = ExtResource("star")
+expand_mode = 1
+
+[node name="StarRight" type="TextureRect" parent="."]
+offset_left = 318.0
+offset_top = 85.0
+offset_right = 363.0
+offset_bottom = 130.0
+rotation = 0.22
+mouse_filter = 2
+texture = ExtResource("star")
+expand_mode = 1

@@ -69,6 +69,9 @@ func _run() -> void:
 	await process_frame
 	album.get_node("%Library").ensure_control_visible(grid.get_child(0))
 	session.begin_visit(&"twilight_sparkle", &"spike")
+	# Advancing the clock by 16 seconds also starts a random visit in the orchard.
+	# Give the trip to a neighbour so Applejack is home for the second shortcut.
+	_check(session.begin_visit(&"big_macintosh", &"granny_smith"), "Could not arrange the orchard visit.")
 	await _click(grid.get_child(0))
 	await _click(route, Vector2.UP * 90)
 	_check(detail.scroll_vertical > 0 and tabs.current_tab == 0, "A swipe on the address must scroll the card without leaving it.")

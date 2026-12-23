@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="792" height="880" viewBox="0 0 396 440">
+  <defs>
+    <linearGradient id="dusk" x2="0" y2="1">
+      <stop stop-color="#6246a5"/><stop offset=".42" stop-color="#b796ee"/><stop offset=".72" stop-color="#ffc0df"/><stop offset="1" stop-color="#ffe4ab"/>
+    </linearGradient>
+    <radialGradient id="halo">
+      <stop stop-color="#fffeed"/><stop offset=".34" stop-color="#fffaca" stop-opacity=".85"/><stop offset="1" stop-color="#fff4e8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="velvet" x2=".95" y2=".2">
+      <stop stop-color="#882b78"/><stop offset=".4" stop-color="#d94b93"/><stop offset=".73" stop-color="#ff89b4"/><stop offset="1" stop-color="#e94e96"/>
+    </linearGradient>
+    <linearGradient id="satin" x2=".04" y2="1">
+      <stop stop-color="#aa3486"/><stop offset=".46" stop-color="#ef61a6"/><stop offset="1" stop-color="#ffacca"/>
+    </linearGradient>
+    <linearGradient id="stone" x2="1" y2="0">
+      <stop stop-color="#d38ab0"/><stop offset=".32" stop-color="#ffecdc"/><stop offset=".7" stop-color="#fff9e8"/><stop offset="1" stop-color="#efa2be"/>
+    </linearGradient>
+    <linearGradient id="floor" x2="0" y2="1">
+      <stop stop-color="#ffcdd2"/><stop offset=".4" stop-color="#fff1d2"/><stop offset="1" stop-color="#eea5cc"/>
+    </linearGradient>
+    <linearGradient id="gilt" x2=".3" y2="1">
+      <stop stop-color="#fff0b0"/><stop offset=".5" stop-color="#fff6db"/><stop offset="1" stop-color="#ffb857"/>
+    </linearGradient>
+    <g id="wing">
+      <path d="M37 225V137C37 47 127 17 197 9" stroke="#ffe0bd" stroke-width="14" fill="none"/>
+      <path d="M38 224V142Q39 59 181 21M80 214V69M121 213V50" stroke="#fff1d6" fill="none" stroke-width="4"/>
+      <path d="M80 141Q82 96 121 72Q152 90 156 146" stroke="#fff3db" stroke-width="3" opacity=".8" fill="none"/>
+      <path d="M34 188L42 176L68 176V152L80 140L93 152V181L123 173V157L128 151L133 157V184L150 188V166L158 157L166 166V181L198 186V217H34Z" fill="#aa82c4" opacity=".58"/>
+      <g fill="#fff3b3"><path d="M75 163h3v7h-3zm6 0h3v7h-3zm73 10h3v5h-3zM82 153h3v5h-3zM113 185h3v5h-3zM48 182h3v5h-3z"/></g>
+      <path d="M33 223Q32 197 60 196Q77 176 95 194Q124 178 148 196Q177 190 199 208V225Z" fill="#7b76b5"/>
+      <path d="M34 225Q47 192 78 205Q98 196 118 201Q131 189 156 194Q177 176 199 202V225Z" fill="#80b5b3"/>
+      <g fill="#fcb7c8"><circle cx="92" cy="199" r="6"/><circle cx="102" cy="195" r="4"/><circle cx="127" cy="200" r="5"/><circle cx="171" cy="193" r="7"/><circle cx="160" cy="197" r="4"/></g>
+      <path d="M34 224V126Q34 34 191 17" fill="none" stroke="#ffedba" stroke-width="7"/>
+      <path d="M38 225H57V74H38Z" fill="url(#stone)" stroke="#da8e92" stroke-width="2"/>
+      <path d="M31 221V207H63V221ZM31 77V65H63V77Z" fill="url(#gilt)" stroke="#ce7698" stroke-width="2"/>
+      <path d="M6 249Q5 225 6 169V6H87Q78 101 29 138Q65 166 75 250Q47 263 6 249" fill="url(#velvet)" stroke="#a53b74" stroke-width="3"/>
+      <path d="M7 139Q41 81 38 16M27 140Q56 92 64 41M9 233Q30 193 17 152M46 239Q48 180 22 148" stroke="#a83c79" stroke-width="5" stroke-linecap="round" fill="none" opacity=".63"/>
+      <path d="M81 22Q60 113 23 138Q53 164 69 249Q36 260 7 246" fill="none" stroke="#ffcc87" stroke-width="5"/>
+      <path d="M6 136L34 130L36 145L6 152" fill="url(#gilt)" stroke="#ac5263" stroke-width="2"/>
+      <path d="M33 139Q54 160 30 180L36 193L51 184Q47 176 41 175Q60 152 33 139" fill="url(#gilt)" stroke="#b65c75" stroke-width="2"/>
+      <path d="M5 6H200Q160 71 97 64Q34 59 5 27Z" fill="url(#satin)" stroke="#a13575" stroke-width="3"/>
+      <path d="M8 24Q114 98 193 11M22 18Q93 61 164 25" stroke="#ffe5ab" fill="none" stroke-width="4" stroke-linecap="round"/>
+    </g>
+    <g id="sprig">
+      <path d="M10 425Q33 382 66 391Q53 407 27 412Q79 392 88 421Q64 435 31 420Q77 413 112 435H9Z" fill="#41948e"/>
+      <path d="M12 429Q20 382 46 376Q47 402 12 429M27 423Q60 386 91 402Q71 418 27 423" fill="#78cbac"/>
+      <use xlink:href="#rose" transform="translate(24 406) scale(1.2)"/>
+      <use xlink:href="#rose" transform="translate(55 419) scale(.8)"/>
+      <use xlink:href="#rose" transform="translate(13 380) scale(.65)"/>
+    </g>
+    <g id="rose">
+      <path d="M0 -10C9 -25 24 -13 14 0C27 7 14 21 5 14C-8 26 -18 13 -13 7C-30 0 -12 -20 0 -10" fill="#fff0dc" stroke="#d96591" stroke-width="2"/>
+      <circle r="11" fill="#ff93ac"/><path d="M4 -5C-10 -9 -12 7 -2 8C8 8 7 -1 0 0" fill="none" stroke="#d34e85" stroke-width="3" stroke-linecap="round"/>
+    </g>
+  <clipPath id="frame"><rect x="7" y="7" width="382" height="424" rx="22"/></clipPath>
+  </defs>
+  <g clip-path="url(#frame)">
+  <rect x="4" y="5" width="388" height="431" rx="27" fill="#dca3bb"/>
+  <rect x="6" y="6" width="384" height="265" rx="23" fill="url(#dusk)"/>
+  <circle cx="201" cy="113" r="111" fill="url(#halo)"/>
+  <circle cx="201" cy="113" r="41" fill="#fffae4" opacity=".88"/>
+  <rect x="6" y="217" width="384" height="215" rx="21" fill="url(#floor)"/>
+  <path d="M5 241H391M7 264H390M7 296H390M7 337H390M7 393H390M165 217L27 429M187 217L137 430M209 217L259 430M231 217L369 429M138 217L6 329M258 217L390 329M102 217L6 267M294 217L390 267" stroke="#fff8d8" stroke-width="2" fill="none"/>
+  <ellipse cx="198" cy="340" rx="171" ry="76" fill="#dc81b2" stroke="#fff3c6" stroke-width="9"/>
+  <ellipse cx="198" cy="338" rx="161" ry="67" fill="#f6afca" stroke="#ffdd9b" stroke-width="3"/>
+  <path d="M198 285Q196 337 56 338Q192 339 198 391Q201 339 340 338Q201 337 198 285" fill="#ffdcde"/>
+  <ellipse cx="198" cy="338" rx="42" ry="15" fill="none" stroke="#fff2c1" stroke-width="3"/>
+  <use xlink:href="#wing"/>
+  <use xlink:href="#wing" transform="translate(396) scale(-1 1)"/>
+  <use xlink:href="#sprig"/>
+  <use xlink:href="#sprig" transform="translate(396) scale(-1 1)"/>
+  </g>
+  <rect x="6" y="6" width="384" height="426" rx="23" fill="none" stroke="#fffdf8" stroke-width="10"/>
+  <rect x="8" y="8" width="380" height="422" rx="21" fill="none" stroke="#d9789e" stroke-width="3"/>
+  <rect x="11" y="11" width="374" height="416" rx="18" fill="none" stroke="#ffda91" stroke-width="3"/>
+</svg>

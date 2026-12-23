@@ -4,6 +4,7 @@ extends Node
 const RATE := 22050
 # Tempo, beats per bar, tonic, phrase (scale degrees, -1 is a rest).
 const SCORES := {
+	&"ball": [90, 3, 65, [0, 2, 4, 7, 6, 4, 5, 3, 1, 2, 4, 1]],
 	&"ponyville": [84, 3, 62, [0, 2, 4, 1, -1, 2, 3, 5, 4, 2, 1, -1]],
 	&"orchard": [72, 2, 60, [2, 4, 5, 3, 2, -1, 0, 1, 4, 3, 2, -1]],
 	&"school": [92, 4, 65, [0, 1, 3, 2, 4, -1, 3, 2, 1, 2, 4, -1, 3, 1, 0, -1]],
@@ -30,7 +31,12 @@ var sounds := 0.8:
 		sounds = clampf(value, 0.0, 1.0)
 		_update_volume(true)
 var region := &"ponyville"
-var host := &""
+var host := &"":
+	set(value):
+		if host != value and (value == &"ball" or host == &"ball"):
+			_step = 0
+			_wait = 0.0
+		host = value
 var active := false:
 	set(value):
 		active = value
@@ -112,7 +118,7 @@ func _process(delta: float) -> void:
 	_wait -= delta
 	if _wait > 0:
 		return
-	var score: Array = SCORES[region]
+	var score: Array = SCORES[&"ball" if host == &"ball" else region]
 	var beats: int = score[1]
 	var tonic: int = score[2]
 	var phrase: Array = score[3]

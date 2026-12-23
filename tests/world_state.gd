@@ -28,6 +28,7 @@ func _run() -> void:
 	_check_next_envelope()
 	_check_trips()
 	_check_known_destination()
+	_check_ball()
 	_check_visits()
 	_check_full_world()
 	_check_save_error()
@@ -224,6 +225,42 @@ func _check_known_destination() -> void:
 	session.acknowledge_trip(result.id)
 	_check(session.can_enter(id) and session.level_of(id) == 2 and session.is_favorite(id), "Known local lost progress.")
 	_check(session.memory_shards == 86 + GameSession.TRIP_MEMORY and not session.can_open_envelope(), "Hidden upgrade or duplicate draw.")
+	DirAccess.remove_absolute(_slot)
+
+
+func _check_ball() -> void:
+	# Version 2 saves could contain valid outfits and stills before all roads were open.
+	var legacy := GameSession.new(_catalog)._snapshot()
+	legacy.version = 2
+	legacy.levels[&"rarity"] = 1
+	for guest in GameSession.BALL_GUESTS:
+		legacy.levels[guest] = 1
+		legacy.outfits[guest] = 5
+	var old_photo: Dictionary = legacy.outfits.duplicate()
+	old_photo.decor = 2
+	legacy.photos.append(old_photo)
+	var file := FileAccess.open(_slot, FileAccess.WRITE)
+	file.store_string(JSON.stringify(legacy))
+	file.close()
+	var session := GameSession.new(_catalog, _slot)
+	_check(session.dressed_count() == 1 and not session.can_view_photos(), "A photo revealed a hidden friend.")
+	_check(not session.save_photo(0) and not session.set_outfit(&"fluttershy", 1), "Closed district in the ball.")
+	for area in [&"forest", &"clouds"]:
+		preload("exploration.gd").unlock(session, area)
+	session = GameSession.new(_catalog, _slot)
+	_check(session.can_hold_ball() and session.can_view_photos() and session.photos[0].frame == 0, "Lost a legacy photo.")
+	_check(not session.save_photo(0, -1) and not session.save_photo(0, GameSession.BALL_FRAMES), "Invalid moment.")
+	var updates := []
+	var record := func() -> void: updates.append(session.photos.size())
+	session.world_changed.connect(record)
+	DirAccess.make_dir_absolute(_slot + ".tmp")
+	_check(not session.set_outfit(&"pinkie_pie", 6) and not session.save_photo(1, 120), "Write failure ignored.")
+	DirAccess.remove_absolute(_slot + ".tmp")
+	_check(updates.is_empty() and session.outfits.pinkie_pie == 5 and session.photos.size() == 1, "Failed save changed the order.")
+	for decor in GameSession.BALL_DECOR_COUNT:
+		_check(session.save_photo(decor, decor + 1), "Decor prevented a celebration.")
+	_check(updates == [2, 3, 4], "Invalid number of photo notifications.")
+	session.world_changed.disconnect(record)
 	DirAccess.remove_absolute(_slot)
 
 

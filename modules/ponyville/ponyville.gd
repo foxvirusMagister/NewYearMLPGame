@@ -5,11 +5,13 @@ const Activity := preload("activities/activity.gd")
 const GAME := preload("activities/activity.tscn")
 const HEADING := preload("activities/heading.tscn")
 const Journey := preload("journey.gd")
+const SpringBall := preload("ball/spring_ball.gd")
 
 @onready var page: TownPage = %Page
 @onready var map: Control = %Map
 @onready var music := $Music
 @onready var journey := Journey.new(self)
+@onready var ball := SpringBall.new(self)
 
 var region := &"ponyville"
 var _residents: Dictionary[StringName, Button] = {}
@@ -30,6 +32,7 @@ func _ready() -> void:
 	%Roster.pressed.connect(_roster)
 	%Bag.pressed.connect(journey.bag)
 	%Table.pressed.connect(_door.bind(&"table"))
+	%Photos.pressed.connect(ball.gallery.bind(show_map))
 	%Sound.pressed.connect(_sound)
 	%Album.pressed.connect(leave_requested.emit)
 	%Return.pressed.connect(_back)
@@ -70,6 +73,7 @@ func _back() -> void:
 
 
 func _refresh(_id: StringName = &"") -> void:
+	%Photos.visible = session.can_view_photos()
 	for id in _residents:
 		_residents[id].visible = session.level_of(id) > 0
 		if _residents[id].visible:
@@ -78,6 +82,8 @@ func _refresh(_id: StringName = &"") -> void:
 	%Welcome.text = "Коснись домика или загляни за общий стол.\nДля поездки нужны две порции еды."
 	if session.owned_count() == 0:
 		%Welcome.text = "За общим столом можно собрать еду.\nНовые друзья ждут в конвертах альбома."
+	elif session.level_of(&"rarity") and not session.can_view_photos():
+		%Welcome.text = "В бутике Рарити готовятся к балу.\nГотово нарядов  ·  %d из 3" % session.dressed_count()
 
 
 func _changed() -> void:
@@ -249,6 +255,8 @@ func _greet() -> void:
 	prize.focus_mode = Control.FOCUS_NONE
 	var caption: String = {&"pinkie_pie": "Украсить кексы", &"table": "Покатить булочку", &"maud_pie": "Коснуться камня"}.get(_host, "Начать занятие")
 	page.button(caption, _play, true)
+	if _host == &"rarity":
+		page.button("Весенний бал", ball.order)
 
 
 func _play() -> void:

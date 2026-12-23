@@ -31,6 +31,7 @@ var region: StringName
 var route := Curve2D.new()
 var distances: Array[float] = []
 var _slots: Array = []
+var _garlands := 0
 var _decor: Array[StringName] = []
 var _icons: Dictionary[StringName, Texture2D] = {}
 var _rng := RandomNumberGenerator.new()
@@ -50,8 +51,9 @@ func _ready() -> void:
 		_icons[item] = load("res://modules/ponyville/items/%s.svg" % item)
 
 
-func paint(area: StringName, slots: Array, decor: Array[StringName]) -> void:
+func paint(area: StringName, slots: Array, decor: Array[StringName], dressed: int) -> void:
 	region = area
+	_garlands = dressed if area == &"ponyville" else 0
 	_slots = slots
 	_decor = decor
 	queue_redraw()
@@ -136,6 +138,13 @@ func _draw() -> void:
 	var source := Rect2((cell % 3) * 360, floori(cell / 3.0) * 360, 360, 360)
 	var tint := Color("cceaff") if region == &"crystal" else Color.WHITE
 	draw_texture_rect_region(LANDMARKS, Rect2(147, 212, 126, 126), source, tint)
+	for i in _garlands:
+		var centre := 70 + 140 * i
+		draw_arc(Vector2(centre, -102), 126, 0.98, 2.16, 24, Color("fff5bf"), 2, true)
+		for offset in [-48, -25, 0, 25, 48]:
+			var bulb := Vector2(centre + offset, sqrt(126 * 126 - offset * offset) - 102)
+			draw_circle(bulb, 6, Color("fff9d273"), true, -1, true)
+			draw_circle(bulb, 3, Color("fffccd"), true, -1, true)
 	for item in _decor:
 		if DISPLAYS.has(item):
 			draw_texture_rect(_icons[item], Rect2(DISPLAYS[item] - Vector2(20, 20), Vector2(40, 40)), false)

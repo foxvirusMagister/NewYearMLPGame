@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="704" height="729" viewBox="327 17 704 729">
+  <defs>
+    <linearGradient id="silk" x2=".3" y2="1">
+      <stop stop-color="#8484ff"/><stop offset=".45" stop-color="#1111ff"/><stop offset="1" stop-color="#0000aa"/>
+    </linearGradient>
+    <g id="flower" fill="#fff9e6" stroke="#b65c75" stroke-width="4">
+      <path d="M0 -12C21 -54 48 -22 22 -6C58 12 27 42 10 19C0 56 -31 36 -20 12C-55 16 -48 -28 -17 -14C-24 -49 10 -53 0 -12Z"/>
+      <circle r="11" fill="#ffd472"/>
+    </g>
+  </defs>
+  <g stroke="#874771" stroke-linecap="round" stroke-linejoin="round" stroke-width="6">
+    <path d="M704 435 Q636 451 617 408 C561 437 563 542 417 581 Q445 610 477 609 Q490 635 525 624 Q553 654 588 622 Q636 622 670 548 L689 525 L716 523Z" fill="#fff7d6"/>
+    <path d="M706 429 Q635 441 616 408 C559 440 548 526 406 560 Q487 628 562 608 Q615 608 671 520 L719 524Z" fill="url(#silk)"/>
+    <path d="M621 438 Q591 527 457 573 M656 441 Q636 536 534 594 M431 558 Q583 667 666 502" fill="none" stroke="#ffe5ae" stroke-width="10"/>
+    <path d="M605 398 Q628 437 704 433 L716 469 Q636 469 580 515 Q537 529 506 503 Q575 463 605 398Z" fill="url(#silk)"/>
+    <path d="M824 376 Q858 391 860 415 L837 455 L812 482Z" fill="url(#silk)"/>
+    <path d="M646 429 Q647 399 592 388 Q580 422 605 452 Q572 469 585 502 Q627 487 642 451 Q680 486 710 480 L693 446 Q680 422 646 429" fill="url(#silk)"/>
+    <path d="M624 153 Q628 30 752 24 Q822 21 855 82 L692 137 Q661 137 624 153Z" fill="url(#silk)"/>
+    <path d="M698 182 Q782 50 882 82 L909 108 Q846 114 788 162 Q741 147 712 218 Q682 218 698 182Z" fill="url(#silk)"/>
+    <path d="M699 186 Q772 73 867 83" fill="none" stroke="#ffeab0" stroke-width="13"/>
+  </g>
+  <use xlink:href="#flower" transform="translate(641 437)"/>
+  <use xlink:href="#flower" transform="translate(692 160) scale(1.14)"/>
+  <use xlink:href="#flower" transform="translate(591 492) scale(.5)"/>
+</svg>

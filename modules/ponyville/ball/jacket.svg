@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="732" height="722" viewBox="352 24 732 722">
+  <defs>
+    <linearGradient id="silk" x2=".45" y2="1">
+      <stop stop-color="#6e6eff"/><stop offset=".55" stop-color="#0000ff"/><stop offset="1" stop-color="#0000b7"/>
+    </linearGradient>
+    <linearGradient id="gold" x2="0" y2="1">
+      <stop stop-color="#fff7ca"/><stop offset="1" stop-color="#ffb951"/>
+    </linearGradient>
+  </defs>
+  <g stroke="#633864" stroke-linejoin="round" stroke-linecap="round" stroke-width="6">
+    <!-- Flying tails start below the wing. -->
+    <path d="M751 447 L822 429 Q887 462 922 571 Q854 569 782 524 L843 596 Q776 580 743 539Z" fill="url(#silk)"/>
+    <path d="M808 447 Q876 484 907 563 Q859 551 821 532 M768 490 L825 582" stroke="#ffe293" stroke-width="10" fill="none"/>
+    <path d="M569 431 L606 439 L610 499 L565 498 Q587 475 569 431Z" fill="url(#gold)"/>
+    <path d="M606 374 L620 437 Q634 394 680 374 L664 401 L688 431 Q703 477 742 498 Q724 469 736 450 L786 439 Q806 496 761 557 L718 555 Q746 518 718 497 Q685 477 674 514 Q631 493 618 514 Q574 480 592 388Z" fill="url(#silk)"/>
+    <path d="M605 382 L620 441 L670 385 L656 422 L631 452 L617 493 L598 431Z" fill="url(#gold)"/>
+    <path d="M776 447 Q783 507 752 547 L735 548 M602 463 L648 456 M614 487 L658 482" fill="none" stroke="#ffe69d" stroke-width="9"/>
+    <circle cx="649" cy="456" r="9" fill="#fff3cd"/><circle cx="658" cy="482" r="9" fill="#fff3cd"/>
+    <path d="M706 442 L723 420 L761 423 L751 440 L732 448 L732 481 Q712 462 706 442Z" fill="#21509a" stroke="none"/>
+    <path d="M563 89 Q585 15 661 42 Q728 54 721 110 L688 145Z" fill="url(#silk)"/>
+    <path d="M562 99 L573 68 Q655 83 713 122 L691 149 Q613 109 562 99Z" fill="url(#gold)"/>
+    <path d="M629 95 L632 66 L618 78 L598 63 L603 87 L584 98 L606 100 L611 122Z" fill="#fffbdf"/>
+  </g>
+</svg>

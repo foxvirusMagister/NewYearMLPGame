@@ -128,7 +128,7 @@ func _refresh() -> void:
 				%Visitors.add_child(art)
 				_portraits[id] = art
 		button.queue_redraw()
-	_land.paint(_region, slots, _session.placed_items(_region))
+	_land.paint(_region, slots, _session.placed_items(_region), _session.dressed_count())
 	_update_residents(0.0)
 	_update_sign()
 
