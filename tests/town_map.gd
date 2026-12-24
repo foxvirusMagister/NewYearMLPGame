@@ -98,6 +98,7 @@ func _run() -> void:
 			_check(map._positions.has(id) and map._doors.has(id), "Missing resident %s." % id)
 			map.focus_home(id)
 			await process_frame
+			_check_portrait(map._portraits[id], session.card_by_id(id))
 			var sign: Control = map.get_node("Sign")
 			_check(sign.is_visible_in_tree() and map.get_global_rect().encloses(sign.get_global_rect()), "Clipped nameplate for %s." % id)
 			_check(map.get_node("%Resident").text == session.card_by_id(id).display_name + " · Дома", "Wrong nameplate for %s." % id)
@@ -108,6 +109,39 @@ func _run() -> void:
 	if not _failures:
 		print("Town map checks passed.")
 	quit(1 if _failures else 0)
+
+
+func _check_portrait(art: Node2D, card: PonyCard) -> void:
+	# One continuous, fully weighted copy of the exact album crop, even at the neck.
+	var portrait := art.get_node("Portrait") as Polygon2D
+	var crop := Rect2(card.portrait_region)
+	if not crop.has_area():
+		crop = Rect2(Vector2.ZERO, card.portrait.get_size())
+	var uv := portrait.uv
+	_check(portrait.texture == card.portrait and uv[0] == crop.position and uv[-1] == crop.end
+		and portrait.material.shader == AlbumCard.KEY
+		and portrait.material.get_shader_parameter("green_screen") == card.green_screen, "Wrong crop or key for " + card.id)
+	var rig := portrait.get_node(portrait.skeleton) as Skeleton2D
+	_check(rig.get_bone_count() == portrait.get_bone_count(), "Unbound rig for " + card.id)
+	var total := PackedFloat32Array()
+	total.resize(uv.size())
+	for i in portrait.get_bone_count():
+		var weights := portrait.get_bone_weights(i)
+		_check(rig.get_node(portrait.get_bone_path(i)) is Bone2D and weights.size() == uv.size(), "Bad bone for " + card.id)
+		for v in weights.size():
+			total[v] += weights[v]
+	for weight in total:
+		_check(is_equal_approx(weight, 1.0), "Detached vertex on " + card.id)
+	art.pose(Vector2.ZERO, 1.0, 0.0, true, 0.0, 0.0)
+	var left: Vector2 = art._left.position
+	var tail: float = art._tail.rotation
+	var wing: float = art._wing.rotation if art._wing else 0.0
+	art.pose(Vector2.ZERO, -1.0, PI / 2, true, 0.0, 1.0)
+	_check(art._tail.rotation != tail and art.scale.x == -art._facing, "Rigid tail or wrong direction on " + card.id)
+	if art._flying:
+		_check(art._wing.rotation != wing and left == art._left.position, "Walking in flight on " + card.id)
+	else:
+		_check(art._left.position != left and art._left.position.y < art._right.position.y, "Hooves did not alternate on " + card.id)
 
 
 func _check_paths(map: Control, area: StringName) -> void:
@@ -125,7 +159,7 @@ func _check_paths(map: Control, area: StringName) -> void:
 				var p := path.sample_baked(path.get_baked_length() * i / 120.0)
 				_check(p.is_finite() and p.distance_to(last) < 7.0, "Jump on walk from %s to %s" % [guest, host])
 				_check(Rect2(24, 106, 372, 410).has_point(p), "Clipped walk from %s to %s" % [guest, host])
-				if area == &"ponyville":
+				if area in [&"ponyville", &"orchard"]:
 					for neighbour: StringName in WorldCatalog.HOSTS[area]:
 						if neighbour != guest:
 							_check(p.distance_to(land.porch(map.HOMES[neighbour][0])) >= 39, "Walk over " + neighbour)

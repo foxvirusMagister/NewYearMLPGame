@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1050" height="1500" viewBox="0 0 420 600" stroke-linecap="round" stroke-linejoin="round">
+ <defs>
+  <linearGradient id="leaf" x2=".21" y2="1"><stop stop-color="#fff79a"/><stop offset=".46" stop-color="#a8d968"/><stop offset="1" stop-color="#399567"/></linearGradient>
+  <linearGradient id="fruit" x2=".2" y2="1"><stop stop-color="#ffac62"/><stop offset=".55" stop-color="#ff5c4d"/><stop offset="1" stop-color="#d83256"/></linearGradient>
+  <linearGradient id="bark" x2="1" y2=".2"><stop stop-color="#ffd67f"/><stop offset=".57" stop-color="#c57854"/><stop offset="1" stop-color="#a75152"/></linearGradient>
+  <linearGradient id="water" x2=".02" y2="1"><stop stop-color="#49a5bd"/><stop offset=".48" stop-color="#65dcd7"/><stop offset="1" stop-color="#b6f0df"/></linearGradient>
+  <g id="apple">
+   <path d="M0-4C-9-9-9 5-2 6Q0 5 2 6C9 5 10-9 0-4Z" fill="url(#fruit)" stroke="#b84250" stroke-width="1.3"/>
+   <path d="M0-4Q1-11 7-10Q6-4 0-4Z" fill="#308059"/>
+   <path d="M-4 .2q.1-2 1.6-2" stroke="#fff9c9" stroke-width="1.7" fill="none"/>
+  </g>
+  <g id="sprig" fill="#499866">
+   <path d="M0 0Q-7-10-12-5Q-10 2 0 0M0 0Q4-11 10-9Q11-1 0 0"/>
+   <circle r="2" fill="#fff69a"/>
+  </g>
+  <g id="tree">
+   <ellipse cx="0" cy="0" rx="45" ry="7" fill="#998653" opacity=".34"/>
+   <path d="M-18 2Q-4-7-8-28L-36-55L-26-61L-3-45L4-62L27-69L13-41Q4-12 21 3L5-1L1 4L-4-2Z" fill="url(#bark)" stroke="#8d4b52" stroke-width="2.4"/>
+   <path d="M-8-6Q-2-12-4-25" stroke="#ffd99b" stroke-width="2.7" fill="none"/>
+   <path d="M-48-46Q-61-73-37-79Q-33-101-11-97Q4-111 18-96Q40-97 42-75Q58-69 49-46Q53-28 33-27Q21-10 4-23Q-10-14-25-24Q-52-23-48-46Z" fill="url(#leaf)" stroke="#3d8163" stroke-width="2.6"/>
+   <path d="M-41-55Q-46-72-31-73Q-28-92-10-90Q-3-97 6-94M18-89Q27-90 30-81" stroke="#fffdb8" stroke-width="4" fill="none"/>
+   <path d="M-25-43Q-16-35-9-46M12-57Q22-45 30-59" stroke="#7ab95f" stroke-width="3" fill="none"/>
+   <use xlink:href="#apple" x="-35" y="-44"/><use xlink:href="#apple" x="-15" y="-68"/><use xlink:href="#apple" x="9" y="-82"/>
+   <use xlink:href="#apple" x="4" y="-38"/><use xlink:href="#apple" x="34" y="-51"/>
+   <use xlink:href="#sprig" x="10" y="-58"/><use xlink:href="#sprig" x="-17" y="-33"/>
+   <use xlink:href="#sprig" x="35" y="-70"/><use xlink:href="#sprig" x="18" y="-1"/>
+  </g>
+  <g id="rail" stroke="#b46f57" fill="#ffd786" stroke-width="1.7">
+   <rect x="0" y="-18" width="44" height="5" rx="1"/><rect x="0" y="-8" width="44" height="5" rx="1"/>
+   <path d="M-4 0V-21L0-25L4-21V0Z"/>
+   <path d="M6-16H38" stroke="#fff3cd"/>
+  </g>
+  <g id="fence">
+   <use xlink:href="#rail"/><use xlink:href="#rail" x="44"/><use xlink:href="#rail" x="88"/>
+   <use xlink:href="#rail" x="132"/><use xlink:href="#rail" x="176"/>
+  </g>
+  <g id="jar" stroke="#7a8297" stroke-width="1.4" fill="#d9fff3">
+   <path d="M-5 0Q-9-2-4-10L-5-13H5L4-10Q9-2 5 0Z"/>
+   <path d="M-5-12H5M-4-2l.8-4" stroke="#fff" stroke-width="2"/>
+  </g>
+  <g id="bank">
+   <ellipse cx="4" cy="1" rx="11" ry="3" fill="#549697" opacity=".4"/>
+   <path d="M4-3Q-7-8-5-22Q6-16 4-3Q5-20 15-18Q15-9 4-3" fill="#62af70" stroke="#428c6d" stroke-width="1.4"/>
+   <path d="M-9-1Q-9-12 0-8L6-1Q0 2-9-1" fill="#f3b99a" stroke="#ac7e78" stroke-width="1.6"/>
+   <path d="M-6-5L-3-6" stroke="#fff5c3" stroke-width="2"/>
+   <ellipse cx="8" cy="-2" rx="5" ry="3" fill="#ffe2af" stroke="#ac7e78" stroke-width="1.5"/>
+  </g>
+  <path id="creek" d="M-6 310C48 313 68 324 125 324S215 313 244 320S277 325 295 324C338 322 369 303 427 323V356C368 338 345 358 295 360S217 349 176 356S130 361 103 360S34 339-6 344Z"/>
+ </defs>
+ <!-- Sunny upper terrace -->
+ <g fill="#fff9de" opacity=".78">
+  <path d="M245 42q-3-13 13-13 7-19 25-8 12-1 13 9 10 0 13 10Z"/>
+  <path d="M21 52q4-8 13-8 4-17 24-10 4 10 11 8 9 0 12 9Z"/>
+ </g>
+ <use xlink:href="#fence" x="101" y="126"/>
+ <use xlink:href="#jar" x="183" y="108"/><use xlink:href="#jar" x="199" y="108"/><use xlink:href="#jar" x="248" y="108"/>
+ <!-- Trees rise behind the road. The seat hangs clear of the trunk. -->
+ <use xlink:href="#tree" transform="translate(40 246) scale(.71)"/>
+ <use xlink:href="#tree" transform="translate(49 299) scale(-.91 .91)"/>
+ <use xlink:href="#tree" transform="translate(373 239) scale(-.69 .69)"/>
+ <use xlink:href="#tree" transform="translate(378 302) scale(.97)"/>
+ <g transform="translate(215 309)">
+  <use xlink:href="#tree" transform="scale(1.09 1.12)"/>
+  <path d="M-41-35v27M-21-31v23" stroke="#8d4b52" stroke-width="2"/>
+  <path d="M-44-8h26" stroke="#9e5553" stroke-width="6.8"/><path d="M-44-8h26" stroke="#ffcd69" stroke-width="3"/>
+  <use xlink:href="#apple" x="30" y="-5"/>
+ </g>
+ <!-- Shallow stream -->
+ <use xlink:href="#creek" fill="none" stroke="#b79661" stroke-width="8"/>
+ <use xlink:href="#creek" fill="url(#water)" stroke="#fff5c5" stroke-width="4"/>
+ <path d="M6 319Q28 318 47 324M64 330l15 2M147 331q13 0 28-3m12 0h8M252 333l13 1M330 329l26-6M365 322q18-4 36 2" stroke="#95f6e8" stroke-width="4" fill="none"/>
+ <path d="M19 330l17 1m5 1h3m23 10 21 4M164 344l19-2m4-1 7-1m24-11 10 1m-2 9 19 3M327 342l7-1m5-2 14-4m26-3 15 1" stroke="#f8fff2" stroke-width="2.5" fill="none"/>
+ <use xlink:href="#bank" x="52" y="321"/><use xlink:href="#bank" x="82" y="357"/><use xlink:href="#bank" x="158" y="324"/>
+ <use xlink:href="#bank" x="257" y="357"/><use xlink:href="#bank" x="351" y="320"/><use xlink:href="#bank" x="401" y="350"/>
+ <use xlink:href="#sprig" x="43" y="354"/><use xlink:href="#sprig" x="157" y="366"/><use xlink:href="#sprig" x="339" y="361"/>
+ <!-- Lower orchard -->
+ <use xlink:href="#fence" x="100" y="539"/>
+ <use xlink:href="#tree" transform="translate(26 525) scale(.64)"/>
+ <use xlink:href="#tree" transform="translate(74 566) scale(-.9 .9)"/>
+ <use xlink:href="#tree" transform="translate(387 519) scale(-.6 .6)"/>
+ <use xlink:href="#tree" transform="translate(340 564) scale(.85)"/>
+</svg>

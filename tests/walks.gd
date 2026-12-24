@@ -133,6 +133,7 @@ func _run() -> void:
 	_step(8.0, 30)
 	_check(_session.visit(&"ponyville").is_empty() and not _map.following, "Automatic return failed.")
 	_check(before == _session._snapshot(), "A walk changed persistent progress or resources.")
+	await _orchard()
 	game.queue_free()
 	await process_frame
 	if DisplayServer.get_name() != "headless":
@@ -140,3 +141,59 @@ func _run() -> void:
 	if not _failed:
 		print("Walk checks passed.")
 	quit(1 if _failed else 0)
+
+
+func _orchard() -> void:
+	preload("exploration.gd").unlock(_session, &"orchard")
+	_town.show_map(&"orchard")
+	# The first successful trip already introduces exactly one local.
+	var first: StringName = _map._portraits.keys().front()
+	_check(_map._portraits.size() == 1 and _session.level_of(first) == 1 and _session.visit_hosts(first).is_empty(),
+		"Orchard exposed an unknown neighbour.")
+	_session.friendship_shards = 3 * GameSession.INVITE_COST
+	while _session.can_open_envelope():
+		_session.open_envelope()
+	var before := _session._snapshot()
+	var west: Sprite2D = _map._land.get_node("West")
+	var east: Sprite2D = _map._land.get_node("East")
+	var rest := west.position
+	_check(west.visible and east.visible, "Missing bridges.")
+	_check(_session.begin_visit(&"applejack", &"babs_seed"), "Could not cross the stream.")
+	_map._process(3.9)
+	var crossing: Vector2 = _map._positions[&"applejack"]
+	_check(west.position.y > rest.y and east.position.y == rest.y and crossing.distance_to(west.position) < 15,
+		"Wrong bridge moved on the overview.")
+	_map.focus_resident(&"applejack")
+	_check(_session.call_home(&"applejack") and crossing == _map._positions[&"applejack"], "Jump at recall on bridge.")
+	_map._process(4.0)
+	_check(west.position == rest and west.rotation == 0, "Empty bridge still tilted.")
+	for guest: StringName in WorldCatalog.HOSTS[&"orchard"]:
+		for host: StringName in WorldCatalog.HOSTS[&"orchard"]:
+			if guest == host:
+				continue
+			_check(_session.begin_visit(guest, host), "Failed to visit " + host)
+			_map.focus_resident(guest)
+			_map._process(3.9)
+			if guest == &"granny_smith" and host == &"big_macintosh":
+				_check(east.position.y > rest.y and west.position == rest, "East bridge didn't move.")
+			_map._process(3.2)
+			_map._process(1.7)
+			await process_frame
+			var meet: Node2D = _map._meeting
+			var a: Node2D = _map._portraits[guest]
+			var b: Node2D = _map._portraits[host]
+			_check(meet.visible and meet._orchard and meet._close and not meet._box, "No harvest at " + host)
+			_check(a.scale.x * a._facing == signf(b.position.x - a.position.x)
+				and b.scale.x * b._facing == signf(a.position.x - b.position.x), "Turned away at " + host)
+			var bounds := Rect2(meet.position - Vector2(57, 110), Vector2(114, 132))
+			_check(_map.get_global_rect().encloses(_map._world.global_transform * bounds), "Clipped harvest at " + host)
+			_check(_town.get_node("%Welcome").text.contains("не тратится"), "Missing food hint.")
+			_map.overview()
+			_map._process(4.0)
+			_check(meet.visible and not meet._close, "Lost visit when zooming out.")
+			_map._process(GameSession.Visits.STAY)
+			_map._process(GameSession.Visits.WALK)
+			_check(not meet.visible and _session.can_enter(guest), "Door stayed locked for " + guest)
+	_check(before == _session._snapshot(), "Harvest changed the bag or saved progress.")
+	_town.show_map(&"ponyville")
+	_check(not west.visible and not east.visible, "Bridges leaked into another district.")

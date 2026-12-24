@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="300" height="210" viewBox="0 0 100 70" stroke-linecap="round" stroke-linejoin="round">
+ <defs>
+  <linearGradient id="oak" x2="0" y2="1"><stop stop-color="#ffe690"/><stop offset="1" stop-color="#d47a45"/></linearGradient>
+  <linearGradient id="leaf" x2=".22" y2="1"><stop stop-color="#eaff8e"/><stop offset="1" stop-color="#51b36e"/></linearGradient>
+  <linearGradient id="red" x2=".1" y2="1"><stop stop-color="#ffa479"/><stop offset=".58" stop-color="#fa5259"/><stop offset="1" stop-color="#ca3150"/></linearGradient>
+  <g id="bud">
+   <path d="M0 0Q-10 2-15-9Q-3-12 0 0Q-1-12 11-13Q11-4 0 0" fill="url(#leaf)" stroke="#377c60" stroke-width="1.3"/>
+   <path d="M-9-6L-1-1 6-9" fill="none" stroke="#479560" stroke-width="1"/>
+  </g>
+  <g id="bloom">
+   <path d="M0-3C2-9 5-6 4-2Q10 1 4 3Q4 9 0 5Q-4 9-4 3Q-10 1-4-2C-5-6-2-9 0-3Z" fill="#fffbed" stroke="#e78b84"/>
+   <circle r="2" fill="#ffb632"/>
+  </g>
+ </defs>
+ <!-- Bough, with attachment points at 29, 50 and 71 -->
+ <path d="M6 22Q18 19 29 24Q39 28 50 26Q66 23 71 20Q80 13 95 17M21 21Q18 16 21 9M62 23L61 13" fill="none" stroke="#fff9e6" stroke-width="9"/>
+ <path d="M6 22Q18 19 29 24Q39 28 50 26Q66 23 71 20Q80 13 95 17M21 21Q18 16 21 9M62 23L61 13" fill="none" stroke="#8e4751" stroke-width="6"/>
+ <path d="M6 21Q18 18 29 23Q39 27 50 25Q66 22 71 19Q80 12 95 16M21 21Q18 16 21 9M62 23L61 13" fill="none" stroke="#ed9861" stroke-width="2.6"/>
+ <use xlink:href="#bud" transform="translate(15 21) rotate(-17) scale(.83)"/>
+ <use xlink:href="#bud" transform="translate(37 25) rotate(-4) scale(1.11)"/>
+ <use xlink:href="#bud" transform="translate(61 16) rotate(-5)"/>
+ <use xlink:href="#bud" transform="translate(87 16) rotate(21) scale(.87)"/>
+ <use xlink:href="#bud" transform="translate(78 19) rotate(157) scale(.8)"/>
+ <use xlink:href="#bloom" x="21" y="12"/><use xlink:href="#bloom" x="48" y="21"/><use xlink:href="#bloom" x="74" y="13"/>
+ <!-- Handle, woven front and fruit -->
+ <path d="M5 56Q7 34 29 43Q34 46 35 56" fill="none" stroke="#fff9e6" stroke-width="7"/>
+ <path d="M5 56Q7 34 29 43Q34 46 35 56" fill="none" stroke="#8c4352" stroke-width="4.5"/>
+ <path d="M5 56Q7 34 29 43Q34 46 35 56" fill="none" stroke="#ffd574" stroke-width="2"/>
+ <g transform="translate(40)">
+  <path d="M4 51H36L33 65Q20 69 7 65Z" fill="url(#oak)" stroke="#8c4352" stroke-width="1.5"/>
+  <path d="M6 57Q20 59 34 57M7 61Q20 64 33 61M11 56L13 66M29 56L27 66M20 57V67" fill="none" stroke="#bd684d" stroke-width="1.2"/>
+  <path d="M3 51Q19 53 37 51L36 56Q20 58 4 56Z" fill="#ffbd6b" stroke="#8c4352" stroke-width="1.5"/>
+  <path d="M10 53Q16 54 21 54" stroke="#ffefb6" stroke-width="1.3"/>
+  <path d="M20 57C13 50 11 60 20 64C29 60 27 50 20 57" fill="#ff6374" stroke="#9e4251"/>
+ </g>
+ <g transform="translate(90 56)">
+  <path d="M0-4C-9-9-10 5-2 7Q0 6 2 7C10 6 9-9 0-4Z" fill="url(#red)" stroke="#a63850" stroke-width="1.1"/>
+  <path d="M0-4Q1-11 7-10Q6-4 0-4Z" fill="#428853"/>
+  <path d="M-4 .2Q-4-2-2-2" stroke="#fff9c9" stroke-width="1.7" fill="none"/>
+ </g>
+</svg>

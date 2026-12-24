@@ -97,6 +97,9 @@ func _hint() -> void:
 			if visit.guest == &"pinkie_pie" and visit.host == &"rarity":
 				guest = "Пинки Пай и Рарити"
 				action = "Выбирают бант для кексов"
+			elif region == &"orchard":
+				guest = "Ловят яблоки вдвоём"
+				action = "Еда в сумке не тратится"
 		elif visit.state == &"returning":
 			action = "Возвращается домой"
 		%Welcome.text = guest + "\n" + action

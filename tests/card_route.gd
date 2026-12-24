@@ -110,6 +110,9 @@ func _run() -> void:
 	await process_frame
 	await _check_exploration()
 	await _check_solo()
+	if DisplayServer.get_name() != "headless":
+		# Allow the audio server to release the last mixer voices before quitting.
+		await create_timer(0.25).timeout
 	if not _failures:
 		print("Card route checks passed.")
 	quit(1 if _failures else 0)

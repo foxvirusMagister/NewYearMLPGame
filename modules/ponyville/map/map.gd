@@ -206,11 +206,14 @@ func _update_residents(delta: float) -> void:
 		if id == guest:
 			var distance := _walk_distance(_visit.progress)
 			at = _path.sample_baked(distance)
-			phase = distance * TAU / 21.0
+			# Cap cadence on long diagonal visits, which take the same seven seconds.
+			phase = distance * TAU / maxf(21.0, _path.get_baked_length() / 11.0)
 			if together:
 				facing = signf(_land.porch(HOMES[host][0]).x - at.x)
-				nod = _meeting.nod(meeting_time)
+				nod = _meeting.nod(meeting_time, _region, true)
 			else:
+				if _region == &"orchard":
+					at = _land.crossing(at, phase)
 				var tangent := _path.sample_baked(distance + 1) - _path.sample_baked(distance - 1)
 				if absf(tangent.x) > 0.01:
 					facing = signf(tangent.x)
@@ -218,12 +221,13 @@ func _update_residents(delta: float) -> void:
 					facing *= -1.0
 					phase = -phase
 		elif id == host and together:
-			nod = _meeting.nod(meeting_time - 0.8)
+			facing = signf(_path.sample_baked(_path.get_baked_length()).x - at.x)
+			nod = _meeting.nod(meeting_time, _region, false)
 		_positions[id] = at
 		var art := _portraits[id]
 		art.visible = _close_up
 		if _close_up:
-			art.pose(at, facing, phase, id == guest and not together, _elapsed + slot, nod)
+			art.pose(at, facing if facing else 1.0, phase, id == guest and not together, _elapsed + slot, nod)
 	_update_trail(guest, together, delta)
 	_meeting.visible = together
 	if together:

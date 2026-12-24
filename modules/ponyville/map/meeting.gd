@@ -5,6 +5,11 @@ const HEART := preload("res://modules/collection/art/heart.svg")
 const STAR := preload("res://modules/collection/art/star.svg")
 const CAKE := preload("../items/cupcake.svg")
 const BOW := preload("../items/bow.svg")
+const APPLE := preload("../items/apple.svg")
+const HARVEST := preload("harvest.svg")
+const ROUND_TIME := 7.5
+const RELEASE := [0.85, 2.45, 4.05]
+const FALL_TIME := 0.85
 const GIFTS := {
 	&"pinkie_pie": CAKE,
 	&"rarity": BOW,
@@ -16,11 +21,26 @@ const GIFTS := {
 var _time := 0.0
 var _close := false
 var _box := false
+var _orchard := false
 var _gift: Texture2D
 var _direction := 1.0
 
 
-func nod(time: float) -> float:
+func nod(time: float, region: StringName, guest: bool) -> float:
+	if region == &"orchard":
+		# Guest and host take turns, then catch the last apple together.
+		var beat := fmod(time, ROUND_TIME)
+		for i in RELEASE.size():
+			if i != 2 and guest != (i == 0):
+				continue
+			var age: float = beat - RELEASE[i]
+			if age >= -0.5 and age < FALL_TIME + 0.45:
+				var look := smoothstep(-0.5, 0.0, age) - smoothstep(0.0, FALL_TIME, age)
+				var catch := smoothstep(0.45, FALL_TIME, age) - smoothstep(FALL_TIME, FALL_TIME + 0.45, age)
+				return catch - look
+		return 0.0
+	if not guest:
+		time -= 0.8
 	if time < 0:
 		return 0.0
 	var t := fmod(time, 4.0)
@@ -31,6 +51,7 @@ func show_visit(guest: StringName, host: StringName, middle: Vector2, close: boo
 	position = middle
 	_close = close
 	_box = guest == &"pinkie_pie" and host == &"rarity"
+	_orchard = WorldCatalog.region(guest) == &"orchard"
 	_gift = GIFTS.get(guest, HEART)
 	_direction = 1.0 if middle.x > 210 else -1.0
 	_time = time
@@ -43,6 +64,9 @@ func _icon(texture: Texture2D, point: Vector2, width: float) -> void:
 
 func _draw() -> void:
 	var rise := sin(_time * 2.4)
+	if _orchard:
+		_harvest(fmod(_time, ROUND_TIME))
+		return
 	if not _close:
 		_icon(HEART, Vector2(0, -21 + rise), 17)
 		return
@@ -52,7 +76,7 @@ func _draw() -> void:
 	draw_circle(Vector2.ZERO, 17.5, Color("874363"), true, -1, true)
 	draw_circle(Vector2.ZERO, 16.7, Color("fff7ec"), true, -1, true)
 	draw_circle(Vector2.ZERO, 14.8, Color("ffe6ed"), true, -1, true)
-	var t := fmod(_time, 7.5)
+	var t := fmod(_time, ROUND_TIME)
 	var progress := smoothstep(0.4, 2.4, t)
 	var offset := Vector2(_direction * lerpf(-5, 0, progress), -3 * sin(progress * PI))
 	var done := smoothstep(5.8, 6.35, t)
@@ -75,3 +99,44 @@ func _draw() -> void:
 		var angle := i * TAU / 3.0 + _time * 0.55
 		_icon(STAR, Vector2.from_angle(angle) * 19, 5.8 + 1.3 * sin(_time * 4 + i))
 	draw_set_transform(Vector2.ZERO)
+
+
+func _harvest(t: float) -> void:
+	if not _close:
+		_icon(APPLE if t < RELEASE[2] + FALL_TIME else HEART, Vector2(0, -22 + sin(3 * t)), 21)
+		return
+	var size := smoothstep(0, 0.35, t) - smoothstep(7.05, ROUND_TIME, t)
+	if size <= 0.0:
+		return
+	# The branch lifts after each release. The basket answers each landing.
+	var branch := 0.0
+	var bounce := 0.0
+	for drop: float in RELEASE:
+		branch -= 3 * sin(PI * clampf((t - drop) / 0.55, 0, 1))
+		bounce += 2.5 * sin(PI * clampf((t - drop - FALL_TIME) / 0.32, 0, 1))
+	var top := Vector2(0, -79 + branch)
+	draw_set_transform(top, 0, Vector2.ONE * size)
+	draw_texture_rect_region(HARVEST, Rect2(-50, -26, 100, 34), Rect2(0, 0, 300, 102))
+	var base := Vector2(0, -6 + bounce)
+	draw_set_transform(base, 0, Vector2.ONE * size)
+	draw_texture_rect_region(HARVEST, Rect2(-20, -18, 40, 35), Rect2(0, 105, 120, 105))
+	draw_set_transform(Vector2.ZERO)
+	for i in RELEASE.size():
+		var side := _direction * (1 if i == 0 else (-1 if i == 1 else 0))
+		var u := clampf((t - RELEASE[i]) / FALL_TIME, 0, 1)
+		var start := top + Vector2(21 * side, 3 - 2 * side) * size
+		var finish := base + Vector2(side * 6, -13 if i == 2 else -5) * size
+		var p := start.lerp(finish, u * u)
+		p.x = lerpf(start.x, finish.x, smoothstep(0.0, 0.78, u))
+		var width := lerpf(18, 15, u) * size
+		draw_texture_rect_region(HARVEST, Rect2(p - Vector2.ONE * width / 2, Vector2.ONE * width), Rect2(240, 135, 60, 60))
+		var glint := clampf((t - RELEASE[i] - FALL_TIME) / 0.58, 0, 1)
+		if glint > 0 and glint < 1:
+			for sign_x in [-1, 1]:
+				_icon(STAR, finish + Vector2(sign_x * (6 + glint * 5), -14 * glint), 7 * sin(glint * PI))
+	draw_set_transform(base, 0, Vector2.ONE * size)
+	draw_texture_rect_region(HARVEST, Rect2(-20, -18, 40, 35), Rect2(120, 105, 120, 105))
+	draw_set_transform(Vector2.ZERO)
+	var cheer := smoothstep(5.1, 5.55, t) - smoothstep(6.7, 7.0, t)
+	if cheer > 0:
+		_icon(HEART, Vector2(0, -44 - 3 * cheer), 18 * cheer)

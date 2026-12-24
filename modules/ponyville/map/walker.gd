@@ -1,197 +1,166 @@
 extends Node2D
-## Map-scale figures. Each piece samples the original card inside its portrait region.
-## Coordinates below use a 400-unit-wide portrait, with no change to the album art.
-
-const COATS := {
-	&"pinkie_pie": ["f6b6d2", "cd608b", "ed4364"],
-	&"rarity": ["edf3f3", "997aaa", "dfa333"],
-	&"twilight_sparkle": ["d8a6e2", "85528f", "405fae"],
-	&"mayor_mare": ["e3b57d", "946141", "008d92"],
-	&"spike": ["bd85be", "754c86", "e64e39"],
+## A single skinned portrait keeps every contour and accessory from the album.
+## Anchors are percentages of the card crop, never of the source file or screen.
+## Facing, neck, tail root, gap between supporting legs, optional wing hinge.
+const ANCHORS := {
+	&"twilight_sparkle": [-1, Vector2(49, 47), Vector2(32, 54), Vector2(51, 65), Vector2(61, 43)],
+	&"spike": [1, Vector2(53, 56), Vector2(32, 74), Vector2(51, 80)],
+	&"pinkie_pie": [-1, Vector2(40, 49), Vector2(67, 47), Vector2(58, 68)],
+	&"rarity": [-1, Vector2(61, 47), Vector2(35, 57), Vector2(52, 69)],
+	&"mayor_mare": [1, Vector2(43, 52), Vector2(24, 63), Vector2(32, 70)],
+	&"applejack": [1, Vector2(58, 53), Vector2(31, 51), Vector2(42, 69)],
+	&"big_macintosh": [1, Vector2(28, 54), Vector2(48, 36), Vector2(24, 70)],
+	&"granny_smith": [1, Vector2(53, 49), Vector2(24, 61), Vector2(40, 69)],
+	&"babs_seed": [-1, Vector2(40, 52), Vector2(73, 55), Vector2(64, 69)],
+	&"starlight_glimmer": [1, Vector2(65, 50), Vector2(33, 54), Vector2(49, 66)],
+	&"apple_bloom": [1, Vector2(54, 51), Vector2(31, 60), Vector2(31, 72)],
+	&"sweetie_belle": [1, Vector2(60, 53), Vector2(31, 62), Vector2(45, 70)],
+	&"diamond_tiara": [1, Vector2(66, 53), Vector2(36, 62), Vector2(54, 71)],
+	&"snails": [-1, Vector2(49, 47), Vector2(70, 50), Vector2(54, 61)],
+	&"fluttershy": [1, Vector2(61, 52), Vector2(36, 58), Vector2(49, 70), Vector2(46, 51)],
+	&"zecora": [1, Vector2(66, 47), Vector2(29, 55), Vector2(48, 70)],
+	&"maud_pie": [1, Vector2(56, 61), Vector2(32, 49), Vector2(38, 70)],
+	&"discord": [1, Vector2(46, 38), Vector2(43, 77), Vector2(56, 79)],
+	&"rainbow_dash": [-1, Vector2(45, 51), Vector2(70, 49), Vector2(60, 71), Vector2(58, 53)],
+	&"spitfire": [-1, Vector2(32, 60), Vector2(64, 33), Vector2(26, 72), Vector2(43, 43)],
+	&"soarin": [-1, Vector2(38, 57), Vector2(72, 47), Vector2(47, 69), Vector2(50, 49)],
+	&"fleetfoot": [1, Vector2(64, 56), Vector2(32, 58), Vector2(46, 73), Vector2(74, 54)],
+	&"petunia_petals": [1, Vector2(48, 55), Vector2(24, 61), Vector2(33, 69)],
+	&"derpy": [-1, Vector2(42, 53), Vector2(57, 69), Vector2(42, 68), Vector2(58, 54)],
+	&"daisy": [1, Vector2(51, 47), Vector2(30, 60), Vector2(36, 65)],
+	&"daring_do": [1, Vector2(65, 46), Vector2(27, 55), Vector2(30, 66), Vector2(46, 52)],
+	&"sunset_shimmer": [-1, Vector2(42, 47), Vector2(66, 55), Vector2(57, 70)],
+	&"flash_sentry": [-1, Vector2(35, 55), Vector2(70, 52), Vector2(54, 70), Vector2(48, 53)],
+	&"sombra": [-1, Vector2(35, 47), Vector2(70, 54), Vector2(54, 68)],
+	&"nightmare_moon": [-1, Vector2(42, 51), Vector2(68, 51), Vector2(55, 66), Vector2(55, 54)],
+	&"chrysalis": [1, Vector2(72, 51), Vector2(38, 58), Vector2(49, 67), Vector2(57, 52)],
 }
+const FLYING := [&"spitfire", &"soarin", &"fleetfoot", &"daring_do", &"rainbow_dash", &"derpy"]
+const COLUMNS := 20
+const ROWS := 24
 
-var _head: Polygon2D
-var _tail: Polygon2D
-var _wing: Polygon2D
-var _portrait: TextureRect
-var _card: PonyCard
-var _coat: Color
-var _ink: Color
-var _trim: Color
-var _key: ShaderMaterial
-var _step := 0.0
-var _bob := 0.0
-var _greeting := 0.0
+var _body: Bone2D
+var _head: Bone2D
+var _tail: Bone2D
+var _wing: Bone2D
+var _left: Bone2D
+var _right: Bone2D
 var _walking := false
-var _dragon := false
+var _flying := false
+var _facing := -1.0
+var _reach := 0.0
 
 
 func setup(card: PonyCard) -> void:
-	_card = card
-	if not COATS.has(card.id):
-		_portrait = TextureRect.new()
-		_portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		_portrait.size = Vector2(45, 45)
-		_portrait.position = Vector2(-22.5, -42)
-		_portrait.pivot_offset = -_portrait.position
-		AlbumCard.set_portrait(_portrait, card, false)
-		_portrait.material.set_shader_parameter("thumbnail", true)
-		add_child(_portrait)
-		return
-	var colors: Array = COATS[card.id]
-	_coat = Color(colors[0])
-	_ink = Color(colors[1])
-	_trim = Color(colors[2])
-	_key = ShaderMaterial.new()
-	_key.shader = AlbumCard.KEY
-	_key.set_shader_parameter("thumbnail", true)
-	_key.set_shader_parameter("green_screen", card.green_screen)
-	_cut_pieces()
-
-
-func _piece(outline: PackedVector2Array, pivot: Vector2, width: float, behind := false) -> Polygon2D:
-	var piece := Polygon2D.new()
-	var crop := Rect2(_card.portrait_region)
+	var anchors: Array = ANCHORS[card.id]
+	_facing = anchors[0]
+	_flying = card.id in FLYING
+	var crop := Rect2(card.portrait_region)
+	if not crop.has_area():
+		crop = Rect2(Vector2.ZERO, card.portrait.get_size())
+	var size := crop.size * minf(54.0 / crop.size.y, 52.0 / crop.size.x)
+	# Narrow poses need a shorter swing so the grid cannot fold between hooves.
+	_reach = size.x * 0.033
+	var origin := Vector2(-size.x * 0.5, -size.y)
+	var neck: Vector2 = anchors[1] / 100.0
+	var tail: Vector2 = anchors[2] / 100.0
+	var feet: Vector2 = anchors[3] / 100.0
+	var wing: Vector2 = anchors[4] / 100.0 if anchors.size() > 4 else Vector2.ZERO
+	var rig := Skeleton2D.new()
+	rig.name = "Rig"
+	add_child(rig)
+	_body = _bone(rig, "Body", Vector2.ZERO)
+	_head = _bone(_body, "Head", origin + size * neck)
+	_tail = _bone(_body, "Tail", origin + size * tail)
+	_left = _bone(_body, "Left", origin + size * feet - Vector2(5, 0))
+	_right = _bone(_body, "Right", origin + size * feet + Vector2(5, 0))
+	if wing != Vector2.ZERO:
+		_wing = _bone(_body, "Wing", origin + size * wing)
+	var skin := Polygon2D.new()
+	skin.name = "Portrait"
+	skin.texture = card.portrait
+	var key := ShaderMaterial.new()
+	key.shader = AlbumCard.KEY
+	key.set_shader_parameter("green_screen", card.green_screen)
+	key.set_shader_parameter("thumbnail", true)
+	skin.material = key
+	var points := PackedVector2Array()
 	var pixels := PackedVector2Array()
-	for point in outline:
-		pixels.append(crop.position + point * crop.size.x / 400.0)
-	piece.texture = _card.portrait
-	piece.material = _key
-	piece.polygon = outline
-	piece.uv = pixels
-	piece.offset = -pivot
-	piece.scale = Vector2.ONE * width / 400.0
-	piece.show_behind_parent = behind
-	add_child(piece)
-	return piece
+	var cells := []
+	var weights: Array[PackedFloat32Array] = []
+	for bone in [_body, _head, _tail, _left, _right, _wing]:
+		if bone:
+			weights.append(PackedFloat32Array())
+	for y in ROWS + 1:
+		for x in COLUMNS + 1:
+			var uv := Vector2(float(x) / COLUMNS, float(y) / ROWS)
+			points.append(origin + size * uv)
+			pixels.append(crop.position + crop.size * uv)
+			_bind(weights, uv, neck, tail, feet, wing)
+			if x and y:
+				var k := points.size() - 1
+				cells.append(PackedInt32Array([k - COLUMNS - 2, k - COLUMNS - 1, k, k - 1]))
+	skin.polygon = points
+	skin.uv = pixels
+	skin.polygons = cells
+	skin.skeleton = ^"../Rig"
+	var paths := [^"Body", ^"Body/Head", ^"Body/Tail", ^"Body/Left", ^"Body/Right", ^"Body/Wing"]
+	for i in weights.size():
+		skin.add_bone(paths[i], weights[i])
+	add_child(skin)
 
 
-func _cut_pieces() -> void:
-	match _card.id:
-		&"pinkie_pie":
-			_head = _piece([Vector2(20, 0), Vector2(280, 0), Vector2(262, 179), Vector2(243, 204), Vector2(219, 219),
-				Vector2(201, 254), Vector2(162, 256), Vector2(158, 220), Vector2(134, 219),
-				Vector2(140, 200), Vector2(87, 210), Vector2(54, 159), Vector2(23, 136)], Vector2(150, 202), 56)
-			_tail = _piece([Vector2(260, 198), Vector2(276, 142), Vector2(400, 140), Vector2(400, 374),
-				Vector2(313, 368), Vector2(294, 304), Vector2(266, 225)], Vector2(263, 205), 48, true)
-		&"rarity":
-			_head = _piece([Vector2(110, 0), Vector2(337, 0), Vector2(322, 195), Vector2(316, 258),
-				Vector2(273, 270), Vector2(256, 210), Vector2(225, 200), Vector2(177, 181), Vector2(119, 183)], Vector2(237, 201), 55)
-			_tail = _piece([Vector2(34, 176), Vector2(128, 179), Vector2(158, 220), Vector2(144, 239),
-				Vector2(108, 271), Vector2(88, 317), Vector2(53, 376), Vector2(0, 387), Vector2(0, 305)],
-				Vector2(151, 225), 51, true)
-			_tail.scale.x *= -1
-		&"twilight_sparkle":
-			_head = _piece([Vector2(20, 0), Vector2(259, 0), Vector2(256, 82), Vector2(205, 94),
-				Vector2(192, 148), Vector2(160, 182), Vector2(119, 182), Vector2(92, 162),
-				Vector2(87, 118), Vector2(31, 119)], Vector2(151, 175), 58)
-			_tail = _piece([Vector2(0, 149), Vector2(80, 149), Vector2(143, 179), Vector2(140, 210),
-				Vector2(114, 240), Vector2(93, 348), Vector2(0, 319)], Vector2(136, 194), 40, true)
-			_tail.scale.x *= -1
-			_wing = _piece([Vector2(208, 105), Vector2(365, 24), Vector2(381, 156),
-				Vector2(306, 184), Vector2(214, 191)], Vector2(221, 173), 41)
-		&"mayor_mare":
-			_head = _piece([Vector2(67, 0), Vector2(235, 0), Vector2(234, 136), Vector2(202, 167),
-				Vector2(182, 185), Vector2(138, 166), Vector2(106, 174), Vector2(68, 122)], Vector2(162, 166), 60)
-			_head.scale.x *= -1
-			_tail = _piece([Vector2(0, 129), Vector2(79, 129), Vector2(100, 169), Vector2(100, 181), Vector2(79, 222),
-				Vector2(29, 279), Vector2(0, 264)], Vector2(96, 180), 58, true)
-			_tail.scale.x *= -1
-		&"spike":
-			_dragon = true
-			_head = _piece([Vector2(0, 0), Vector2(295, 0), Vector2(291, 220), Vector2(304, 266),
-				Vector2(256, 307), Vector2(201, 318), Vector2(146, 302), Vector2(0, 278)], Vector2(195, 300), 38)
-			_head.scale.x *= -1
-			_tail = _piece([Vector2(0, 315), Vector2(126, 332), Vector2(163, 405),
-				Vector2(112, 468), Vector2(0, 400)], Vector2(135, 425), 43, true)
-			_tail.scale.x *= -1
+func _bone(parent: Node2D, label: String, anchor: Vector2) -> Bone2D:
+	var bone := Bone2D.new()
+	bone.name = label
+	bone.set_autocalculate_length_and_angle(false)
+	bone.position = anchor
+	bone.rest = bone.transform
+	parent.add_child(bone)
+	return bone
+
+
+func _bind(weights: Array[PackedFloat32Array], uv: Vector2, neck: Vector2, tail: Vector2, feet: Vector2, wing: Vector2) -> void:
+	# Gradual transfer between bones on one shared grid. The neck has no cut edge.
+	var head := smoothstep(-0.09, 0.11, neck.y - uv.y) * smoothstep(-0.23, -0.02, (uv.x - neck.x) * _facing)
+	var rest := 1.0 - head
+	if wing != Vector2.ZERO:
+		var flap := rest * smoothstep(0.0, 0.25, wing.y - uv.y) * smoothstep(-0.14, 0.08, (wing.x - uv.x) * _facing)
+		weights[5].append(flap)
+		rest -= flap
+	var sway := rest * smoothstep(0.0, 0.18, (uv.x - tail.x) * signf(tail.x - 0.5)) * smoothstep(-0.24, 0.0, uv.y - tail.y)
+	rest -= sway
+	var feet_weight := rest * smoothstep(feet.y - 0.04, 0.94, uv.y)
+	var right := feet_weight * smoothstep(feet.x - 0.105, feet.x + 0.105, uv.x)
+	weights[0].append(rest - feet_weight)
+	weights[1].append(head)
+	weights[2].append(sway)
+	weights[3].append(feet_weight - right)
+	weights[4].append(right)
 
 
 func pose(at: Vector2, facing: float, stride: float, walking: bool, time: float, nod: float) -> void:
 	position = at
-	var phase := stride if walking else time * 2.2
-	var bob := absf(sin(phase)) * 1.65 if walking else 0.42 * sin(phase)
-	if _portrait:
-		_portrait.position.y = -42.0 - bob
-		_portrait.rotation = 0.05 * cos(phase) - 0.09 * nod
-		return
-	scale.x = -facing
+	scale.x = _facing * facing
 	_walking = walking
-	_step = phase
-	_greeting = nod
-	_bob = bob
-	_head.position = Vector2(-3, -18) if _dragon else Vector2(-9, -23)
-	_head.position.y += 1.4 * nod - bob + 0.7
-	_head.rotation = 0.045 * sin(phase - 0.6) - 0.18 * nod
-	_tail.position = Vector2(4, -10) if _dragon else Vector2(8, -19)
-	_tail.position.y -= bob
-	_tail.rotation = 0.15 * sin(phase - 1.2) + 0.13 * nod
+	var phase := stride if walking else time * 2.0
+	var lift := 0.0
+	if _flying:
+		lift = 3.5 + 1.7 * sin(phase)
+	elif walking:
+		lift = 1.15 * absf(sin(phase))
+	_body.position.y = -lift
+	_head.rotation = _facing * (0.092 * nod + 0.026 * sin(phase + 0.6))
+	_tail.rotation = 0.085 * sin(phase - 1.1) + 0.05 * nod
 	if _wing:
-		_wing.position = Vector2(-2, -17 - bob)
-		_wing.rotation = 0.17 * cos(phase - 0.6) - nod * 0.28
-	queue_redraw()
+		_wing.rotation = _facing * (0.12 if _flying else 0.06) * sin(phase - 0.4)
+	_plant(_left, phase, lift)
+	_plant(_right, phase + PI, lift)
 
 
-func _oval(at: Vector2, radius: Vector2, color: Color) -> void:
-	draw_set_transform(at, 0.0, radius / 25)
-	draw_circle(Vector2.ZERO, 25, color, true, -1, true)
-	draw_set_transform(Vector2.ZERO)
-
-
-func _leg(hip: Vector2, phase: float, far: bool) -> void:
-	# Two feet on the ground through most of the stride. Knees fold on the swing.
-	var dx := cos(phase) * 4.6 if _walking else (3.4 if far else -1.4)
-	var lift := maxf(0, sin(phase)) * 3.8 if _walking else 0.0
-	if not far and hip.x < 0 and not _dragon:
-		lift += 5.5 * _greeting
-		dx -= 4.5 * _greeting
-	var foot := Vector2(hip.x + dx, -0.6 - lift - float(far))
-	var knee := hip.lerp(foot, 0.55) + Vector2(lift * (-0.52 if hip.x < 0 else 0.46), 0)
-	var leg := PackedVector2Array([hip + Vector2(-2.7, -1), knee + Vector2(-2.1, 0),
-		foot + Vector2(-3, -0.8), foot + Vector2(-2.8, 0.35), foot + Vector2(2, 0.35),
-		foot + Vector2(2.5, -0.5), knee + Vector2(2.1, 0), hip + Vector2(2.7, -1)])
-	var fill := _coat.darkened(0.13) if far else _coat
-	draw_colored_polygon(leg, fill)
-	draw_polyline(leg, _ink, 0.78, false)
-
-
-func _arm(centre: Vector2, side: float) -> void:
-	var swing := sin(_step) * 2.7 if _walking else _greeting * 3.2
-	var elbow := centre + Vector2(side * 6.4, -3.2)
-	var hand := elbow + Vector2(-3.2 + swing * side, 5.0 - 4.2 * _greeting)
-	draw_line(elbow, hand, _ink, 4.6)
-	draw_line(elbow, hand, _coat, 3.5)
-	_oval(hand, Vector2(2.5, 2.2), _ink)
-	_oval(hand, Vector2(1.9, 1.7), _coat)
-
-
-func _draw() -> void:
-	if not _head:
-		return
-	var centre := Vector2(0, -15 - _bob)
-	if _dragon:
-		_leg(centre + Vector2(3, 5), _step, true)
-		_leg(centre + Vector2(-3, 5), _step + PI, false)
-		_oval(centre, Vector2(8, 10), _ink)
-		_oval(centre, Vector2(7, 9), _coat)
-		_oval(centre + Vector2(-2, 1), Vector2(4, 7), Color("dcf3a5"))
-		_arm(centre, -1)
-		_arm(centre, 1)
-		draw_line(centre + Vector2(-6, -2), centre + Vector2(6, -2), _trim, 3.0)
-		_oval(centre + Vector2(-2, -2), Vector2(1.6, 1.6), Color("ffdb67"))
-		return
-	_leg(centre + Vector2(-6, 1), _step + PI, true)
-	_leg(centre + Vector2(6, 1), _step + 1.5 * PI, true)
-	_oval(centre, Vector2(11.9, 7.9), _ink)
-	_oval(centre, Vector2(11.0, 7.0), _coat)
-	_leg(centre + Vector2(-6, 2), _step, false)
-	_leg(centre + Vector2(6, 2), _step + 0.5 * PI, false)
-	_oval(centre + Vector2(6, 2), Vector2(4, 4.7), _coat)
-	_oval(centre + Vector2(-7, -4), Vector2(6.7, 9.5), _ink)
-	_oval(centre + Vector2(-7, -4), Vector2(6, 9.0), _coat)
-	draw_arc(centre + Vector2(-7, -7), 7.0, 0.16, 2.6, 14, _trim, 2.8)
-	_oval(centre + Vector2(-9, 0), Vector2(1.55, 1.55), Color("fff3a0"))
-	_oval(centre + Vector2(6, -2), Vector2(1.3, 1.6), _trim)
-	_oval(centre + Vector2(8, -0.7), Vector2(1, 1.2), Color("ffeb9e"))
+func _plant(leg: Bone2D, phase: float, lift: float) -> void:
+	var step := Vector2.ZERO
+	if _walking and not _flying:
+		step.x = -_facing * _reach * cos(phase)
+		step.y = lift - 2.55 * maxf(0.0, sin(phase))
+	leg.position = leg.rest.origin + step

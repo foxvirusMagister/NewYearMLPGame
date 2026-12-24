@@ -2,6 +2,7 @@ extends Node2D
 ## Visitors use the same path and porch entrances as the painted streets.
 
 const LANDMARKS := preload("res://modules/ponyville/map/landmarks.svg")
+const ORCHARD := preload("orchard.svg")
 const DOORS := [
 	Vector2(210, 146), Vector2(347, 176), Vector2(350, 318), Vector2(345, 454),
 	Vector2(210, 503), Vector2(75, 454), Vector2(70, 318), Vector2(73, 176),
@@ -19,10 +20,17 @@ const PORCHES := {
 	1: Vector2(302, 185), 3: Vector2(300, 394), 5: Vector2(120, 394),
 	6: Vector2(106, 333), 7: Vector2(118, 185),
 }
+const FARM_ROAD := [
+	Vector2(210, 160), Vector2(253, 204), Vector2(295, 342), Vector2(253, 461),
+	Vector2(210, 488), Vector2(167, 461), Vector2(125, 342), Vector2(167, 204),
+]
+const FARM_PORCHES := {
+	1: Vector2(311, 213), 3: Vector2(311, 469), 5: Vector2(109, 469), 7: Vector2(109, 213),
+}
 # Sky, grass, leaf shade, path and central illustration.
 const PALETTES := {
 	&"ponyville": ["b98cde", "c6e7a0", "66af8a", "ffdfa4", 0],
-	&"orchard": ["ffac8c", "ffdf95", "a7b863", "ffe5bb", 1],
+	&"orchard": ["ffac8c", "eedf91", "8bb867", "ffd292", 1],
 	&"school": ["78c3ed", "a9e3b1", "4db0a1", "fff0bc", 2],
 	&"forest": ["563f80", "72ad97", "386277", "d9c58f", 3],
 	&"clouds": ["609ee5", "dcfaff", "9fb6ef", "fffef4", 4],
@@ -44,12 +52,17 @@ var _garlands := 0
 var _decor: Array[StringName] = []
 var _icons: Dictionary[StringName, Texture2D] = {}
 var _rng := RandomNumberGenerator.new()
+@onready var _bridges: Array[Sprite2D] = [$West, $East]
 
 
 func _build_roads() -> void:
 	route.clear_points()
 	distances.clear()
-	var points := SQUARE if region == &"ponyville" else STOPS
+	var points := STOPS
+	if region == &"ponyville":
+		points = SQUARE
+	elif region == &"orchard":
+		points = FARM_ROAD
 	for i in points.size() + 1:
 		var tangent: Vector2 = (points[(i + 1) % 8] - points[(i - 1) % 8]) * 0.18
 		route.add_point(points[i % 8], -tangent, tangent)
@@ -57,6 +70,8 @@ func _build_roads() -> void:
 
 
 func porch(slot: int) -> Vector2:
+	if region == &"orchard":
+		return FARM_PORCHES[slot]
 	return PORCHES[slot] if region == &"ponyville" else STOPS[slot]
 
 
@@ -65,15 +80,28 @@ func path_between(origin: int, destination: int) -> Curve2D:
 	var length := route.get_baked_length()
 	var start := distances[origin]
 	var arc := wrapf(distances[destination] - start, -0.5 * length, 0.5 * length)
-	var travel := absf(arc) - (0.0 if region == &"ponyville" else 39.0)
+	var has_porch := region in [&"ponyville", &"orchard"]
+	var travel := absf(arc) - (0.0 if has_porch else 39.0)
 	var path := Curve2D.new()
-	if region == &"ponyville":
+	if has_porch:
 		path.add_point(porch(origin))
 	var segments := ceili(travel / 5.0)
 	for i in segments + 1:
 		var offset := start + signf(arc) * travel * i / segments
 		path.add_point(route.sample_baked(wrapf(offset, 0.0, length), true))
 	return path
+
+
+func crossing(at: Vector2, phase: float) -> Vector2:
+	# Only the deck under the guest dips. Keep hooves and shadow on its surface.
+	for bridge in _bridges:
+		var centre: Vector2 = FARM_ROAD[6 if bridge == $West else 2]
+		var weight := 1.0 - smoothstep(5.0, 29.0, at.distance_to(centre))
+		var dip := weight * (1.45 + cos(2 * phase))
+		bridge.position = centre + Vector2(0, dip)
+		bridge.rotation = weight * 0.045 * sin(phase)
+		at.y += dip
+	return at
 
 
 func _ready() -> void:
@@ -87,6 +115,10 @@ func paint(area: StringName, slots: Array, decor: Array[StringName], dressed: in
 	if region != area:
 		region = area
 		_build_roads()
+		for bridge in _bridges:
+			bridge.visible = region == &"orchard"
+	if region == &"orchard":
+		crossing(Vector2.ZERO, 0)
 	_garlands = dressed if area == &"ponyville" else 0
 	_slots = slots
 	_decor = decor
@@ -154,11 +186,21 @@ func _roads(color: Color) -> void:
 		for slot: int in _slots:
 			var end: Vector2 = DOORS[slot] - Vector2(0, 12)
 			var start := route.sample_baked(distances[slot])
-			if region == &"ponyville" and PORCHES.has(slot):
+			if region == &"orchard" or (region == &"ponyville" and PORCHES.has(slot)):
 				draw_polyline([start, porch(slot), end], stroke, width * 0.72, true)
 				draw_circle(start, width * 0.57, stroke, true, -1, true)
 			else:
 				draw_line(start, end, stroke, width * 0.69, true)
+	if region == &"orchard":
+		# Twin wheel tracks on the same curves that guide the walkers.
+		for side in [-6, 6]:
+			var track := PackedVector2Array()
+			for i in range(0, ceili(route.get_baked_length()), 4):
+				var t := route.sample_baked_with_rotation(i, true)
+				track.append(t.origin + t.y * side)
+			track.append(track[0])
+			draw_polyline(track, Color("dd965c80"), 2.0, true)
+		return
 	for i in range(0, int(route.get_baked_length()), 15):
 		var p := route.sample_baked(i)
 		draw_line(p, route.sample_baked(i + 5), Color.WHITE * Color(1, 1, 1, 0.67), 2.2, true)
@@ -173,10 +215,13 @@ func _draw() -> void:
 	_skyline(Color(palette[0]), Color(palette[1]), foliage)
 	_hedges(foliage)
 	_roads(Color(palette[3]))
-	var cell: int = palette[4]
-	var source := Rect2((cell % 3) * 360, floori(cell / 3.0) * 360, 360, 360)
-	var tint := Color("cceaff") if region == &"crystal" else Color.WHITE
-	draw_texture_rect_region(LANDMARKS, Rect2(147, 212, 126, 126), source, tint)
+	if region == &"orchard":
+		draw_texture_rect(ORCHARD, Rect2(0, 0, 420, 600), false)
+	else:
+		var cell: int = palette[4]
+		var source := Rect2((cell % 3) * 360, floori(cell / 3.0) * 360, 360, 360)
+		var tint := Color("cceaff") if region == &"crystal" else Color.WHITE
+		draw_texture_rect_region(LANDMARKS, Rect2(147, 212, 126, 126), source, tint)
 	for i in _garlands:
 		var centre := 70 + 140 * i
 		draw_arc(Vector2(centre, -102), 126, 0.98, 2.16, 24, Color("fff5bf"), 2, true)
