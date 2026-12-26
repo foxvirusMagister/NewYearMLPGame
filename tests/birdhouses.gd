@@ -141,6 +141,7 @@ func _run() -> void:
 	await _choose(town, CATALOG.title(ID))
 	await _capture("09-inspect")
 	await _choose(town, "Поставить скворечник")
+	await _choose(town, "Подтвердить место")
 	_check(session.placed_birdhouse(&"school") == ID and session.item_count(ID) == 0, "Placed design changed or duplicated.")
 	await _capture("10-map")
 	town._door(&"apple_bloom")
@@ -244,7 +245,7 @@ func _legacy(cards: Array[PonyCard]) -> void:
 	_check(session.item_count(CATALOG.DEFAULT) == 2 and session.placed_birdhouse(&"ponyville") == CATALOG.DEFAULT, "Legacy birdhouses lost.")
 	_check(is_equal_approx(session.clock.hour, 19.5), "Migration lost world hour.")
 	_check(session.remove_item(&"birdhouse", &"ponyville") and session.item_count(CATALOG.DEFAULT) == 3, "Legacy placement could not be removed.")
-	_check(STORE.new(path).read().version == 3, "Save version did not upgrade.")
+	_check(STORE.new(path).read().version == 4, "Save version did not upgrade.")
 	DirAccess.remove_absolute(path)
 
 

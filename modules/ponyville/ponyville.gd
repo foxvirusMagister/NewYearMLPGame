@@ -5,6 +5,7 @@ const Activity := preload("activities/activity.gd")
 const GAME := preload("activities/activity.tscn")
 const HEADING := preload("activities/heading.tscn")
 const Journey := preload("journey.gd")
+const BirdStory := preload("birdhouses/story.gd")
 const SpringBall := preload("ball/spring_ball.gd")
 
 @onready var page: TownPage = %Page
@@ -12,6 +13,7 @@ const SpringBall := preload("ball/spring_ball.gd")
 @onready var music := $Music
 @onready var journey := Journey.new(self)
 @onready var ball := SpringBall.new(self)
+@onready var bird_story := BirdStory.new(self)
 
 var region := &"ponyville"
 var _residents: Dictionary[StringName, Button] = {}
@@ -36,6 +38,7 @@ func _ready() -> void:
 	%Bag.pressed.connect(journey.bag)
 	%Table.pressed.connect(_door.bind(&"table"))
 	%Photos.pressed.connect(ball.gallery.bind(show_map))
+	%Postcard.pressed.connect(bird_story.open)
 	%Sound.pressed.connect(_sound)
 	%Time.toggled.connect(_toggle_time)
 	%Album.pressed.connect(leave_requested.emit)
@@ -111,6 +114,8 @@ func _refresh(_id: StringName = &"") -> void:
 
 
 func _hint() -> void:
+	%Postcard.visible = session.can_view_bird_postcard() or (region == &"school" and session.can_read_bird_story())
+	%Postcard.text = "Открытки" if session.can_view_bird_postcard() else "История"
 	var visit := session.visit(region)
 	%Watch.visible = not visit.is_empty()
 	if not visit.is_empty():
@@ -122,6 +127,9 @@ func _hint() -> void:
 			if visit.guest == &"pinkie_pie" and visit.host == &"rarity":
 				guest = "Пинки Пай и Рарити"
 				action = "Выбирают бант для кексов"
+			elif region == &"school":
+				guest = "Рисуют меловое солнце"
+				action = "Вместе дорисовывают лучики"
 			elif region == &"orchard":
 				guest = "Ловят яблоки вдвоём"
 				action = "Еда в сумке не тратится"
@@ -135,6 +143,9 @@ func _hint() -> void:
 		%Welcome.text = "За общим столом можно собрать еду.\nНовые друзья ждут в конвертах альбома."
 	elif region == &"ponyville" and session.level_of(&"rarity") and not session.can_view_photos():
 		%Welcome.text = "В бутике Рарити готовятся к балу.\nГотово нарядов  ·  %d из 3" % session.dressed_count()
+	elif region == &"school" and session.can_read_bird_story() and not session.can_view_bird_postcard():
+		%Welcome.text = "У скворечника ждёт Эппл Блум.
+Коснись кнопки «История»."
 	elif WorldCatalog.HOSTS[region].filter(func(id): return session.level_of(id) > 0).size() >= 2:
 		%Welcome.text = "Выбери друга в разделе «Жители»,\nчтобы сходить в гости к соседям."
 

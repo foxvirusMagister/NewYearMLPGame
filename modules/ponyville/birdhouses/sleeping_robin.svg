@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 96 96" stroke-linecap="round" stroke-linejoin="round">
+ <defs>
+  <linearGradient id="back" x2=".2" y2="1"><stop stop-color="#dfbc91"/><stop offset="1" stop-color="#94634f"/></linearGradient>
+  <linearGradient id="breast" x2=".16" y2="1"><stop stop-color="#ffd59f"/><stop offset="1" stop-color="#e9966e"/></linearGradient>
+ </defs>
+ <path d="M37 73l-1 13m15-13 2 13M30 87l6-3 7 3m4 0 6-3 7 3" fill="none" stroke="#8c5944" stroke-width="2.8"/>
+ <path d="M27 58Q12 50 6 55Q11 69 29 70Z" fill="#ad785b" stroke="#754d43" stroke-width="2"/>
+ <path d="M18 57Q16 32 41 24Q65 15 79 31Q92 45 80 67Q64 85 38 78Q20 74 18 57Z" fill="url(#back)" stroke="#754d43" stroke-width="2.3"/>
+ <path d="M76 40Q87 53 73 70Q63 82 48 77Q35 72 42 57Q51 46 76 40Z" fill="url(#breast)" stroke="#b8775c" stroke-width="1.2"/>
+ <path d="M26 50Q28 39 44 43Q58 47 62 61Q47 75 32 68Q22 64 26 50Z" fill="#bd926c" stroke="#8b5a48" stroke-width="2"/>
+ <path d="M31 53q10-2 17 7m-13 2 13 4" stroke="#f1cda8" stroke-width="1.8" fill="none"/>
+ <path d="M45 39Q50 20 68 23Q83 24 83 40Q81 55 65 58Q50 54 45 39Z" fill="url(#back)" stroke="#754d43" stroke-width="2"/>
+ <path d="M61 35q5 5 10 0" fill="none" stroke="#513e40" stroke-width="2.8"/>
+ <path d="M54 46l-10 5 12 3z" fill="#e4b979" stroke="#9e684e" stroke-width="1.6"/>
+ <path d="M54 30q6-5 12-4" stroke="#f3d9b2" stroke-width="2.5" fill="none"/>
+</svg>

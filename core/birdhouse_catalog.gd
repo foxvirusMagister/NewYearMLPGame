@@ -16,6 +16,18 @@ const PALETTE_NAMES := [
 const DECORS := [&"carved", &"flower", &"star", &"bow"]
 const DECOR_NAMES := ["Резьба", "Цветок", "Звезда", "Бантик"]
 const DEFAULT := &"birdhouse_apple_original_carved"
+const SCHOOL_SITES := {
+	&"tree": "У клубного дерева", &"garden": "У цветочной клумбы", &"fence": "У школьной ограды",
+}
+const OTHER_SITES := {&"path": "У дорожки"}
+
+
+static func sites(region: StringName) -> Dictionary:
+	return SCHOOL_SITES if region == &"school" else OTHER_SITES
+
+
+static func default_site(region: StringName) -> StringName:
+	return sites(region).keys()[0]
 
 
 static func encode(model: int, palette: int, decor: int) -> int:

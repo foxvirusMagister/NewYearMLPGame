@@ -4,6 +4,7 @@ extends Control
 signal selected(host_id: StringName)
 signal resident_selected(id: StringName)
 signal follow_changed
+signal site_selected(site: StringName)
 
 const Landscape := preload("res://modules/ponyville/map/landscape.gd")
 const Walker := preload("walker.gd")
@@ -35,6 +36,9 @@ const HOMES := {
 }
 
 var _session: GameSession
+var simulate_world := true
+var _preview_design := &""
+var _preview_site := &""
 var _daylight_hour := -1.0
 var _region: StringName
 var _doors: Dictionary[StringName, Button] = {}
@@ -76,10 +80,10 @@ func _ready() -> void:
 	_update_camera()
 
 
-func setup(session: GameSession) -> void:
+func setup(session: GameSession, area := &"ponyville") -> void:
 	_session = session
 	_session.world_changed.connect(_refresh)
-	show_region(&"ponyville")
+	show_region(area)
 
 
 func show_region(region: StringName) -> void:
@@ -108,7 +112,9 @@ func show_region(region: StringName) -> void:
 		button.mouse_filter = MOUSE_FILTER_IGNORE
 		button.size = Vector2(112, 112)
 		button.pivot_offset = Vector2(56, 98)
-		button.position = Landscape.DOORS[HOMES[id][0]] - button.pivot_offset
+		button.position = (Landscape.SchoolPaths.DOORS[HOMES[id][0]] if region == &"school" else Landscape.DOORS[HOMES[id][0]]) - button.pivot_offset
+		if not _preview_design.is_empty():
+			button.focus_mode = FOCUS_NONE
 		button.focus_entered.connect(_reveal_focus.bind(id))
 		button.focus_exited.connect(_clear_focus)
 		button.pressed.connect(_select_house.bind(id))
@@ -139,7 +145,9 @@ func _refresh() -> void:
 				%Visitors.add_child(art)
 				_portraits[id] = art
 		button.queue_redraw()
-	_land.paint(_region, slots, _session.placed_items(_region), _session.dressed_count())
+	var site := _session.birdhouse_site(_region) if _preview_design.is_empty() else _preview_site
+	_land.paint(_region, slots, _session.placed_items(_region), _session.dressed_count(), site, _preview_design)
+	_land.update_bird(_session.clock.hour, _elapsed)
 	_update_daylight(true)
 	if _visit.is_empty():
 		_path = null
@@ -222,13 +230,15 @@ func _update_daylight(force := false) -> void:
 func _process(delta: float) -> void:
 	if not _session:
 		return
-	if not is_visible_in_tree():
-		_session.clock.fast = false
-	_session.advance_clock(delta)
-	_session.tick_visits(delta)
+	if simulate_world:
+		if not is_visible_in_tree():
+			_session.clock.fast = false
+		_session.advance_clock(delta)
+		_session.tick_visits(delta)
 	if is_visible_in_tree():
 		_update_daylight()
 		_elapsed += delta
+		_land.update_bird(_session.clock.hour, _elapsed)
 		$World/NightDetails.present(_region, _daylight.lamplight, _elapsed)
 		_visit = _session.visit(_region)
 		_update_residents(delta)
@@ -379,8 +389,8 @@ func _position_sign() -> void:
 		return
 	var door := _doors[_focused_home]
 	var top := _world.transform * (door.position + Vector2(door.size.x * 0.5, 0))
-	var y := top.y - _sign.size.y - 6
-	_sign.visible = y >= 4 and top.y < size.y - 58 and top.x > 0 and top.x < size.x
+	var y := maxf(4.0, top.y - _sign.size.y - 6)
+	_sign.visible = top.y >= 0 and top.y < size.y - 58 and top.x > 0 and top.x < size.x
 	_sign.position = Vector2(clampf(top.x - _sign.size.x * 0.5, 6, size.x - _sign.size.x - 6), y).round()
 
 
@@ -428,6 +438,13 @@ func _select_house(id: StringName) -> void:
 
 
 func _tap(screen_point: Vector2) -> void:
+	if not _preview_design.is_empty():
+		var world_point := _world.transform.affine_inverse() * screen_point
+		for site: StringName in BirdhouseCatalog.sites(_region):
+			if world_point.distance_to(_land.site_point(site)) <= 35:
+				site_selected.emit(site)
+				return
+		return
 	var matches: Array[StringName] = []
 	for id in _positions:
 		var p := _positions[id] - Vector2(0, 22 if _close_up else 0)
@@ -517,3 +534,10 @@ func _drag(index: int, point: Vector2) -> void:
 		_dragged = true
 		_world.position += point - before
 		_update_camera()
+
+
+func preview_birdhouse(item: StringName, site: StringName) -> void:
+	_preview_design = item
+	_preview_site = site
+	if _session:
+		_refresh()

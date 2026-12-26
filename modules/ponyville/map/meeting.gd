@@ -22,6 +22,7 @@ var _time := 0.0
 var _close := false
 var _box := false
 var _orchard := false
+var _school := false
 var _gift: Texture2D
 var _direction := 1.0
 
@@ -39,6 +40,9 @@ func nod(time: float, region: StringName, guest: bool) -> float:
 				var catch := smoothstep(0.45, FALL_TIME, age) - smoothstep(FALL_TIME, FALL_TIME + 0.45, age)
 				return catch - look
 		return 0.0
+	if region == &"school":
+		var beat := fmod(time + (0.0 if guest else 1.2), 2.4)
+		return smoothstep(0.0, 0.3, beat) - smoothstep(0.3, 0.9, beat)
 	if not guest:
 		time -= 0.8
 	if time < 0:
@@ -52,6 +56,7 @@ func show_visit(guest: StringName, host: StringName, middle: Vector2, close: boo
 	_close = close
 	_box = guest == &"pinkie_pie" and host == &"rarity"
 	_orchard = WorldCatalog.region(guest) == &"orchard"
+	_school = WorldCatalog.region(guest) == &"school"
 	_gift = GIFTS.get(guest, HEART)
 	_direction = 1.0 if middle.x > 210 else -1.0
 	_time = time
@@ -66,6 +71,9 @@ func _draw() -> void:
 	var rise := sin(_time * 2.4)
 	if _orchard:
 		_harvest(fmod(_time, ROUND_TIME))
+		return
+	if _school:
+		_chalk_sun(fmod(_time, ROUND_TIME))
 		return
 	if not _close:
 		_icon(HEART, Vector2(0, -21 + rise), 17)
@@ -140,3 +148,19 @@ func _harvest(t: float) -> void:
 	var cheer := smoothstep(5.1, 5.55, t) - smoothstep(6.7, 7.0, t)
 	if cheer > 0:
 		_icon(HEART, Vector2(0, -44 - 3 * cheer), 18 * cheer)
+
+
+func _chalk_sun(t: float) -> void:
+	var centre := Vector2(0, -79 if _close else -22)
+	var radius := 12.0 if _close else 8.0
+	draw_circle(centre, radius + 6, Color("fff5d5e0"), true, -1, true)
+	var chalk := Color("eeb660")
+	draw_arc(centre, radius * 0.52, -PI * 0.5, -PI * 0.5 + TAU * smoothstep(0.0, 1.1, t), 28, chalk, 2.3, true)
+	for i in 8:
+		var length := smoothstep(1.0 + i * 0.57, 1.45 + i * 0.57, t)
+		var dir := Vector2.from_angle(i * TAU / 8.0)
+		var start := centre + dir * radius * 0.72
+		draw_line(start, start + dir * radius * 0.38 * length, chalk, 2.2, true)
+	if t > 5.7:
+		var shine := sin(PI * smoothstep(5.7, 7.5, t))
+		_icon(STAR, centre + Vector2(radius, -radius), 12 * shine)

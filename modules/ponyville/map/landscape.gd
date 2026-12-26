@@ -4,6 +4,13 @@ extends Node2D
 const BirdhouseArt := preload("../birdhouses/birdhouse_view.gd")
 const LANDMARKS := preload("res://modules/ponyville/map/landmarks.svg")
 const ORCHARD := preload("orchard.svg")
+const SCHOOL := preload("school.svg")
+const SchoolPaths := preload("school_paths.gd")
+const ResidentBird := preload("../birdhouses/resident_bird.gd")
+const SCHOOL_SITES := {
+	&"tree": Vector2(210, 235), &"garden": Vector2(174, 372), &"fence": Vector2(210, 503),
+}
+const PATH_SITE := Vector2(36, 220)
 const DOORS := [
 	Vector2(210, 146), Vector2(347, 176), Vector2(350, 318), Vector2(345, 454),
 	Vector2(210, 503), Vector2(75, 454), Vector2(70, 318), Vector2(73, 176),
@@ -53,6 +60,10 @@ var _garlands := 0
 var _decor: Array[StringName] = []
 var _birdhouse: BirdhouseArt
 var _birdhouse_id := &""
+var _birdhouse_site := &""
+var _preview := false
+var _bird: ResidentBird
+var _school := SchoolPaths.new()
 var _icons: Dictionary[StringName, Texture2D] = {}
 var _rng := RandomNumberGenerator.new()
 @onready var _bridges: Array[Sprite2D] = [$West, $East]
@@ -72,13 +83,21 @@ func _build_roads() -> void:
 		distances.append(route.get_baked_length())
 
 
+func door(slot: int) -> Vector2:
+	return SchoolPaths.DOORS[slot] if region == &"school" else DOORS[slot]
+
+
 func porch(slot: int) -> Vector2:
+	if region == &"school":
+		return SchoolPaths.PORCHES[slot]
 	if region == &"orchard":
 		return FARM_PORCHES[slot]
 	return PORCHES[slot] if region == &"ponyville" else STOPS[slot]
 
 
 func path_between(origin: int, destination: int) -> Curve2D:
+	if region == &"school":
+		return _school.path_between(origin, destination)
 	# Leave the porch, take the shorter arc around the landmark and stop beside the host.
 	var length := route.get_baked_length()
 	var start := distances[origin]
@@ -114,7 +133,7 @@ func _ready() -> void:
 		_icons[item] = load("res://modules/ponyville/items/%s.svg" % item)
 
 
-func paint(area: StringName, slots: Array, decor: Array[StringName], dressed: int) -> void:
+func paint(area: StringName, slots: Array, decor: Array[StringName], dressed: int, site := &"", preview := &"") -> void:
 	if region != area:
 		region = area
 		_build_roads()
@@ -125,31 +144,65 @@ func paint(area: StringName, slots: Array, decor: Array[StringName], dressed: in
 	_garlands = dressed if area == &"ponyville" else 0
 	_slots = slots
 	_decor = decor
-	_update_birdhouse()
+	_preview = not preview.is_empty()
+	_birdhouse_site = site if not site.is_empty() else BirdhouseCatalog.default_site(region)
+	_update_birdhouse(preview)
 	queue_redraw()
 
 
-func _update_birdhouse() -> void:
-	var chosen := &""
-	for item in _decor:
-		if BirdhouseCatalog.is_design(item):
-			chosen = item
-			break
-	if chosen == _birdhouse_id:
-		return
-	_birdhouse_id = chosen
+func site_point(site: StringName) -> Vector2:
+	return SCHOOL_SITES.get(site, PATH_SITE) if region == &"school" else PATH_SITE
+
+
+func _update_birdhouse(preview: StringName) -> void:
+	var chosen := preview
 	if chosen.is_empty():
+		for item in _decor:
+			if BirdhouseCatalog.is_design(item):
+				chosen = item
+				break
+	if chosen.is_empty():
+		_birdhouse_id = &""
 		if is_instance_valid(_birdhouse):
 			_birdhouse.hide()
 		return
 	if not is_instance_valid(_birdhouse):
 		_birdhouse = BirdhouseArt.new()
 		add_child(_birdhouse)
-		_birdhouse.position = Vector2(9, 190)
 		_birdhouse.size = Vector2(54, 60)
-	var design := BirdhouseCatalog.design(chosen)
-	_birdhouse.configure(design.x, design.y, design.z)
+		_bird = ResidentBird.new()
+		_birdhouse.add_child(_bird)
+	if chosen != _birdhouse_id:
+		_birdhouse_id = chosen
+		var design := BirdhouseCatalog.design(chosen)
+		_birdhouse.configure(design.x, design.y, design.z)
+	_birdhouse.position = site_point(_birdhouse_site) - _birdhouse.size / 2
+	_bird.visible = not _preview
 	_birdhouse.show()
+
+
+func update_bird(hour: float, elapsed: float) -> void:
+	if is_instance_valid(_bird) and _birdhouse.visible and _bird.visible:
+		_bird.present(hour, elapsed)
+
+
+func _school_roads(color: Color) -> void:
+	var shade := color.lerp(Color("8f5466"), 0.29)
+	for i in 3:
+		var stroke: Color = [shade, color.lightened(0.38), color][i]
+		var width: float = [31.0, 27.0, 21.0][i]
+		for loop in _school.loops:
+			draw_polyline(loop.get_baked_points(), stroke, width, true)
+		for slot: int in _slots:
+			var start := _school.junction(slot)
+			draw_polyline([start, porch(slot), door(slot) - Vector2(0, 12)], stroke, width * 0.72, true)
+			draw_circle(start, width * 0.52, stroke, true, -1, true)
+		draw_circle(SchoolPaths.CROSS, width * 0.62, stroke, true, -1, true)
+	for loop in _school.loops:
+		for i in range(10, int(loop.get_baked_length()) - 10, 15):
+			var point := loop.sample_baked(i)
+			if point.distance_to(SchoolPaths.CROSS) > 25:
+				draw_line(point, loop.sample_baked(i + 5), Color("ffffffa2"), 2, true)
 
 
 func _skyline(sky: Color, lawn: Color, foliage: Color) -> void:
@@ -196,6 +249,9 @@ func _hedges(foliage: Color) -> void:
 
 
 func _roads(color: Color) -> void:
+	if region == &"school":
+		_school_roads(color)
+		return
 	var points := route.get_baked_points()
 	var shade := color.lerp(Color("8f5466"), 0.29)
 	for i in 3:
@@ -236,6 +292,8 @@ func _draw() -> void:
 	_roads(Color(palette[3]))
 	if region == &"orchard":
 		draw_texture_rect(ORCHARD, Rect2(0, 0, 420, 600), false)
+	elif region == &"school":
+		draw_texture_rect(SCHOOL, Rect2(0, 0, 420, 600), false)
 	else:
 		var cell: int = palette[4]
 		var source := Rect2((cell % 3) * 360, floori(cell / 3.0) * 360, 360, 360)
@@ -251,3 +309,13 @@ func _draw() -> void:
 	for item in _decor:
 		if DISPLAYS.has(item):
 			draw_texture_rect(_icons[item], Rect2(DISPLAYS[item] - Vector2(20, 20), Vector2(40, 40)), false)
+
+	if _preview:
+		for site: StringName in BirdhouseCatalog.sites(region):
+			var centre := site_point(site)
+			var selected := site == _birdhouse_site
+			draw_circle(centre, 34, Color("fff7dbb8") if selected else Color("fff7df95"), true, -1, true)
+			draw_arc(centre, 34, 0, TAU, 48, Color("b76b83") if selected else Color("fff9e9"), 3, true)
+			if not selected:
+				draw_line(centre - Vector2(9, 0), centre + Vector2(9, 0), Color("a9607f"), 3, true)
+				draw_line(centre - Vector2(0, 9), centre + Vector2(0, 9), Color("a9607f"), 3, true)

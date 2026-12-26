@@ -1,7 +1,7 @@
 extends RefCounted
 ## One complete save per transaction, including both sides of a reward or purchase.
 
-const VERSION := 3
+const VERSION := 4
 const Birdhouses := preload("res://core/birdhouse_catalog.gd")
 
 var _path: String
@@ -19,10 +19,10 @@ func read() -> Dictionary:
 	if json.parse(FileAccess.get_file_as_string(_path)) == OK and json.data is Dictionary:
 		var data: Dictionary = json.data
 		var version: Variant = data.get("version")
-		if (version == 1 or version == 2 or version == VERSION) and _has_required_fields(data):
+		if (version == 1 or version == 2 or version == 3 or version == VERSION) and _has_required_fields(data):
 			if data.version == 1:
 				_migrate_ribbons(data)
-			if version < VERSION:
+			if version < 3:
 				_migrate_birdhouses(data)
 			return data
 	# Do not overwrite an unreadable save or a newer format with an empty album.
@@ -70,7 +70,7 @@ func _migrate_birdhouses(data: Dictionary) -> void:
 		var items: Variant = data.placements[region]
 		if items is Array and "birdhouse" in items:
 			items[items.find("birdhouse")] = Birdhouses.DEFAULT
-	data.version = VERSION
+	data.version = 3
 
 
 func write(state: Dictionary) -> bool:

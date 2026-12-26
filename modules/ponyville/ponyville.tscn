@@ -167,6 +167,13 @@ theme_type_variation = &"AlbumTab"
 size_flags_horizontal = 3
 text = "Мои фото"
 
+[node name="Postcard" type="Button" parent="Canvas/World/Tools"]
+unique_name_in_owner = true
+visible = false
+theme_type_variation = &"AlbumTab"
+size_flags_horizontal = 3
+text = "Открытки"
+
 [node name="Sound" type="Button" parent="Canvas/World/Tools"]
 unique_name_in_owner = true
 theme_type_variation = &"AlbumTab"

@@ -2,6 +2,7 @@ extends RefCounted
 ## The basket is a draft until the explicit departure. Only GameSession spends food.
 
 const BirdhouseArt := preload("birdhouses/birdhouse_view.gd")
+const MAP := preload("map/map.tscn")
 const BASKET := preload("basket.tscn")
 const RIBBON_CHOICE := preload("ribbon_choice.tscn")
 const DISCOVERIES := preload("discoveries.tscn")
@@ -179,16 +180,54 @@ func _inspect_birdhouse(item: StringName) -> void:
 	page.label("В сумке · %d" % session.item_count(item), 19, true)
 	_source(&"birdhouse")
 	page.label(WorldCatalog.MAPS[location], 19, true)
-	var hint: Label
 	if placed:
-		hint = page.label("Домик вернётся в сумку.")
-		page.button("Снять скворечник", _place.bind(item, location, true, hint), true)
-	elif not current.is_empty():
-		hint = page.label("Прежний домик вернётся в сумку.")
-		page.button("Заменить скворечник", _place.bind(item, location, false, hint), true).disabled = session.item_count(item) < 1
+		page.label("Стоит %s." % BirdhouseCatalog.sites(location)[session.birdhouse_site(location)].to_lower())
+		if BirdhouseCatalog.sites(location).size() > 1:
+			page.button("Переставить скворечник", _preview_birdhouse.bind(item), true)
+		var hint := page.label("Домик можно снять бесплатно.")
+		page.button("Снять скворечник", _place.bind(item, location, true, hint))
 	else:
-		hint = page.label("Домик появится у дорожки.")
-		page.button("Поставить скворечник", _place.bind(item, location, false, hint), true).disabled = session.item_count(item) < 1
+		var action := "Поставить скворечник" if current.is_empty() else "Заменить скворечник"
+		page.button(action, _preview_birdhouse.bind(item), true).disabled = session.item_count(item) < 1
+
+
+func _preview_birdhouse(item: StringName) -> void:
+	var location: StringName = town.region
+	var current := session.placed_birdhouse(location)
+	if current != item and session.item_count(item) < 1:
+		return
+	town.open_page("Место для скворечника", _inspect_birdhouse.bind(item))
+	page.label("Примерь домик на карте", 21, true)
+	var preview := MAP.instantiate()
+	preview.custom_minimum_size.y = 510
+	preview.simulate_world = false
+	preview.preview_birdhouse(item, session.birdhouse_site(location))
+	page.body.add_child(preview)
+	preview.setup(session, location)
+	var caption := page.label("", 19, true)
+	var choices := page.row()
+	var buttons: Dictionary[StringName, Button] = {}
+	var names := {&"tree": "Дерево", &"garden": "Клумба", &"fence": "Ограда", &"path": "Дорожка"}
+	var action := page.button("Подтвердить место", Callable(), true)
+	var hint := page.label("Предыдущий домик вернётся в сумку." if not current.is_empty() and current != item else "Примерка и размещение бесплатны.")
+	var select_site := func(site: StringName):
+		preview.preview_birdhouse(item, site)
+		caption.text = BirdhouseCatalog.sites(location)[site]
+		for key in buttons:
+			buttons[key].set_pressed_no_signal(key == site)
+		action.disabled = current == item and site == session.birdhouse_site(location)
+	for site: StringName in BirdhouseCatalog.sites(location):
+		var button := page.button(names[site], select_site.bind(site), false, choices)
+		button.toggle_mode = true
+		buttons[site] = button
+	preview.site_selected.connect(select_site)
+	select_site.call(session.birdhouse_site(location))
+	action.pressed.connect(func():
+		if session.place_birdhouse(item, location, preview._preview_site):
+			town.show_map()
+		else:
+			hint.text = "Не удалось сохранить. Попробуй ещё раз."
+	)
 
 
 func _inspect(item: StringName) -> void:

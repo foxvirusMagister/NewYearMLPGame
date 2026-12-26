@@ -40,6 +40,8 @@ var _round_number := 0
 var _round_host: StringName
 var _bag: Dictionary[StringName, int] = {}
 var _placements: Dictionary[StringName, Array] = {}
+var _birdhouse_sites: Dictionary[StringName, StringName] = {}
+var _bird_postcard: Dictionary = {}
 # Closed routes hold the number of unsuccessful trips, up to two.
 var _routes: Dictionary[StringName, int] = {&"ponyville": OPEN}
 var _trip_number := 0
@@ -288,6 +290,60 @@ func placed_birdhouse(region: StringName) -> StringName:
 	return &""
 
 
+func birdhouse_site(region: StringName) -> StringName:
+	return _birdhouse_sites.get(region, Birdhouses.default_site(region))
+
+
+func place_birdhouse(item: StringName, region: StringName, site: StringName) -> bool:
+	if not Birdhouses.is_design(item) or not is_unlocked(region) or not Birdhouses.sites(region).has(site):
+		return false
+	var previous := placed_birdhouse(region)
+	if previous == item:
+		if birdhouse_site(region) == site:
+			return false
+	else:
+		if item_count(item) < 1:
+			return false
+		if not previous.is_empty():
+			_return_to_bag(previous, region)
+		_bag[item] -= 1
+		if not _placements.has(region):
+			_placements[region] = []
+		_placements[region].append(item)
+	_birdhouse_sites[region] = site
+	return _save_placement()
+
+
+func can_read_bird_story() -> bool:
+	return level_of(&"apple_bloom") > 0 and not placed_birdhouse(&"school").is_empty()
+
+
+func bird_postcard() -> Dictionary:
+	return _bird_postcard.duplicate()
+
+
+func can_view_bird_postcard() -> bool:
+	return level_of(&"apple_bloom") > 0 and not _bird_postcard.is_empty()
+
+
+func save_bird_postcard(snapshot: Dictionary = {}) -> bool:
+	if not can_read_bird_story() or not _bird_postcard.is_empty():
+		return false
+	var design := placed_birdhouse(&"school")
+	var site := birdhouse_site(&"school")
+	var hour := clock.hour
+	if not snapshot.is_empty():
+		var shown_hour: Variant = snapshot.get("hour")
+		if snapshot.get("design") != design or snapshot.get("site") != site or not (shown_hour is float or shown_hour is int) or not is_finite(float(shown_hour)):
+			return false
+		hour = fposmod(float(shown_hour), 24.0)
+	_bird_postcard = {"design": design, "site": site, "hour": hour}
+	if not _save():
+		return false
+	world_changed.emit()
+	return true
+
+
 func food_count() -> int:
 	var total := 0
 	for food: StringName in WorldCatalog.FOOD:
@@ -336,14 +392,12 @@ func place_item(item: StringName, region: StringName) -> bool:
 		if designs.size() != 1 or is_placed(item, region):
 			return false
 		item = designs[0]
+	if Birdhouses.is_design(item):
+		return place_birdhouse(item, region, birdhouse_site(region)) if not is_placed(item, region) else false
 	if not _valid_location(item, region) or is_placed(item, region) or item_count(item) < 1:
 		return false
 	if item in WorldCatalog.RIBBONS:
 		var previous := basket_ribbon()
-		if not previous.is_empty():
-			_return_to_bag(previous, region)
-	if Birdhouses.is_design(item):
-		var previous := placed_birdhouse(region)
 		if not previous.is_empty():
 			_return_to_bag(previous, region)
 	_bag[item] -= 1
@@ -361,6 +415,8 @@ func remove_item(item: StringName, region: StringName) -> bool:
 	elif item == &"birdhouse":
 		item = placed_birdhouse(region)
 	_return_to_bag(item, region)
+	if Birdhouses.is_design(item):
+		_birdhouse_sites.erase(region)
 	return _save_placement()
 
 
@@ -539,6 +595,7 @@ func _snapshot() -> Dictionary:
 		"levels": _levels, "favorites": _favorites, "bag": _bag, "placements": _placements,
 		"routes": _routes, "trip_number": _trip_number,
 		"pending": _pending, "outfits": outfits, "photos": photos,
+		"birdhouse_sites": _birdhouse_sites, "bird_postcard": _bird_postcard,
 	}.duplicate(true)
 
 
@@ -566,6 +623,8 @@ func _restore(data: Dictionary) -> void:
 	_bag.clear()
 	_routes = {&"ponyville": OPEN}
 	_placements.clear()
+	_birdhouse_sites.clear()
+	_bird_postcard.clear()
 	outfits.clear()
 	photos.clear()
 	_pending.clear()
@@ -599,6 +658,19 @@ func _restore(data: Dictionary) -> void:
 					continue
 				if item in stored and _valid_location(item, region):
 					_placements[region].append(item)
+	var sites: Variant = data.get("birdhouse_sites", {})
+	if sites is Dictionary:
+		for region: StringName in WorldCatalog.MAPS:
+			var site: Variant = sites.get(region)
+			if (site is String or site is StringName) and Birdhouses.sites(region).has(StringName(site)) and not placed_birdhouse(region).is_empty():
+				_birdhouse_sites[region] = StringName(site)
+	var postcard: Variant = data.get("bird_postcard", {})
+	if postcard is Dictionary:
+		var design: Variant = postcard.get("design")
+		var site: Variant = postcard.get("site")
+		var hour: Variant = postcard.get("hour")
+		if (design is String or design is StringName) and Birdhouses.is_design(StringName(design)) and (site is String or site is StringName) and Birdhouses.SCHOOL_SITES.has(StringName(site)) and (hour is int or hour is float) and is_finite(float(hour)):
+			_bird_postcard = {"design": StringName(design), "site": StringName(site), "hour": fposmod(float(hour), 24.0)}
 	var trip: Dictionary = data.pending
 	if _trip_number > 0 and _integer(trip.get("id")) == _trip_number and trip.get("region") in WorldCatalog.MAPS:
 		var card := &""

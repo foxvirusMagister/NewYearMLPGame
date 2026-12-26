@@ -35,7 +35,9 @@ Zoom in to see residents in their album outfits. In [Сады Эпплов](desi
 
 The [picnic table](design/previews/exploration/picnic.png) works even with an empty album. Tap an arrow to roll the bun until a cup or the edge stops it. Collect three berries and finish at the basket. Undo a move or ask for a hint at any time between rolls. Two rounds provide two buns. Select two portions, then confirm departure to spend them. A saved trip result reopens on launch until acknowledged. Switching between known districts through **Атлас** is free.
 
-Visit Apple Bloom at the School Hill clubhouse to design a [wooden birdhouse](design/previews/birdhouses/01-blueprints.png). Pick one of six blueprints, fit the body, roof and perch by dragging or two taps, paint the roof and select an ornament. The finished design is one item with a persistent model, palette and decoration. It appears in **Сумка → Вещи** and can be placed, replaced or removed in the current district. Earlier birdhouses migrate to the original apple design in save version 3.
+Visit Apple Bloom at the School Hill clubhouse to design a [wooden birdhouse](design/previews/birdhouses/01-blueprints.png). Pick one of six blueprints, fit the body, roof and perch by dragging or two taps, paint the roof and select an ornament. The finished design is one item with a persistent model, palette and decoration. It appears in **Сумка → Вещи** and can be placed, replaced or removed in the current district. Choose **Поставить скворечник** or **Переставить скворечник** to open a live [map preview](design/previews/school-hill/03-preview.png). School Hill offers three sites, the clubhouse tree, flower bed and fence. Other districts retain their path-side site. Confirm the selected site to place or move the house for free, or press Back to cancel. A replacement returns the previous design to the bag.
+
+The [School Hill map](design/previews/school-hill/01-school.png) has two intersecting loops. Friends walk through the chalk sun and draw its rays together when they meet. An installed house has a [daytime robin](design/previews/school-hill/04-day-bird.png) which hops to its roof and settles down to sleep at night. With Apple Bloom known and a house installed at School Hill, tap **История** to read a short story and save a [postcard](design/previews/school-hill/07-postcard.png). **Открытки** on the map reopens the illustrated keepsake and story. The postcard retains the original house, site and time even after removal. Save version 4 reads versions 1–3, migrating generic birdhouses to their original apple design and earlier placements to the default site.
 
 At Rarity’s boutique, choose **Горошек**, **Звёзды** or **Сердца** and finish the dress to keep a matching ribbon. Open **Сумка → Вещи** and tap a pattern to preview it on the basket. Use **Повязать ленту**, **Заменить ленту** or **Снять ленту** to confirm. Back cancels the preview. Matching ribbons stack, and the count in the bag excludes the one on the basket. Saves from version 1 retain the last recorded pattern for all existing ribbons.
 
@@ -118,12 +120,14 @@ godot --headless --path . --script tests/walks.gd
 godot --headless --path . --script tests/card_route.gd
 godot --headless --path . --script tests/activities.gd
 godot --headless --path . --script tests/birdhouses.gd
+godot --headless --path . --script tests/school_hill.gd
 godot --headless --path . --script tests/picnic.gd
 godot --headless --path . --script tests/atlas_games.gd
 godot --headless --path . --script tests/town_flow.gd
 godot --headless --path . --script tests/spring_ball.gd
 godot --path . --rendering-method mobile --audio-driver Dummy --script tests/day_cycle.gd
 godot --path . --rendering-method mobile --audio-driver Dummy --script tests/birdhouses.gd
+godot --path . --rendering-method mobile --audio-driver Dummy --script tests/school_hill.gd
 godot --path . --rendering-method mobile --audio-driver Dummy --script tests/town_map.gd
 godot --path . --rendering-method mobile --audio-driver Dummy --script tests/walks.gd
 godot --path . --rendering-method mobile --audio-driver Dummy --script tests/card_route.gd
@@ -144,3 +148,5 @@ The [map test](tests/town_map.gd) samples all 108 directed walks across seven di
 The day cycle test checks the normal and accelerated clock at 30 and 60 steps per second, mouse and touch controls, legacy saves, uninterrupted visits, daylight in all seven districts and time restoration. Append `-- <existing-directory>` to its graphical command to capture five map screenshots.
 
 The birdhouse test follows the workshop through mouse and touch input, failed reward storage and retry, all 96 combinations, placement and replacement, and a version-two save migration. Its graphical run accepts an output directory for ten gameplay screenshots and a palette comparison.
+
+The school hill test checks all 20 directed walks, the chalk encounter, map preview input, cancellation, save failure and retry, free movement and replacement, the daytime and sleeping bird, a durable postcard and version-three migration. Append `-- <existing-directory>` to its graphical command to capture eight screenshots.

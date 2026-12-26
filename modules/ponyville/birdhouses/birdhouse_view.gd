@@ -160,3 +160,10 @@ func _layout() -> void:
 		var extent := maxf(area.size.x, area.size.y) * 0.137 * factor
 		_ornament.size = Vector2.ONE * extent
 		_ornament.position = _picture.position + (DECOR_POINT[_model] - area.position) * factor - _ornament.size / 2.0
+
+
+func bird_anchor(roof: bool) -> Vector2:
+	var area := _region()
+	var factor := _picture.size.y / area.size.y
+	var point: Vector2 = ROOF_POINT[_model] if roof else PERCH_POINT[_model]
+	return _picture.position + (point - area.position) * factor
