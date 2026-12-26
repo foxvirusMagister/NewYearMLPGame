@@ -1,7 +1,8 @@
 extends RefCounted
 ## One complete save per transaction, including both sides of a reward or purchase.
 
-const VERSION := 2
+const VERSION := 3
+const Birdhouses := preload("res://core/birdhouse_catalog.gd")
 
 var _path: String
 var _writable := true
@@ -18,9 +19,11 @@ func read() -> Dictionary:
 	if json.parse(FileAccess.get_file_as_string(_path)) == OK and json.data is Dictionary:
 		var data: Dictionary = json.data
 		var version: Variant = data.get("version")
-		if (version == 1 or version == VERSION) and _has_required_fields(data):
+		if (version == 1 or version == 2 or version == VERSION) and _has_required_fields(data):
 			if data.version == 1:
 				_migrate_ribbons(data)
+			if version < VERSION:
+				_migrate_birdhouses(data)
 			return data
 	# Do not overwrite an unreadable save or a newer format with an empty album.
 	_writable = false
@@ -52,6 +55,21 @@ func _migrate_ribbons(data: Dictionary) -> void:
 	if basket is Array and "ribbon" in basket:
 		basket[basket.find("ribbon")] = ribbon
 	data.erase("ribbon_pattern")
+	data.version = 2
+
+
+func _migrate_birdhouses(data: Dictionary) -> void:
+	var bag: Dictionary = data.bag
+	if bag.has("birdhouse"):
+		var count: Variant = bag["birdhouse"]
+		if count is int or count is float:
+			var existing: Variant = bag.get(Birdhouses.DEFAULT, 0)
+			bag[Birdhouses.DEFAULT] = maxi(0, int(count)) + (maxi(0, int(existing)) if existing is int or existing is float else 0)
+		bag.erase("birdhouse")
+	for region in data.placements:
+		var items: Variant = data.placements[region]
+		if items is Array and "birdhouse" in items:
+			items[items.find("birdhouse")] = Birdhouses.DEFAULT
 	data.version = VERSION
 
 

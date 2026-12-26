@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="672" height="488" viewBox="0 0 336 244" stroke-linecap="round" stroke-linejoin="round">
+ <defs>
+  <linearGradient id="wood" x1="0" x2=".15" y1="0" y2="1"><stop stop-color="#f9e9d4"/><stop offset="1" stop-color="#eac4a1"/></linearGradient>
+  <linearGradient id="paper" x2=".2" y2="1"><stop stop-color="#fffdf7"/><stop offset="1" stop-color="#fff7e6"/></linearGradient>
+  <clipPath id="edge"><rect x="2" y="2" width="332" height="238" rx="18"/></clipPath>
+ </defs>
+ <rect x="2" y="5" width="332" height="238" rx="18" fill="#b7826c" opacity=".18"/>
+ <rect x="2" y="2" width="332" height="238" rx="18" fill="url(#wood)" stroke="#d7a47e" stroke-width="2"/>
+ <g clip-path="url(#edge)">
+  <g fill="none" stroke="#be8966" opacity=".22">
+   <path d="M0 49Q100 43 219 50T338 50M0 116Q120 120 265 116T338 114M0 181Q119 185 265 179T338 181" stroke-width="1.5"/>
+   <path d="M14 28Q24 24 61 26M276 26Q302 22 330 25M9 85Q25 88 46 83M282 161Q303 156 332 163M7 208Q26 205 47 209" stroke-width="1.2"/>
+  </g>
+  <rect x="50" y="13" width="236" height="216" rx="13" fill="#a96c5a" opacity=".12" transform="translate(2 3)"/>
+  <rect x="49" y="11" width="238" height="218" rx="13" fill="url(#paper)" stroke="#efd6b6"/>
+  <path d="M61 22h214M61 218h214" stroke="#e9c5aa" opacity=".55" stroke-dasharray="3 4"/>
+  <g transform="translate(27 153) rotate(-8)">
+   <rect x="-7" y="-55" width="14" height="110" rx="2" fill="#f3d09a" stroke="#b88b61" stroke-width="1.2"/>
+   <path d="M-5-45h6m-6 10h9m-9 10h6m-6 10h9m-9 10h6m-6 10h9m-9 10h6m-6 10h9m-9 10h6m-6 10h9" stroke="#b58a62" stroke-width=".8"/>
+  </g>
+  <g transform="translate(304 40) rotate(25)">
+   <path d="M0-29H5V25L2.5 34 0 25Z" fill="#c88675" stroke="#a3675f"/>
+   <path d="M0 25H5L2.5 34Z" fill="#ffe1b6" stroke="#a3675f"/>
+  </g>
+ </g>
+</svg>

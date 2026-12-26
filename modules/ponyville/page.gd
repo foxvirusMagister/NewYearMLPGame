@@ -78,6 +78,9 @@ func picture(item: StringName, height: float) -> TextureRect:
 
 
 func texture_for(item: StringName) -> Texture2D:
+	if item == &"birdhouse":
+		var art := preload("birdhouses/birdhouse_view.gd")
+		return art.texture_region(art.MODELS, art.RECTS[0])
 	if item in [&"friendship", &"memory"]:
 		return load("res://modules/collection/art/%s.svg" % item)
 	return load("res://modules/ponyville/items/%s.svg" % item)

@@ -1,6 +1,7 @@
 extends RefCounted
 ## The basket is a draft until the explicit departure. Only GameSession spends food.
 
+const BirdhouseArt := preload("birdhouses/birdhouse_view.gd")
 const BASKET := preload("basket.tscn")
 const RIBBON_CHOICE := preload("ribbon_choice.tscn")
 const DISCOVERIES := preload("discoveries.tscn")
@@ -60,6 +61,9 @@ func bag(things := false, focus_ribbon := &"") -> void:
 		empty = false
 		if item == &"ribbon":
 			_ribbon_choices(focus_ribbon)
+			continue
+		if item == &"birdhouse":
+			_birdhouse_choices()
 			continue
 		var suffix := "  ·  На месте" if placed else ""
 		page.icon_button(item, "%s  × %d%s" % [catalog[item], count, suffix], _inspect.bind(item))
@@ -126,6 +130,65 @@ func _try_ribbon(ribbon: StringName) -> void:
 		action = "Повязать ленту"
 		hint = page.label("Лента украсит дорожную корзинку.")
 	page.button(action, _place.bind(ribbon, &"basket", remove, hint), true)
+
+
+func _birdhouse_picture(item: StringName, height: float, parent: Control = null) -> Control:
+	var design := BirdhouseCatalog.design(item)
+	var art := BirdhouseArt.new()
+	art.configure(design.x, design.y, design.z)
+	art.custom_minimum_size = Vector2(0, height)
+	(parent if parent else page.body).add_child(art)
+	return art
+
+
+func _birdhouse_choices() -> void:
+	var installed := session.placed_birdhouse(town.region)
+	var designs := session.birdhouse_designs()
+	if not installed.is_empty() and installed not in designs:
+		designs.append(installed)
+	for item in designs:
+		var count := session.item_count(item)
+		var status := "На месте" if item == installed else "В сумке × %d" % count
+		if item == installed and count > 0:
+			status += " · В сумке %d" % count
+		var text := "%s\n%s\n%s" % [BirdhouseCatalog.title(item), BirdhouseCatalog.subtitle(item), status]
+		var button := page.button(text, _inspect_birdhouse.bind(item))
+		button.custom_minimum_size.y = 95
+		button.add_theme_font_size_override("font_size", 15)
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		for state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+			var style := button.get_theme_stylebox(state).duplicate() as StyleBox
+			style.content_margin_left = 103
+			button.add_theme_stylebox_override(state, style)
+		button.accessibility_name = text
+		var art := _birdhouse_picture(item, 76, button)
+		art.position = Vector2(8, 8)
+		art.size = Vector2(87, 79)
+
+
+func _inspect_birdhouse(item: StringName) -> void:
+	if not BirdhouseCatalog.is_design(item):
+		return
+	var location: StringName = town.region
+	var current := session.placed_birdhouse(location)
+	var placed := current == item
+	town.open_page("Скворечник", bag.bind(true))
+	_birdhouse_picture(item, 264)
+	page.label(BirdhouseCatalog.title(item), 24, true)
+	page.label(BirdhouseCatalog.subtitle(item), 18)
+	page.label("В сумке · %d" % session.item_count(item), 19, true)
+	_source(&"birdhouse")
+	page.label(WorldCatalog.MAPS[location], 19, true)
+	var hint: Label
+	if placed:
+		hint = page.label("Домик вернётся в сумку.")
+		page.button("Снять скворечник", _place.bind(item, location, true, hint), true)
+	elif not current.is_empty():
+		hint = page.label("Прежний домик вернётся в сумку.")
+		page.button("Заменить скворечник", _place.bind(item, location, false, hint), true).disabled = session.item_count(item) < 1
+	else:
+		hint = page.label("Домик появится у дорожки.")
+		page.button("Поставить скворечник", _place.bind(item, location, false, hint), true).disabled = session.item_count(item) < 1
 
 
 func _inspect(item: StringName) -> void:

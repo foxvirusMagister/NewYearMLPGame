@@ -394,20 +394,42 @@ func _complete(token: int) -> void:
 	if token != _round_id or not is_instance_valid(_activity):
 		return
 	if not session.finish_round(token, _activity.pattern):
-		page.label("Не удалось сохранить награду.")
+		page.label("Не удалось сохранить награду.").name = "RewardError"
+		page.button("Повторить сохранение", _retry_reward.bind(token), true).name = "RetryReward"
 		return
 	var prize: String = Places.PRIZES[_host]
 	if _host == &"rarity":
 		prize = "1 лента «%s»" % WorldCatalog.RIBBONS[WorldCatalog.ribbon_for(_activity.pattern)]
+	elif _host == &"apple_bloom":
+		var design := BirdhouseCatalog.id_for(_activity.pattern)
+		prize = "%s · %s" % [BirdhouseCatalog.title(design), BirdhouseCatalog.subtitle(design)]
 	_round_id = 0
+	_activity.reward_saved()
 	_activity.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED
 	_activity.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
 	_activity.size_flags_vertical = Control.SIZE_FILL
 	_activity = null
 	page.body.get_child(-1).hide()
 	page.label("Получено  ·  " + prize, 20, true)
-	page.button("Ещё раз", _play, true)
+	if _host == &"apple_bloom":
+		page.button("Найти место в городке", _birdhouse_bag, true)
+	page.button("Ещё раз", _play, _host != &"apple_bloom")
 	page.button("На карту", _leave_house)
+
+
+func _retry_reward(token: int) -> void:
+	for node_name in ["RewardError", "RetryReward"]:
+		var node := page.body.get_node_or_null(node_name)
+		if node:
+			page.body.remove_child(node)
+			node.queue_free()
+	_complete(token)
+
+
+func _birdhouse_bag() -> void:
+	_host = &""
+	music.set_region(region)
+	journey.bag(true)
 
 
 func _leave_house() -> void:

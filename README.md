@@ -35,6 +35,8 @@ Zoom in to see residents in their album outfits. In [Сады Эпплов](desi
 
 The [picnic table](design/previews/exploration/picnic.png) works even with an empty album. Tap an arrow to roll the bun until a cup or the edge stops it. Collect three berries and finish at the basket. Undo a move or ask for a hint at any time between rolls. Two rounds provide two buns. Select two portions, then confirm departure to spend them. A saved trip result reopens on launch until acknowledged. Switching between known districts through **Атлас** is free.
 
+Visit Apple Bloom at the School Hill clubhouse to design a [wooden birdhouse](design/previews/birdhouses/01-blueprints.png). Pick one of six blueprints, fit the body, roof and perch by dragging or two taps, paint the roof and select an ornament. The finished design is one item with a persistent model, palette and decoration. It appears in **Сумка → Вещи** and can be placed, replaced or removed in the current district. Earlier birdhouses migrate to the original apple design in save version 3.
+
 At Rarity’s boutique, choose **Горошек**, **Звёзды** or **Сердца** and finish the dress to keep a matching ribbon. Open **Сумка → Вещи** and tap a pattern to preview it on the basket. Use **Повязать ленту**, **Заменить ленту** or **Снять ленту** to confirm. Back cancels the preview. Matching ribbons stack, and the count in the bag excludes the one on the basket. Saves from version 1 retain the last recorded pattern for all existing ribbons.
 
 Choose **Весенний бал** at the [boutique](design/previews/spring-ball/boutique.png) to start Rarity’s order. Only guests you have met appear. Pick a [fabric colour and pattern](design/previews/spring-ball/pinkie_pie.png) for each guest. A ribbon on the basket suggests the first pattern and stays on the basket. **Сохранить наряд** saves one editable outfit per guest. Back discards the preview. You can finish the order over several visits.
@@ -115,11 +117,13 @@ godot --headless --path . --script tests/town_map.gd
 godot --headless --path . --script tests/walks.gd
 godot --headless --path . --script tests/card_route.gd
 godot --headless --path . --script tests/activities.gd
+godot --headless --path . --script tests/birdhouses.gd
 godot --headless --path . --script tests/picnic.gd
 godot --headless --path . --script tests/atlas_games.gd
 godot --headless --path . --script tests/town_flow.gd
 godot --headless --path . --script tests/spring_ball.gd
 godot --path . --rendering-method mobile --audio-driver Dummy --script tests/day_cycle.gd
+godot --path . --rendering-method mobile --audio-driver Dummy --script tests/birdhouses.gd
 godot --path . --rendering-method mobile --audio-driver Dummy --script tests/town_map.gd
 godot --path . --rendering-method mobile --audio-driver Dummy --script tests/walks.gd
 godot --path . --rendering-method mobile --audio-driver Dummy --script tests/card_route.gd
@@ -138,3 +142,5 @@ The [spring ball test](tests/spring_ball.gd) follows a partial order through a r
 The [map test](tests/town_map.gd) samples all 108 directed walks across seven districts and checks the crop, bone weights and motion of every resident. The [walk test](tests/walks.gd) uses the roster, touch controls and the guest note. It checks hidden neighbours, a spontaneous visit during selection, tracking, recall, automatic return and unchanged progress at simulated 30 and 60 steps per second. It also checks all 12 orchard visits, both bridges and a recall mid-crossing.
 
 The day cycle test checks the normal and accelerated clock at 30 and 60 steps per second, mouse and touch controls, legacy saves, uninterrupted visits, daylight in all seven districts and time restoration. Append `-- <existing-directory>` to its graphical command to capture five map screenshots.
+
+The birdhouse test follows the workshop through mouse and touch input, failed reward storage and retry, all 96 combinations, placement and replacement, and a version-two save migration. Its graphical run accepts an output directory for ten gameplay screenshots and a palette comparison.

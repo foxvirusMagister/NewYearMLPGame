@@ -59,13 +59,20 @@ ffmpeg -n -v error -ss 1.6 -i design/previews/envelope-opening.mp4 -frames:v 1 d
 
 Основной материал — дерево. Видны толщина досок, стыки, глубина входа, опора жёрдочки и навес крыши. На каждом домике один главный декоративный акцент. Ракурс слегка сверху и справа от фронтальной плоскости, освещение сверху слева. Для игровой версии упростить мелкие прожилки и сохранять различие силуэтов при 40–60 пикселях на карте.
 
-Подготовить корпус, крышу, жёрдочку и накладные украшения отдельными слоями с общей точкой совмещения. Фактура и собственные тени остаются на деталях, нижние и боковые тени согласуются после сборки. Четыре палитры для каждой модели должны менять материал с сохранением контраста входа, обводки и стыков. Перед импортом проверить также каждую модель без украшений, уменьшить до размера предмета в сумке и примерить на ветке. Лист является концептом, игровая графика и новые правила мастерской ещё в разработке.
+[Игровой атлас](modules/ponyville/birdhouses/models.png) подготовлен встроенным ImageGen по художественному листу. [Маска](modules/ponyville/birdhouses/parts.svg) выделяет корпус, крышу, жёрдочку и окрашиваемую часть крыши, все слои берут изображение из одних координат атласа. [Шейдер краски](modules/ponyville/birdhouses/paint.gdshader) сохраняет древесную фактуру, а [общий вид](modules/ponyville/birdhouses/birdhouse_view.gd) используется в мастерской, сумке и на карте. Накладные украшения, верстак, кисть и птица нарисованы отдельно. Проверены [все 24 палитры](design/previews/birdhouses/palettes.png), [чертежи](design/previews/birdhouses/01-blueprints.png), [покраска](design/previews/birdhouses/04-painted.png), [готовая работа](design/previews/birdhouses/07-result.png) и [вид на карте](design/previews/birdhouses/10-map.png).
 
 
 <details>
 <summary>Задание на художественный лист (ImageGen)</summary>
 
 > Original 2D game prop concept sheet, six beautifully hand-painted wooden birdhouses on clean ivory background, equal scale, 3 columns x 2 rows, generous gaps. All have a practical single dark round entrance and wooden perch, same three-quarter angle and warm light upper left. Top row: red apple-shaped curved tiled roof and leaf on honey wood; whitewashed spring cottage with pink scalloped tiles and painted flowers; rounded woodland mushroom cottage with red cap and cream inlays. Bottom: slim moon tower with blue shingles and tiny crescent finial; rustic berry-red barn with cream braces; hollow log with sage leaf roof and twig perch. Crisp controlled berry-brown outlines, believable joined wood planks, roof thickness, selective grain, pastel colors, subtle small contact shadows. Storybook illustration for a premium cozy mobile crafting game, strong distinct silhouettes, simple readable forms at icon size, beautiful details for large display. No text, characters, birds, logos, sparkles or other props.
+
+</details>
+
+<details>
+<summary>Задание на прозрачный игровой атлас (ImageGen)</summary>
+
+> Prepare a production-ready transparent PNG sprite atlas for a cozy mobile game's crafting workshop, based closely on the six original wooden birdhouse designs in the reference image. Keep the beautiful painted woodgrain, convincing joinery, dark round entrances, real perches, crisp outlines, warm upper-left light and matching three-quarter angle. Exactly six full finished birdhouses, same order as reference, aligned in a precise three-column by two-row grid, equal square cells, each sprite fully contained within its own cell with ample transparent padding on all four sides (especially between rows), no overlapping artwork. Top row apple-roof cottage, pink shingled spring cottage, red and cream mushroom cottage; bottom row blue moon turret, red barn, leaf-roof hollow-log cottage. Remove the ivory paper background and ALL ground shadows, ensure genuine transparent alpha around each silhouette, no lettering or additional objects. Keep the architecture and features recognizably identical to the reference. This is a reusable transparent game sprite sheet, preserve every detail at the highest resolution.
 
 </details>
 

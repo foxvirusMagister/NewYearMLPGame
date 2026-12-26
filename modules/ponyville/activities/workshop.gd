@@ -14,11 +14,6 @@ const STEPS := {
 		["Заплети ленты в косу.", "Туже", "Свободнее"],
 		["Каким бантом завяжем?", "Розовым", "Голубым", "Медовым"],
 	],
-	&"apple_bloom": [
-		["Поверни дощечки вдоль пазов на раме.", "Положить", "Поставить"],
-		["Подбери крышу по вкусу.", "Роза", "Небо", "Мёд"],
-		["Примерь жёрдочку под окошком.", "Слева", "В центре", "Справа"],
-	],
 	&"daisy": [
 		["Какой формы будет букет?", "Круг", "Веер", "Сердце"],
 		["Подрежь стебли под вазу.", "Покороче", "Подлиннее"],
@@ -28,7 +23,6 @@ const STEPS := {
 const RESULTS := {
 	&"rarity": "Платье готово, а узор остался на ленте!",
 	&"babs_seed": "Коса заплетена!",
-	&"apple_bloom": "У птички новый дом!",
 	&"daisy": "Теперь видно каждый бутон!",
 }
 var _design: Array[int] = []
@@ -56,9 +50,6 @@ func choose(index: int) -> void:
 			pattern = _design[2]
 		win(RESULTS[host])
 		return
-	elif host == &"apple_bloom" and step == 0 and index == 0:
-		hint.text = "Пазы идут сверху вниз. Попробуй поставить дощечки вертикально."
-		return
 	elif host == &"daisy" and step == 2 and index == 1:
 		hint.text = "Большой цветок закрыл бутон. Поставь его с краю или сверху."
 		return
@@ -73,7 +64,6 @@ func _draw() -> void:
 	match host:
 		&"rarity": _dress()
 		&"babs_seed": _braid()
-		&"apple_bloom": _house()
 		&"daisy": _flowers()
 
 
@@ -119,24 +109,6 @@ func _braid() -> void:
 		for side in [-1, 1]:
 			disc(pos + Vector2(21 * side, 0), 20, COLORS[_design[3]])
 		star(pos, 28)
-
-
-func _house() -> void:
-	box(Vector2(188, 225), Vector2(160, 162), CREAM, Color("b76b52"))
-	for i in 5:
-		box(Vector2(130 + i * 29, 225), Vector2(28, 145), GOLD if step else WHITE, Color("e6ad76"), 6, 2)
-	if step >= 1:
-		disc(Vector2(188, 209), 30, INK)
-	if step >= 2:
-		polygon([Vector2(83, 169), Vector2(188, 96), Vector2(293, 169)], COLORS[_design[1]])
-		star(Vector2(188, 138), 26)
-	if step >= 3:
-		var perch := Vector2(188 + 34 * (_design[2] - 1), 265)
-		box(perch, Vector2(72, 15), MINT, INK, 7, 2)
-		if done:
-			disc(perch - Vector2(0, 29), 23, BLUE)
-			draw_circle(perch + Vector2(7, -34), 3.0, INK)
-			polygon([perch + Vector2(18, -33), perch + Vector2(32, -28), perch + Vector2(18, -22)], GOLD, BERRY, 1.5)
 
 
 func _flowers() -> void:

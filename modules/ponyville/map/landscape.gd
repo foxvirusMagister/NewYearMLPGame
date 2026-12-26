@@ -1,6 +1,7 @@
 extends Node2D
 ## Visitors use the same path and porch entrances as the painted streets.
 
+const BirdhouseArt := preload("../birdhouses/birdhouse_view.gd")
 const LANDMARKS := preload("res://modules/ponyville/map/landmarks.svg")
 const ORCHARD := preload("orchard.svg")
 const DOORS := [
@@ -50,6 +51,8 @@ var distances: Array[float] = []
 var _slots: Array = []
 var _garlands := 0
 var _decor: Array[StringName] = []
+var _birdhouse: BirdhouseArt
+var _birdhouse_id := &""
 var _icons: Dictionary[StringName, Texture2D] = {}
 var _rng := RandomNumberGenerator.new()
 @onready var _bridges: Array[Sprite2D] = [$West, $East]
@@ -122,7 +125,31 @@ func paint(area: StringName, slots: Array, decor: Array[StringName], dressed: in
 	_garlands = dressed if area == &"ponyville" else 0
 	_slots = slots
 	_decor = decor
+	_update_birdhouse()
 	queue_redraw()
+
+
+func _update_birdhouse() -> void:
+	var chosen := &""
+	for item in _decor:
+		if BirdhouseCatalog.is_design(item):
+			chosen = item
+			break
+	if chosen == _birdhouse_id:
+		return
+	_birdhouse_id = chosen
+	if chosen.is_empty():
+		if is_instance_valid(_birdhouse):
+			_birdhouse.hide()
+		return
+	if not is_instance_valid(_birdhouse):
+		_birdhouse = BirdhouseArt.new()
+		add_child(_birdhouse)
+		_birdhouse.position = Vector2(9, 190)
+		_birdhouse.size = Vector2(54, 60)
+	var design := BirdhouseCatalog.design(chosen)
+	_birdhouse.configure(design.x, design.y, design.z)
+	_birdhouse.show()
 
 
 func _skyline(sky: Color, lawn: Color, foliage: Color) -> void:

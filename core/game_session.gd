@@ -22,6 +22,7 @@ const BALL_FRAMES := 240
 const OPEN := -1
 const ProgressStore := preload("res://core/progress_store.gd")
 const WorldClock := preload("res://core/world_clock.gd")
+const Birdhouses := preload("res://core/birdhouse_catalog.gd")
 const Visits := preload("res://core/visits.gd")
 const SCENES := preload("res://content/joint_scenes.tres")
 
@@ -234,6 +235,10 @@ func finish_round(round_id: int, pattern: int = 0) -> bool:
 		item = WorldCatalog.ribbon_for(pattern)
 		if item.is_empty():
 			return false
+	if item == &"birdhouse":
+		item = Birdhouses.id_for(pattern)
+		if item.is_empty():
+			return false
 	match item:
 		&"friendship":
 			friendship_shards += quantity
@@ -259,7 +264,28 @@ func item_count(item: StringName) -> int:
 		for ribbon: StringName in WorldCatalog.RIBBONS:
 			total += _bag.get(ribbon, 0)
 		return total
+	if item == &"birdhouse":
+		var total := 0
+		for design: StringName in _bag:
+			if Birdhouses.is_design(design):
+				total += _bag[design]
+		return total
 	return _bag.get(item, 0)
+
+
+func birdhouse_designs() -> Array[StringName]:
+	var result: Array[StringName] = []
+	for item in Birdhouses.ids():
+		if item_count(item) > 0:
+			result.append(item)
+	return result
+
+
+func placed_birdhouse(region: StringName) -> StringName:
+	for item: StringName in _placements.get(region, []):
+		if Birdhouses.is_design(item):
+			return item
+	return &""
 
 
 func food_count() -> int:
@@ -278,6 +304,8 @@ func placed_items(region: StringName) -> Array[StringName]:
 func is_placed(item: StringName, region: StringName) -> bool:
 	if item == &"ribbon":
 		return region == &"basket" and not basket_ribbon().is_empty()
+	if item == &"birdhouse":
+		return not placed_birdhouse(region).is_empty()
 	return item in _placements.get(region, [])
 
 
@@ -291,7 +319,7 @@ func basket_ribbon() -> StringName:
 func _valid_location(item: StringName, region: StringName) -> bool:
 	if item in WorldCatalog.RIBBONS or item == &"bow":
 		return region == &"basket"
-	return item != &"ribbon" and item in WorldCatalog.ITEMS and is_unlocked(region)
+	return is_unlocked(region) and (Birdhouses.is_design(item) or (item not in [&"ribbon", &"birdhouse"] and item in WorldCatalog.ITEMS))
 
 
 func place_item(item: StringName, region: StringName) -> bool:
@@ -303,10 +331,19 @@ func place_item(item: StringName, region: StringName) -> bool:
 			if item_count(ribbon):
 				item = ribbon
 				break
+	if item == &"birdhouse":
+		var designs := birdhouse_designs()
+		if designs.size() != 1 or is_placed(item, region):
+			return false
+		item = designs[0]
 	if not _valid_location(item, region) or is_placed(item, region) or item_count(item) < 1:
 		return false
 	if item in WorldCatalog.RIBBONS:
 		var previous := basket_ribbon()
+		if not previous.is_empty():
+			_return_to_bag(previous, region)
+	if Birdhouses.is_design(item):
+		var previous := placed_birdhouse(region)
 		if not previous.is_empty():
 			_return_to_bag(previous, region)
 	_bag[item] -= 1
@@ -321,6 +358,8 @@ func remove_item(item: StringName, region: StringName) -> bool:
 		return false
 	if item == &"ribbon":
 		item = basket_ribbon()
+	elif item == &"birdhouse":
+		item = placed_birdhouse(region)
 	_return_to_bag(item, region)
 	return _save_placement()
 
@@ -539,8 +578,9 @@ func _restore(data: Dictionary) -> void:
 			_levels[id] = mini(level, mini(MAX_STARS + 1, _catalog[id].memories.size()))
 			if data.favorites.get(id) == true:
 				_favorites[id] = true
-	var decor := WorldCatalog.ITEMS.keys() + WorldCatalog.RIBBONS.keys()
+	var decor := WorldCatalog.ITEMS.keys() + WorldCatalog.RIBBONS.keys() + Birdhouses.ids()
 	decor.erase(&"ribbon")
+	decor.erase(&"birdhouse")
 	for item: StringName in WorldCatalog.FOOD.keys() + decor:
 		var count := _integer(data.bag.get(item))
 		if count > 0:
@@ -554,6 +594,8 @@ func _restore(data: Dictionary) -> void:
 			_placements[region] = []
 			for item: StringName in decor:
 				if item in WorldCatalog.RIBBONS and not basket_ribbon().is_empty():
+					continue
+				if Birdhouses.is_design(item) and not placed_birdhouse(region).is_empty():
 					continue
 				if item in stored and _valid_location(item, region):
 					_placements[region].append(item)

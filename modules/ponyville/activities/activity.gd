@@ -7,6 +7,7 @@ signal note(pitch: int)
 const Kitchen := preload("kitchen.gd")
 const Picnic := preload("picnic.gd")
 const Workshop := preload("workshop.gd")
+const BirdhouseWorkshop := preload("../birdhouses/workshop.gd")
 const Tiles := preload("tiles.gd")
 const Choices := preload("choices.gd")
 const Movement := preload("movement.gd")
@@ -30,7 +31,7 @@ const GOALS := {
 	&"granny_smith": "Повтори рецепт и закрой две баночки.",
 	&"babs_seed": "Заплети косу и укрась её бантом.",
 	&"starlight_glimmer": "Выслушай друзей и пригласи их на встречу.",
-	&"apple_bloom": "Собери скворечник и выбери жёрдочку.",
+	&"apple_bloom": "Выбери чертёж, собери, раскрась и укрась скворечник.",
 	&"sweetie_belle": "Сочини и сыграй четыре такта.",
 	&"diamond_tiara": "Подбери каждому дело по душе.",
 	&"snails": "Поймай пять мячей по их теням.",
@@ -77,8 +78,10 @@ func _ready() -> void:
 			board = Picnic.new()
 		&"pinkie_pie":
 			board = Kitchen.new()
-		&"rarity", &"babs_seed", &"apple_bloom", &"daisy":
+		&"rarity", &"babs_seed", &"daisy":
 			board = Workshop.new()
+		&"apple_bloom":
+			board = BirdhouseWorkshop.new()
 		&"mayor_mare", &"big_macintosh", &"derpy", &"spike", &"chrysalis", &"twilight_sparkle":
 			board = Tiles.new()
 		&"applejack", &"snails", &"rainbow_dash", &"sunset_shimmer":
@@ -112,6 +115,12 @@ func _ready() -> void:
 func _finish(design: int) -> void:
 	pattern = design
 	completed.emit()
+
+
+func reward_saved() -> void:
+	var board := %Stage.get_child(0)
+	if board.has_method("celebrate"):
+		board.celebrate()
 
 
 func _fit() -> void:
