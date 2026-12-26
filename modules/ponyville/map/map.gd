@@ -205,11 +205,15 @@ func _draw_windows(button: Button, cell: int) -> void:
 		windows.append(Vector2(60, 44))
 	elif cell == 10:
 		windows.append(Vector2(60, 60))
-	for point in windows:
+	for i in windows.size():
+		var point := windows[i]
+		var color := Color("ffe0a2")
+		if _region == &"hope":
+			color = [Color("ffb8d5"), Color("bde8ff"), Color("e3cbff"), Color("fff0ac")][(cell + i) % 4]
 		var centre := point * (112.0 / 120.0) + Vector2(0, 3)
 		for radius in [14.0, 10.0, 7.0]:
-			button.draw_circle(centre, radius, Color(1.0, 0.83, 0.48, strength * 0.075), true, -1, true)
-		button.draw_rect(Rect2(centre - Vector2(4.5, 3), Vector2(9, 9)), Color(1.0, 0.86, 0.49, strength * 0.76))
+			button.draw_circle(centre, radius, Color(color, strength * 0.075), true, -1, true)
+		button.draw_rect(Rect2(centre - Vector2(4.5, 3), Vector2(9, 9)), Color(color, strength * 0.76))
 		button.draw_line(centre + Vector2(0, -4), centre + Vector2(0, 6), Color(0.64, 0.35, 0.27, strength), 1.2, true)
 
 

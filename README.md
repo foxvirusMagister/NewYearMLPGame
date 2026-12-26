@@ -27,7 +27,7 @@ The [atlas](design/previews/exploration/atlas.png) and [roster](design/previews/
 
 With two friends in the same district, open **Жители**, select a [resident](design/previews/walks/resident.png) and tap **Сходить в гости**. Choose a [neighbour](design/previews/walks/choose.png) to start a free walk. Each district supports one visit at a time. Residents also make spontaneous visits. The receiving host stays available. Entering their house sends the visitor home.
 
-The sun-and-moon clock at the top of the map shows local time. Daylight changes continuously over a 24-minute cycle. Tap the clock to accelerate the world by up to 60×, then tap it again to slow down. The clock continues across districts and restores the last saved hour after a restart. Walking, activities and music keep their usual pace. [Day and night examples](TOTAL.md#смена-суток).
+The sun-and-moon clock at the top of the map shows local time. Daylight changes continuously over a 24-minute cycle. Tap the clock to accelerate the world by up to 60×, then tap it again to slow down. The clock continues across districts and restores the last saved hour after a restart. Walking, activities and music keep their usual pace. Each district has its own evening lights: lanterns, fireflies, a clubhouse garland, glowing mushrooms, stardust, rainbow lights or crystals. [Night screenshots](design/previews/evenings/). [Day and night examples](TOTAL.md#смена-суток).
 
 The camera follows the guest and frames both friends when they meet. Drag or zoom to take control, or use **Вся карта** to see the trail. **Смотреть** resumes tracking. Tap **К гостю → Позвать домой** to recall the guest at any point, then **Показать на карте** to follow the return. Walking continues in the album. [Watch both walks](design/previews/orchard/visit.mp4).
 
@@ -145,7 +145,7 @@ The [spring ball test](tests/spring_ball.gd) follows a partial order through a r
 
 The [map test](tests/town_map.gd) samples all 108 directed walks across seven districts and checks the crop, bone weights and motion of every resident. The [walk test](tests/walks.gd) uses the roster, touch controls and the guest note. It checks hidden neighbours, a spontaneous visit during selection, tracking, recall, automatic return and unchanged progress at simulated 30 and 60 steps per second. It also checks all 12 orchard visits, both bridges and a recall mid-crossing.
 
-The day cycle test checks the normal and accelerated clock at 30 and 60 steps per second, mouse and touch controls, legacy saves, uninterrupted visits, daylight in all seven districts and time restoration. Append `-- <existing-directory>` to its graphical command to capture five map screenshots.
+The day cycle test checks the normal and accelerated clock at 30 and 60 steps per second, mouse and touch controls, legacy saves, uninterrupted visits, daylight in all seven districts and time restoration. Append `-- <existing-directory>` to its graphical command to capture five time-of-day screenshots and seven night views with district-specific lights.
 
 The birdhouse test follows the workshop through mouse and touch input, failed reward storage and retry, all 96 combinations, placement and replacement, and a version-two save migration. Its graphical run accepts an output directory for ten gameplay screenshots and a palette comparison.
 

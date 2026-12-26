@@ -107,6 +107,17 @@ func _run() -> void:
 		session.clock.restore(23.0)
 		map._update_daylight(true)
 		_check(map._daylight.lamplight > 0.9, "No night lighting on " + region)
+		var details := map.get_node("World/NightDetails")
+		_check(details._region == region and details._light == map._daylight.lamplight, "Local light not updated on " + region)
+		await process_frame
+		await process_frame
+		_capture(paths, "%s-night" % region)
+		session.clock.restore(19.0)
+		map._update_daylight(true)
+		_check(details._light > 0.0 and details._light < 0.9, "Evening light jumped on " + region)
+		session.clock.restore(12.0)
+		map._update_daylight(true)
+		_check(details._light == 0.0, "Night details visible at noon on " + region)
 	# A version-two save created before the optional hour field still loads.
 	var legacy := session._snapshot()
 	var legacy_slot := _slot + ".legacy"
