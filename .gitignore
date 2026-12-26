@@ -8,8 +8,10 @@
 
 # Android builds and signing credentials
 *.apk
+*.apk.idsig
 *.aab
 *.keystore
 *.jks
 export_credentials.cfg
-result/*
+/result/
+/results/

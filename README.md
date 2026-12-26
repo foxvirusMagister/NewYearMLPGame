@@ -1,10 +1,10 @@
 # Magical Memories
 
-A cozy, single-player My Little Pony collection game in Godot 4.7. The Russian-language album contains 31 ponies from the project's portrait library. Open a card to read about its character, uncover memories and unlock joint scenes with other residents. The [game concept](My_Little_Pony_ideya_igry.md) describes the larger game.
+A cozy, single-player My Little Pony collection game in Godot 4.8. The Russian-language album contains 31 ponies from the project's portrait library. Open a card to read about its character, uncover memories and unlock joint scenes with other residents. The [game concept](My_Little_Pony_ideya_igry.md) describes the larger game.
 
 ## Run the project
 
-Open `project.godot` in Godot 4.7, wait for the first asset import, and press **F6** with `app/main.tscn` open, or **F5** from anywhere in the project. From the repository root, the command-line equivalent is
+Open `project.godot` in Godot 4.8, wait for the first asset import, and press **F6** with `app/main.tscn` open, or **F5** from anywhere in the project. From the repository root, the command-line equivalent is
 
 ```sh
 godot --headless --path . --import
@@ -31,7 +31,7 @@ The sun-and-moon clock at the top of the map shows local time. Daylight changes 
 
 The camera follows the guest and frames both friends when they meet. Drag or zoom to take control, or use **Вся карта** to see the trail. **Смотреть** resumes tracking. Tap **К гостю → Позвать домой** to recall the guest at any point, then **Показать на карте** to follow the return. Walking continues in the album. [Watch both walks](design/previews/orchard/visit.mp4).
 
-Zoom in to see residents in their album outfits. In [Сады Эпплов](design/previews/orchard/orchard.png), send Эпплджек to Бэбс Сид to see the [wooden bridge](design/previews/orchard/bridge.png) dip under her hooves. Any two friends here can [catch apples together](design/previews/orchard/catch.png). The encounter runs automatically and leaves the bag unchanged.
+Zoom in to see residents in their walking poses. In [Сады Эпплов](design/previews/orchard/orchard.png), send Эпплджек to Бэбс Сид to see the [wooden bridge](design/previews/orchard/bridge.png) dip under her hooves. Any two friends here can [catch apples together](design/previews/orchard/catch.png). The encounter runs automatically and leaves the bag unchanged.
 
 The [picnic table](design/previews/exploration/picnic.png) works even with an empty album. Tap an arrow to roll the bun until a cup or the edge stops it. Collect three berries and finish at the basket. Undo a move or ask for a hint at any time between rolls. Two rounds provide two buns. Select two portions, then confirm departure to spend them. A saved trip result reopens on launch until acknowledged. Switching between known districts through **Атлас** is free.
 
@@ -76,7 +76,7 @@ The [56 titles and casts](design/JOINT_SCENES.md) correspond to the [scene catal
 | [modules/collection](modules/collection) | Owns the scrollable card grid, filters, sorting, envelope, detail page and joint scene viewer. |
 | [core/progress_store.gd](core/progress_store.gd) | Persists versioned snapshots of the album, inventory, routes and pending trip. |
 | [modules/ponyville](modules/ponyville) | Shows the map, doors and visitors. The town prototype also handles activities, inventory, travel and sound controls. |
-| [core/visits.gd](core/visits.gd) and [map](modules/ponyville/map/map.gd) | A visit tracks participants, direction, progress and time in memory. The map uses the same path for both directions. All 31 [residents](modules/ponyville/map/walker.gd) animate the full album portrait. The [landscape](modules/ponyville/map/landscape.gd) supplies paths and porches. The [encounter](modules/ponyville/map/meeting.gd) follows the visit clock. |
+| [core/visits.gd](core/visits.gd) and [map](modules/ponyville/map/map.gd) | A visit tracks participants, direction, progress and time in memory. The map uses the same path for both directions. All 31 [residents](modules/ponyville/map/walker.gd) animate a continuous portrait mesh. Twenty-seven use dedicated walking artwork, four use album portraits. The [landscape](modules/ponyville/map/landscape.gd) supplies paths and porches. The [encounter](modules/ponyville/map/meeting.gd) follows the visit clock. |
 
 The [envelope scene](modules/collection/envelope/envelope.tscn) emits `reveal` once the opening animation fills the screen with white. Collection calls `session.open_envelope()` at that point and opens the returned card under the fade. Ponyville reveals the resident through the same session signal, even if its tab is hidden.
 
@@ -105,7 +105,7 @@ func _refresh(_id: StringName = &"") -> void:
 	%Count.text = "Residents in Ponyville  %d" % residents
 ```
 
-To add a pony, duplicate a resource in `content/ponies/` and assign a unique ID. Choose the portrait, set **Portrait Region** to the character bounds in source pixels and enable **Green Screen** for chroma-key art. Fill both `character` and `memories` in order from first meeting through four upgrades. Add the resource to **Album → Cards** and assign its ID to a district in [WorldCatalog.HOSTS](core/world_catalog.gd). Set facing and motion anchors in [Walker.ANCHORS](modules/ponyville/map/walker.gd) as percentages of the portrait crop. Register each joint scene once in `content/joint_scenes.tres` in ascending star order. Each participant sees it on their own card. Update the title list and episode notes in `design/`.
+To add a pony, duplicate a resource in `content/ponies/` and assign a unique ID. Choose the portrait, set **Portrait Region** to the character bounds in source pixels and enable **Green Screen** for chroma-key art. Fill both `character` and `memories` in order from first meeting through four upgrades. Add the resource to **Album → Cards** and assign its ID to a district in [WorldCatalog.HOSTS](core/world_catalog.gd). Set the sheet, crop and motion anchors in [Walker.POSES](modules/ponyville/map/walker.gd), using percentages for the neck, tail, hoof gaps and optional wing. Register each joint scene once in `content/joint_scenes.tres` in ascending star order. Each participant sees it on their own card. Update the title list and episode notes in `design/`.
 
 ## Verify the foundation
 

@@ -104,7 +104,7 @@ func _run() -> void:
 	_step(4.5, 60)
 	_check(_session.visit(&"ponyville").state == &"visiting" and _map._meeting.visible and _map._meeting._box,
 		"Missing encounter at the boutique.")
-	_check(_map._portraits[GUEST].scale.x < 0 and _map._portraits[HOST].scale.x > 0, "Neighbours face away.")
+	_check(_map._portraits[GUEST].scale.x > 0 and _map._portraits[HOST].scale.x < 0, "Neighbours face away.")
 	_check(not _map._portraits[GUEST]._walking, "Guest kept walking at the door.")
 	var tail: float = _map._portraits[GUEST]._tail.rotation
 	_step(3.0, 30)
@@ -116,7 +116,7 @@ func _run() -> void:
 		and not _map._meeting.visible, "Call jumped to the door or allowed a second call.")
 	await _choose("Показать на карте")
 	_step(1.0, 30)
-	_check(_map.following and _map._portraits[GUEST].scale.x > 0, "Guest did not turn home.")
+	_check(_map.following and _map._portraits[GUEST].scale.x < 0, "Guest did not turn home.")
 	await _tap(_town.get_node("%Album"))
 	_step(7.0, 60)
 	_check(_session.can_enter(GUEST) and not watch.visible and not _map.following, "Return stalled in album.")
@@ -133,6 +133,8 @@ func _run() -> void:
 	_step(8.0, 30)
 	_check(_session.visit(&"ponyville").is_empty() and not _map.following, "Automatic return failed.")
 	_check(before == _session._snapshot(), "A walk changed persistent progress or resources.")
+	_check_turn(&"rarity", &"twilight_sparkle")
+	_check_turn(&"twilight_sparkle", &"mayor_mare")
 	await _orchard()
 	game.queue_free()
 	await process_frame
@@ -141,6 +143,23 @@ func _run() -> void:
 	if not _failed:
 		print("Walk checks passed.")
 	quit(1 if _failed else 0)
+
+
+func _check_turn(guest: StringName, host: StringName) -> void:
+	# The original art has a backward glance. Compare the chest with actual
+	# displacement in world coordinates, even when the camera tracks the pony.
+	_check(_session.begin_visit(guest, host), "Could not check the walk for " + guest)
+	_map.focus_resident(guest)
+	var walker: Node2D = _map._portraits[guest]
+	var start: Vector2 = _map._positions[guest]
+	_step(1.0, 30)
+	var turn := walker.position
+	_check((turn.x - start.x) * walker.transform.x.x > 0, "Backwards on departure for " + guest)
+	_check(_session.call_home(guest) and walker.position == turn, "Jump at recall for " + guest)
+	_step(0.5, 60)
+	_check((walker.position.x - turn.x) * walker.transform.x.x > 0, "Backwards on return for " + guest)
+	_step(0.6, 60)
+	_check(_session.can_enter(guest) and walker.position == start, "Failed to get home for " + guest)
 
 
 func _orchard() -> void:
@@ -154,6 +173,7 @@ func _orchard() -> void:
 	while _session.can_open_envelope():
 		_session.open_envelope()
 	var before := _session._snapshot()
+	_check_turn(&"big_macintosh", &"applejack")
 	var west: Sprite2D = _map._land.get_node("West")
 	var east: Sprite2D = _map._land.get_node("East")
 	var rest := west.position

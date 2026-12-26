@@ -112,15 +112,22 @@ func _run() -> void:
 
 
 func _check_portrait(art: Node2D, card: PonyCard) -> void:
-	# One continuous, fully weighted copy of the exact album crop, even at the neck.
+	# An alternate walking pose must never replace a festive card in the album.
 	var portrait := art.get_node("Portrait") as Polygon2D
-	var crop := Rect2(card.portrait_region)
-	if not crop.has_area():
-		crop = Rect2(Vector2.ZERO, card.portrait.get_size())
+	var shared := card.id in [&"spike", &"discord", &"snails", &"rarity"]
+	_check((portrait.texture == card.portrait) == shared, "Wrong artwork for " + card.id)
 	var uv := portrait.uv
-	_check(portrait.texture == card.portrait and uv[0] == crop.position and uv[-1] == crop.end
+	var crop := Rect2(uv[0], uv[-1] - uv[0])
+	_check(crop.has_area() and Rect2(Vector2.ZERO, portrait.texture.get_size()).encloses(crop)
 		and portrait.material.shader == AlbumCard.KEY
-		and portrait.material.get_shader_parameter("green_screen") == card.green_screen, "Wrong crop or key for " + card.id)
+		and portrait.material.get_shader_parameter("green_screen") == (shared and card.green_screen),
+		"Wrong crop or key for " + card.id)
+	if shared:
+		_check(crop == Rect2(card.portrait_region), "Inconsistent card crop for " + card.id)
+	else:
+		_check(portrait.texture.resource_path.begins_with("res://modules/ponyville/map/poses/"), "Missing walk pose for " + card.id)
+	if card.id == &"rarity":
+		_check(not card.green_screen and card.portrait.resource_path.ends_with("/RarityNatural.png"), "Rarity lost her new portrait.")
 	var rig := portrait.get_node(portrait.skeleton) as Skeleton2D
 	_check(rig.get_bone_count() == portrait.get_bone_count(), "Unbound rig for " + card.id)
 	var total := PackedFloat32Array()
@@ -133,15 +140,26 @@ func _check_portrait(art: Node2D, card: PonyCard) -> void:
 	for weight in total:
 		_check(is_equal_approx(weight, 1.0), "Detached vertex on " + card.id)
 	art.pose(Vector2.ZERO, 1.0, 0.0, true, 0.0, 0.0)
-	var left: Vector2 = art._left.position
+	_check(art._head.global_position.x > art._tail.global_position.x, "Tail leads on rightward walk for " + card.id)
 	var tail: float = art._tail.rotation
 	var wing: float = art._wing.rotation if art._wing else 0.0
 	art.pose(Vector2.ZERO, -1.0, PI / 2, true, 0.0, 1.0)
-	_check(art._tail.rotation != tail and art.scale.x == -art._facing, "Rigid tail or wrong direction on " + card.id)
-	if art._flying:
-		_check(art._wing.rotation != wing and left == art._left.position, "Walking in flight on " + card.id)
-	else:
-		_check(art._left.position != left and art._left.position.y < art._right.position.y, "Hooves did not alternate on " + card.id)
+	_check(art._head.global_position.x < art._tail.global_position.x, "Tail leads on leftward walk for " + card.id)
+	_check(art._tail.rotation != tail, "Rigid tail on " + card.id)
+	if art._wing:
+		_check(art._wing.rotation != wing, "Rigid wings on " + card.id)
+	var count := 2 if card.id in [&"spike", &"discord"] else 4
+	_check(art._legs.size() == count, "Wrong foot count on " + card.id)
+	var lifted := {}
+	for quarter in 4:
+		art.pose(Vector2.ZERO, 1.0, quarter * PI / 2, true, 0.0, 0.0)
+		for leg: Bone2D in art._legs:
+			if leg.position.y < leg.rest.origin.y - 0.5:
+				lifted[leg] = true
+	_check(lifted.size() == count, "A foot never left the ground for " + card.id)
+	art.pose(Vector2.ZERO, 1.0, 0.0, false, 0.0, 0.0)
+	for leg: Bone2D in art._legs:
+		_check(leg.position == leg.rest.origin, "A foot stayed raised at rest for " + card.id)
 
 
 func _check_paths(map: Control, area: StringName) -> void:

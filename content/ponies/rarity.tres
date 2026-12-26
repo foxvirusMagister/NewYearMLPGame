@@ -1,15 +1,14 @@
 [gd_resource type="Resource" script_class="PonyCard" format=3]
 
 [ext_resource type="Script" path="res://core/pony_card.gd" id="1"]
-[ext_resource type="Texture2D" path="res://MLPGAMEPictures/RarityBox.png" id="2"]
+[ext_resource type="Texture2D" path="res://MLPGAMEPictures/RarityNatural.png" id="2"]
 
 [resource]
 script = ExtResource("1")
 id = &"rarity"
 display_name = "Рарити"
 portrait = ExtResource("2")
-portrait_region = Rect2i(383, 28, 644, 704)
-green_screen = true
+portrait_region = Rect2i(54, 40, 1144, 1175)
 place = "Бутик «Карусель»"
 character = PackedStringArray(
 	"Щедрая модельерка с безошибочным чутьём на красоту.",
