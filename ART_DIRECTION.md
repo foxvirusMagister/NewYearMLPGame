@@ -53,6 +53,22 @@ ffmpeg -n -v error -ss 1.6 -i design/previews/envelope-opening.mp4 -frames:v 1 d
 
 При передаче задания приложи кадр ожидания или ссылку на него, целевой размер, положение оси и перечень подвижных частей. Проверь сборку в двух крайних позах и на середине поворота.
 
+## Скворечники Эппл Блум
+
+[Художественный лист](design/previews/birdhouses/concepts.png) задаёт шесть самостоятельных силуэтов будущей мастерской. Слева направо в верхнем ряду яблочный, весенний и грибной домики, в нижнем — лунная башенка, фермерский амбар и лесное гнёздышко. Лист создан встроенным ImageGen 26 декабря 2026 года по описанию оригинальных деревянных домиков.
+
+Основной материал — дерево. Видны толщина досок, стыки, глубина входа, опора жёрдочки и навес крыши. На каждом домике один главный декоративный акцент. Ракурс слегка сверху и справа от фронтальной плоскости, освещение сверху слева. Для игровой версии упростить мелкие прожилки и сохранять различие силуэтов при 40–60 пикселях на карте.
+
+Подготовить корпус, крышу, жёрдочку и накладные украшения отдельными слоями с общей точкой совмещения. Фактура и собственные тени остаются на деталях, нижние и боковые тени согласуются после сборки. Четыре палитры для каждой модели должны менять материал с сохранением контраста входа, обводки и стыков. Перед импортом проверить также каждую модель без украшений, уменьшить до размера предмета в сумке и примерить на ветке. Лист является концептом, игровая графика и новые правила мастерской ещё в разработке.
+
+
+<details>
+<summary>Задание на художественный лист (ImageGen)</summary>
+
+> Original 2D game prop concept sheet, six beautifully hand-painted wooden birdhouses on clean ivory background, equal scale, 3 columns x 2 rows, generous gaps. All have a practical single dark round entrance and wooden perch, same three-quarter angle and warm light upper left. Top row: red apple-shaped curved tiled roof and leaf on honey wood; whitewashed spring cottage with pink scalloped tiles and painted flowers; rounded woodland mushroom cottage with red cap and cream inlays. Bottom: slim moon tower with blue shingles and tiny crescent finial; rustic berry-red barn with cream braces; hollow log with sage leaf roof and twig perch. Crisp controlled berry-brown outlines, believable joined wood planks, roof thickness, selective grain, pastel colors, subtle small contact shadows. Storybook illustration for a premium cozy mobile crafting game, strong distinct silhouettes, simple readable forms at icon size, beautiful details for large display. No text, characters, birds, logos, sparkles or other props.
+
+</details>
+
 ## Перенос в существующий альбом
 
 У альбома больше текста и объектов, поэтому светлую бумагу здесь представляют подписи и панели. Розовая [ткань](modules/collection/art/plaid.svg) остаётся в просветах. Золотые завитки обрамляют заголовок и нижнее действие. В [рамке заголовка](modules/collection/art/title_ribbon.svg) сохранена бордовая заливка `#650E46` с непрозрачностью **58%**. Через неё виден рисунок шапки. Не закрывай его сплошной плашкой и не убирай подложку полностью.
