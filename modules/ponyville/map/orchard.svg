@@ -47,11 +47,6 @@
   </g>
   <path id="creek" d="M-6 310C48 313 68 324 125 324S215 313 244 320S277 325 295 324C338 322 369 303 427 323V356C368 338 345 358 295 360S217 349 176 356S130 361 103 360S34 339-6 344Z"/>
  </defs>
- <!-- Sunny upper terrace -->
- <g fill="#fff9de" opacity=".78">
-  <path d="M245 42q-3-13 13-13 7-19 25-8 12-1 13 9 10 0 13 10Z"/>
-  <path d="M21 52q4-8 13-8 4-17 24-10 4 10 11 8 9 0 12 9Z"/>
- </g>
  <use xlink:href="#fence" x="101" y="126"/>
  <use xlink:href="#jar" x="183" y="108"/><use xlink:href="#jar" x="199" y="108"/><use xlink:href="#jar" x="248" y="108"/>
  <!-- Trees rise behind the road. The seat hangs clear of the trunk. -->

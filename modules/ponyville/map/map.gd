@@ -35,6 +35,7 @@ const HOMES := {
 }
 
 var _session: GameSession
+var _daylight_hour := -1.0
 var _region: StringName
 var _doors: Dictionary[StringName, Button] = {}
 var _portraits: Dictionary[StringName, Walker] = {}
@@ -57,6 +58,7 @@ var following := false:
 			following = value
 			follow_changed.emit()
 
+@onready var _daylight := $World/Daylight
 @onready var _land: Landscape = %Landscape
 @onready var _world: Node2D = $World
 @onready var _meeting: Meeting = %Meeting
@@ -138,6 +140,7 @@ func _refresh() -> void:
 				_portraits[id] = art
 		button.queue_redraw()
 	_land.paint(_region, slots, _session.placed_items(_region), _session.dressed_count())
+	_update_daylight(true)
 	if _visit.is_empty():
 		_path = null
 	elif not _path:
@@ -150,11 +153,15 @@ func _draw_house(id: StringName, button: Button) -> void:
 	var cell: int = HOMES[id][1]
 	var known := id == &"table" or _session.level_of(id) > 0
 	var tint := Color.WHITE if known else Color("ccc0de")
+	tint *= _daylight.tint
 	var source := Rect2((cell % 4) * 360, floori(cell / 4.0) * 360, 360, 360)
-	button.draw_set_transform(Vector2(56, 95), 0.0, Vector2(1.0, 0.28))
+	var sun_offset := cos((_session.clock.hour - 6.0) * TAU / 24.0) * 13.0
+	button.draw_set_transform(Vector2(56 + sun_offset, 95), 0.0, Vector2(1.0, 0.28 + absf(sun_offset) / 40.0))
 	button.draw_circle(Vector2.ZERO, 51, Color("693d683b"), true, -1, true)
 	button.draw_set_transform(Vector2.ZERO)
 	button.draw_texture_rect_region(HOUSES, Rect2(0, 0, 112, 112), source, tint)
+	if known and id != &"table":
+		_draw_windows(button, cell)
 	if not known:
 		button.draw_circle(Vector2(56, 85), 15, Color("734a7f"), true, -1, true)
 		button.draw_circle(Vector2(56, 85), 15, Color("fff7ec"), false, 2, true)
@@ -177,12 +184,52 @@ func _draw_house(id: StringName, button: Button) -> void:
 		button.draw_texture_rect(HEART, Rect2(49, 76, 14, 14), false)
 
 
+func _draw_windows(button: Button, cell: int) -> void:
+	var strength: float = _daylight.lamplight
+	if strength <= 0.0:
+		return
+	var windows: Array[Vector2] = []
+	if cell in [1, 2, 3, 4, 5, 7]:
+		windows.assign([Vector2(33, 77), Vector2(87, 77)])
+	if cell == 0:
+		windows.append(Vector2(60, 48))
+	elif cell == 2:
+		windows.append(Vector2(60, 44))
+	elif cell == 10:
+		windows.append(Vector2(60, 60))
+	for point in windows:
+		var centre := point * (112.0 / 120.0) + Vector2(0, 3)
+		for radius in [14.0, 10.0, 7.0]:
+			button.draw_circle(centre, radius, Color(1.0, 0.83, 0.48, strength * 0.075), true, -1, true)
+		button.draw_rect(Rect2(centre - Vector2(4.5, 3), Vector2(9, 9)), Color(1.0, 0.86, 0.49, strength * 0.76))
+		button.draw_line(centre + Vector2(0, -4), centre + Vector2(0, 6), Color(0.64, 0.35, 0.27, strength), 1.2, true)
+
+
+func _update_daylight(force := false) -> void:
+	var hour := _session.clock.hour
+	if not force and absf(hour - _daylight_hour) < 0.005:
+		return
+	_daylight_hour = hour
+	_daylight.update_time(hour, Color(Landscape.PALETTES[_region][0]))
+	_land.modulate = _daylight.tint
+	$World/NightDetails.present(_region, _daylight.lamplight, _elapsed)
+	for button: Button in _doors.values():
+		button.queue_redraw()
+	for art: Walker in _portraits.values():
+		art.modulate = _daylight.tint
+
+
 func _process(delta: float) -> void:
 	if not _session:
 		return
+	if not is_visible_in_tree():
+		_session.clock.fast = false
+	_session.advance_clock(delta)
 	_session.tick_visits(delta)
 	if is_visible_in_tree():
+		_update_daylight()
 		_elapsed += delta
+		$World/NightDetails.present(_region, _daylight.lamplight, _elapsed)
 		_visit = _session.visit(_region)
 		_update_residents(delta)
 

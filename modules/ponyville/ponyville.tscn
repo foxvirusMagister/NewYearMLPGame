@@ -10,6 +10,8 @@
 [ext_resource type="Script" path="res://modules/ponyville/page.gd" id="page"]
 [ext_resource type="Script" path="res://modules/ponyville/music.gd" id="music"]
 
+[ext_resource type="Texture2D" path="res://modules/ponyville/environment/time.svg" id="time"]
+
 [sub_resource type="FastNoiseLite" id="noise"]
 frequency = 0.024
 fractal_octaves = 5
@@ -77,6 +79,22 @@ unique_name_in_owner = true
 size_flags_horizontal = 3
 theme_type_variation = &"AlbumTab"
 text = "Жители"
+
+[node name="Time" type="Button" parent="Canvas/World/Top"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(110, 46)
+theme_type_variation = &"AlbumTab"
+theme_override_constants/icon_max_width = 28
+theme_override_colors/icon_normal_color = Color(1, 1, 1, 1)
+theme_override_colors/icon_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/icon_focus_color = Color(1, 1, 1, 1)
+theme_override_colors/icon_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/icon_hover_pressed_color = Color(1, 1, 1, 1)
+toggle_mode = true
+text = "10:00"
+icon = ExtResource("time")
+accessibility_name = "Ускорить смену дня и ночи"
+tooltip_text = "Ускорить смену дня и ночи"
 
 [node name="Area" type="Label" parent="Canvas/World"]
 unique_name_in_owner = true

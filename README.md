@@ -27,6 +27,8 @@ The [atlas](design/previews/exploration/atlas.png) and [roster](design/previews/
 
 With two friends in the same district, open **Жители**, select a [resident](design/previews/walks/resident.png) and tap **Сходить в гости**. Choose a [neighbour](design/previews/walks/choose.png) to start a free walk. Each district supports one visit at a time. Residents also make spontaneous visits. The receiving host stays available. Entering their house sends the visitor home.
 
+The sun-and-moon clock at the top of the map shows local time. Daylight changes continuously over a 24-minute cycle. Tap the clock to accelerate the world by up to 60×, then tap it again to slow down. The clock continues across districts and restores the last saved hour after a restart. Walking, activities and music keep their usual pace. [Day and night examples](TOTAL.md#смена-суток).
+
 The camera follows the guest and frames both friends when they meet. Drag or zoom to take control, or use **Вся карта** to see the trail. **Смотреть** resumes tracking. Tap **К гостю → Позвать домой** to recall the guest at any point, then **Показать на карте** to follow the return. Walking continues in the album. [Watch both walks](design/previews/orchard/visit.mp4).
 
 Zoom in to see residents in their album outfits. In [Сады Эпплов](design/previews/orchard/orchard.png), send Эпплджек to Бэбс Сид to see the [wooden bridge](design/previews/orchard/bridge.png) dip under her hooves. Any two friends here can [catch apples together](design/previews/orchard/catch.png). The encounter runs automatically and leaves the bag unchanged.
@@ -108,6 +110,7 @@ After the first import, run the integration checks from the repository root.
 ```sh
 godot --headless --path . --script tests/foundation.gd
 godot --headless --path . --script tests/world_state.gd
+godot --headless --path . --script tests/day_cycle.gd
 godot --headless --path . --script tests/town_map.gd
 godot --headless --path . --script tests/walks.gd
 godot --headless --path . --script tests/card_route.gd
@@ -116,6 +119,7 @@ godot --headless --path . --script tests/picnic.gd
 godot --headless --path . --script tests/atlas_games.gd
 godot --headless --path . --script tests/town_flow.gd
 godot --headless --path . --script tests/spring_ball.gd
+godot --path . --rendering-method mobile --audio-driver Dummy --script tests/day_cycle.gd
 godot --path . --rendering-method mobile --audio-driver Dummy --script tests/town_map.gd
 godot --path . --rendering-method mobile --audio-driver Dummy --script tests/walks.gd
 godot --path . --rendering-method mobile --audio-driver Dummy --script tests/card_route.gd
@@ -132,3 +136,5 @@ The town flow test also finishes four dresses, previews and swaps ribbons, resta
 The [spring ball test](tests/spring_ball.gd) follows a partial order through a restart, cancels a fitting, dresses three guests and checks two different photos after another restart. It also checks duplicate taps, resource balances and leaving during a dance. The [world state test](tests/world_state.gd) covers older photos, hidden guests and failed saves.
 
 The [map test](tests/town_map.gd) samples all 108 directed walks across seven districts and checks the crop, bone weights and motion of every resident. The [walk test](tests/walks.gd) uses the roster, touch controls and the guest note. It checks hidden neighbours, a spontaneous visit during selection, tracking, recall, automatic return and unchanged progress at simulated 30 and 60 steps per second. It also checks all 12 orchard visits, both bridges and a recall mid-crossing.
+
+The day cycle test checks the normal and accelerated clock at 30 and 60 steps per second, mouse and touch controls, legacy saves, uninterrupted visits, daylight in all seven districts and time restoration. Append `-- <existing-directory>` to its graphical command to capture five map screenshots.

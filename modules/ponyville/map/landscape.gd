@@ -128,14 +128,6 @@ func paint(area: StringName, slots: Array, decor: Array[StringName], dressed: in
 func _skyline(sky: Color, lawn: Color, foliage: Color) -> void:
 	var twilight := region in [&"crystal", &"forest"]
 	var haze := sky.lightened(0.39) if twilight else Color("fff0d6")
-	draw_polygon([Vector2.ZERO, Vector2(420, 0), Vector2(420, 126), Vector2(0, 126)],
-			[sky, sky, haze, haze])
-	# Soft glow behind the distant hills.
-	for i in range(12, 0, -1):
-		draw_circle(Vector2(148, 51), 16 + i * 4, Color(1, 0.92, 0.72, 0.045))
-	draw_circle(Vector2(148, 51), 20, Color("fff6d0"), true, -1, true)
-	if twilight:
-		draw_circle(Vector2(156, 45), 17, sky.lightened(0.13), true, -1, true)
 	for i in 12:
 		var x := i * 38 - 8
 		var tint := haze.lerp(foliage, _rng.randf_range(0.12, 0.55))

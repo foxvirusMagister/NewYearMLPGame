@@ -7,6 +7,7 @@ extends VBoxContainer
 ## Embedded shells (e.g. tests) are isolated unless given a dedicated slot.
 var save_path := ""
 var _quit_on_back: bool
+var _session: GameSession
 
 @onready var tabs: TabContainer = %Modules
 @onready var empty: Label = %Empty
@@ -20,6 +21,7 @@ func _ready() -> void:
 	if get_tree().current_scene == self and save_path.is_empty():
 		save_path = "user://progress.json"
 	var session := GameSession.new(cards, save_path)
+	_session = session
 	var screens: Dictionary[StringName, GameModule] = {}
 	tabs.tab_changed.connect(_on_tab_changed)
 	for scene in modules:
@@ -71,6 +73,9 @@ func _update_system_back() -> void:
 
 
 func _notification(what: int) -> void:
+	if what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_CLOSE_REQUEST] and _session:
+		_session.clock.fast = false
+		_session.save_clock()
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST and is_node_ready():
 		var screen := tabs.get_current_tab_control() as GameModule
 		if screen and screen.system_back.is_valid():
@@ -78,6 +83,8 @@ func _notification(what: int) -> void:
 
 
 func _exit_tree() -> void:
+	if _session:
+		_session.save_clock()
 	get_tree().quit_on_go_back = _quit_on_back
 
 

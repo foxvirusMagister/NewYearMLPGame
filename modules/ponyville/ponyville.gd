@@ -37,6 +37,7 @@ func _ready() -> void:
 	%Table.pressed.connect(_door.bind(&"table"))
 	%Photos.pressed.connect(ball.gallery.bind(show_map))
 	%Sound.pressed.connect(_sound)
+	%Time.toggled.connect(_toggle_time)
 	%Album.pressed.connect(leave_requested.emit)
 	%Return.pressed.connect(_back)
 	for card in session.cards():
@@ -48,6 +49,30 @@ func _ready() -> void:
 	_refresh()
 	show_map()
 	_visibility.call_deferred()
+
+
+func _toggle_time(fast: bool) -> void:
+	session.clock.fast = fast
+	_update_time_button()
+
+
+func _process(_delta: float) -> void:
+	if is_visible_in_tree() and %World.visible:
+		_update_time_button()
+
+
+func _update_time_button() -> void:
+	var clock := session.clock
+	var caption: String = clock.caption() + (" »" if clock.fast else "")
+	var button: Button = %Time
+	if button.text != caption:
+		button.text = caption
+	if button.button_pressed != clock.fast:
+		button.set_pressed_no_signal(clock.fast)
+	var hint := "Обычная скорость времени" if clock.fast else "Ускорить смену дня и ночи"
+	if button.tooltip_text != hint:
+		button.tooltip_text = hint
+		button.accessibility_name = hint
 
 
 func _visibility() -> void:
@@ -156,6 +181,7 @@ func show_map(area: StringName = &"") -> void:
 	%World.show()
 	%Area.text = WorldCatalog.MAPS[region]
 	map.show_region(region)
+	_update_time_button()
 	_hint()
 	music.set_region(region)
 	if not %Clouds.visible and is_instance_valid(_origin) and _origin.is_visible_in_tree():

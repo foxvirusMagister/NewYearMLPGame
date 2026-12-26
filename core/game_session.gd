@@ -21,9 +21,12 @@ const BALL_DECOR_COUNT := 3
 const BALL_FRAMES := 240
 const OPEN := -1
 const ProgressStore := preload("res://core/progress_store.gd")
+const WorldClock := preload("res://core/world_clock.gd")
 const Visits := preload("res://core/visits.gd")
 const SCENES := preload("res://content/joint_scenes.tres")
 
+var clock := WorldClock.new()
+var _clock_checkpoint := 0.0
 var friendship_shards := 780
 var memory_shards := 86
 var outfits: Dictionary[StringName, int] = {}
@@ -61,6 +64,7 @@ func _init(cards: Array[PonyCard], save_path := "") -> void:
 		var data := _store.read()
 		if not data.is_empty():
 			_restore(data)
+			clock.restore(data.get("world_hour"))
 		_last_save = _snapshot()
 
 
@@ -475,6 +479,21 @@ func save_photo(decor: int, frame := 0) -> bool:
 	return true
 
 
+func advance_clock(delta: float) -> void:
+	clock.advance(delta)
+	_clock_checkpoint += delta
+	if _clock_checkpoint >= 30.0:
+		save_clock()
+
+
+func save_clock() -> void:
+	if _clock_checkpoint <= 0.0:
+		return
+	_clock_checkpoint = 0.0
+	if _store:
+		_save()
+
+
 func _snapshot() -> Dictionary:
 	return {
 		"friendship": friendship_shards, "memory": memory_shards,
@@ -488,11 +507,13 @@ func _save() -> bool:
 	if not _store:
 		return true
 	var next := _snapshot()
+	next["world_hour"] = clock.hour
 	if not _store.write(next):
 		_restore(_last_save)
 		save_failed.emit()
 		return false
 	_last_save = next
+	_clock_checkpoint = 0.0
 	return true
 
 
